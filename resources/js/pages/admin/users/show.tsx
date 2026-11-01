@@ -2,7 +2,11 @@ import { Head } from '@inertiajs/react';
 import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { ExternalLink } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { AlumniActions } from '@/components/admin/alumni-actions';
+import type { AlumniActionFlags } from '@/components/admin/alumni-actions';
 import { PageHeader } from '@/components/admin/page-header';
+import { RecommendationHistory } from '@/components/admin/recommendation-history';
+import type { AdminRecommendationRequest } from '@/components/admin/recommendation-history';
 import { StatusBadge } from '@/components/admin/status-badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -32,6 +36,8 @@ type Props = {
         properties: Record<string, unknown> | null;
         created_at: string | null;
     }[];
+    requests: AdminRecommendationRequest[];
+    actions: AlumniActionFlags;
 };
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
@@ -43,7 +49,13 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
     );
 }
 
-export default function UserShow({ profile, account, history }: Props) {
+export default function UserShow({
+    profile,
+    account,
+    history,
+    requests,
+    actions,
+}: Props) {
     const { t } = useLaravelReactI18n();
     const getInitials = useInitials();
     const pnl = profile.pnl_education;
@@ -151,6 +163,13 @@ export default function UserShow({ profile, account, history }: Props) {
                             <CardTitle>{t('profile.pnl.title')}</CardTitle>
                         </CardHeader>
                         <CardContent className="px-5">
+                            <AlumniActions
+                                userId={profile.id}
+                                userName={profile.name}
+                                actions={actions}
+                            />
+                        </CardContent>
+                        <CardContent className="px-5">
                             {pnl ? (
                                 <dl className="divide-y divide-border">
                                     <Row label={t('profile.fields.major_id')}>
@@ -195,6 +214,19 @@ export default function UserShow({ profile, account, history }: Props) {
                             )}
                         </CardContent>
                     </Card>
+
+                    {requests.length > 0 && (
+                        <Card className="gap-4 py-5">
+                            <CardHeader className="px-5">
+                                <CardTitle>
+                                    {t('admin.alumni.recommenders')}
+                                </CardTitle>
+                            </CardHeader>
+                            <CardContent className="px-5">
+                                <RecommendationHistory requests={requests} />
+                            </CardContent>
+                        </Card>
+                    )}
 
                     <Card className="gap-4 py-5">
                         <CardHeader className="px-5">

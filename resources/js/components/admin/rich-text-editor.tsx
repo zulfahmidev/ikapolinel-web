@@ -49,6 +49,7 @@ import {
 } from '@/components/ui/popover';
 import { Separator } from '@/components/ui/separator';
 import { Toggle } from '@/components/ui/toggle';
+import { xsrfToken } from '@/lib/http';
 import { cn } from '@/lib/utils';
 import admin from '@/routes/admin';
 
@@ -64,12 +65,6 @@ type Tool = {
     /** Starts a new visual group in the desktop toolbar. */
     groupStart?: boolean;
 };
-
-function xsrfToken(): string {
-    const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
-
-    return match ? decodeURIComponent(match[1]) : '';
-}
 
 async function uploadImage(file: File): Promise<string> {
     const body = new FormData();

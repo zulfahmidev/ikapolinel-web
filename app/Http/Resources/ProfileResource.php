@@ -5,6 +5,7 @@ namespace App\Http\Resources;
 use App\Models\Education;
 use App\Models\User;
 use App\Models\WorkExperience;
+use App\Policies\ProfilePolicy;
 
 /**
  * Profile data filtered on the server for the viewer (docs/DESIGN.md 4.6, 8).
@@ -14,7 +15,7 @@ use App\Models\WorkExperience;
  * - other verified alumni: no NIM, birth date, gender or privacy settings;
  *   email only with `show_email`, phone only with `show_phone`
  *
- * Task 7 adds active recommenders: like other alumni, plus NIM.
+ * - active recommenders: like other alumni, plus NIM (to recognise the applicant)
  */
 class ProfileResource
 {
@@ -82,6 +83,10 @@ class ProfileResource
 
         if ($showPhone && filled($profile->phone)) {
             $data['phone'] = $profile->phone;
+        }
+
+        if (! $full && ! $previewAsAlumni && $viewer !== null && ProfilePolicy::isActiveRecommender($viewer, $owner)) {
+            $data['nim'] = $alumni?->nim;
         }
 
         if ($full) {

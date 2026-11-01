@@ -2,6 +2,8 @@ import { Link } from '@inertiajs/react';
 import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { ArrowLeft, Eye, Pencil } from 'lucide-react';
 import { useState } from 'react';
+import { PendingRecommendationsPreview } from '@/components/alumni/pending-recommendations-preview';
+import { VerificationBanner } from '@/components/alumni/verification-banner';
 import { AboutSection } from '@/components/profile/about-section';
 import { ContactSection } from '@/components/profile/contact-section';
 import { EducationSection } from '@/components/profile/education-section';
@@ -26,6 +28,8 @@ import type {
     Option,
     ProfileCompletenessData,
     ProfileData,
+    RecommendationCardData,
+    VerificationData,
 } from '@/types';
 
 type Props = {
@@ -37,11 +41,15 @@ type Props = {
     latestJobs: JobCardData[];
     majors: Option[];
     employmentTypes: string[];
+    /** Null while previewing as another alumnus. */
+    verification: VerificationData | null;
+    pendingRecommendations: RecommendationCardData[];
+    pendingRecommendationsCount: number;
 };
 
 /**
  * "Profil Saya", the user's home page (DESIGN.md 3.5). Mobile order:
- * header → (verification card, recommendation requests: Task 7) →
+ * header → verification card → recommendation requests →
  * completeness → sections → privacy & view-as → events → jobs.
  */
 export default function MyProfile({
@@ -52,9 +60,13 @@ export default function MyProfile({
     latestJobs,
     majors,
     employmentTypes,
+    verification,
+    pendingRecommendations,
+    pendingRecommendationsCount,
 }: Props) {
     const { t } = useLaravelReactI18n();
     const [editingHeader, setEditingHeader] = useState(false);
+    const [editingPnl, setEditingPnl] = useState(false);
     const previewing = viewAs === 'alumni';
     const editable = !previewing;
 
@@ -98,7 +110,18 @@ export default function MyProfile({
                             }
                         />
 
-                        {/* Task 7: verification status card and pending recommendation requests go here. */}
+                        {editable && verification && (
+                            <VerificationBanner
+                                verification={verification}
+                                onCompletePnl={() => setEditingPnl(true)}
+                            />
+                        )}
+                        {editable && (
+                            <PendingRecommendationsPreview
+                                requests={pendingRecommendations}
+                                total={pendingRecommendationsCount}
+                            />
+                        )}
 
                         {editable && (
                             <ProfileCompleteness
@@ -112,6 +135,9 @@ export default function MyProfile({
                             profile={profile}
                             majors={majors}
                             editable={editable}
+                            locked={verification?.status === 'pending'}
+                            open={editingPnl}
+                            onOpenChange={setEditingPnl}
                         />
                         <ExperienceSection
                             profile={profile}

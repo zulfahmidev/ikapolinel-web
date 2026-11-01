@@ -11,13 +11,23 @@ export function PnlEducationSection({
     profile,
     majors = [],
     editable = false,
+    locked = false,
+    open: controlledOpen,
+    onOpenChange,
 }: {
     profile: ProfileData;
     majors?: Option[];
     editable?: boolean;
+    /** Pending application: the data is being confirmed, so no edits. */
+    locked?: boolean;
+    /** Lets the verification card open the modal. */
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
 }) {
     const { t } = useLaravelReactI18n();
-    const [open, setOpen] = useState(false);
+    const [localOpen, setLocalOpen] = useState(false);
+    const open = controlledOpen ?? localOpen;
+    const setOpen = onOpenChange ?? setLocalOpen;
     const pnl = profile.pnl_education;
 
     if (!editable && !pnl) {
@@ -27,7 +37,7 @@ export function PnlEducationSection({
     return (
         <SectionCard
             title={t('profile.pnl.title')}
-            onEdit={editable ? () => setOpen(true) : undefined}
+            onEdit={editable && !locked ? () => setOpen(true) : undefined}
         >
             {pnl ? (
                 <div className="flex gap-4">
@@ -80,7 +90,7 @@ export function PnlEducationSection({
                     }
                 />
             )}
-            {editable && (
+            {editable && !locked && (
                 <PnlEducationEditModal
                     education={pnl}
                     nim={profile.nim}

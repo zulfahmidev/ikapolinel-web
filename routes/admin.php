@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\AlumniApplicationController;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\CommunityController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -30,6 +31,10 @@ Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.'
 
     Route::get('users', [UserController::class, 'index'])->name('users.index');
     Route::get('users/{user}', [UserController::class, 'show'])->name('users.show');
+    Route::post('users/{user}/verify', [UserController::class, 'verify'])->name('users.verify');
+    Route::post('users/{user}/reject', [UserController::class, 'reject'])->name('users.reject');
+    Route::post('users/{user}/revoke', [UserController::class, 'revoke'])->name('users.revoke');
+    Route::get('alumni-applications', [AlumniApplicationController::class, 'index'])->name('alumni-applications.index');
 
     Route::resource('majors', MajorController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::resource('study-programs', StudyProgramController::class)->only(['index', 'store', 'update', 'destroy']);

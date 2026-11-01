@@ -2,6 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\AlumniStatus;
+use App\Models\AlumniProfile;
+use App\Models\RecommendationRequest;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -47,6 +50,11 @@ class HandleInertiaRequests extends Middleware
                 'success' => $request->session()->get('success'),
                 'error' => $request->session()->get('error'),
             ],
+            // Admin pages only: badge on the "Pengajuan" menu. Always present
+            // (null elsewhere) so a value shared once never sticks around.
+            'admin' => fn () => $request->routeIs('admin.*') && $request->user()?->isAdmin()
+                ? ['pending_applications_count' => AlumniProfile::query()->where('status', AlumniStatus::Pending)->count()]
+                : null,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }
@@ -74,7 +82,10 @@ class HandleInertiaRequests extends Middleware
             'is_admin' => $user->isAdmin(),
             'is_super_admin' => $user->isSuperAdmin(),
             'is_verified_alumni' => $user->isVerifiedAlumni(),
-            'has_pending_recommendations' => false,
+            'has_pending_recommendations' => RecommendationRequest::query()
+                ->awaitingResponse()
+                ->where('recommender_id', $user->id)
+                ->exists(),
             // Read by the account settings page (verification notice).
             'email_verified_at' => $user->email_verified_at?->toIso8601String(),
         ];

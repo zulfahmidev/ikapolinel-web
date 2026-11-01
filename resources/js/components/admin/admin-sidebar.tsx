@@ -25,6 +25,7 @@ import {
     SidebarGroupLabel,
     SidebarHeader,
     SidebarMenu,
+    SidebarMenuBadge,
     SidebarMenuButton,
     SidebarMenuItem,
     SidebarRail,
@@ -44,6 +45,8 @@ type MenuItem = {
     superAdminOnly?: boolean;
     /** Match only the exact URL (dashboard), not child pages. */
     exact?: boolean;
+    /** Count from the shared `admin` prop shown next to the item. */
+    badge?: 'pending_applications_count';
 };
 
 type MenuGroup = {
@@ -104,9 +107,10 @@ const menu: MenuGroup[] = [
         items: [
             {
                 title: 'admin.nav.alumni_applications',
-                href: '/admin/alumni-applications',
+                href: admin.alumniApplications.index.url(),
                 icon: ClipboardCheck,
-                available: false,
+                available: true,
+                badge: 'pending_applications_count',
             },
             {
                 title: 'admin.nav.users',
@@ -166,6 +170,10 @@ const menuButtonClass =
 export function AdminSidebar() {
     const { t } = useLaravelReactI18n();
     const { auth } = usePage().props;
+    const counts = usePage().props.admin as
+        | { pending_applications_count: number }
+        | null
+        | undefined;
     const { isCurrentUrl, isCurrentOrParentUrl } = useCurrentUrl();
     const { isMobile, setOpenMobile } = useSidebar();
     const isSuperAdmin = auth.user?.is_super_admin ?? false;
@@ -249,6 +257,12 @@ export function AdminSidebar() {
                                             <span>{t(item.title)}</span>
                                         </Link>
                                     </SidebarMenuButton>
+                                    {item.badge &&
+                                        (counts?.[item.badge] ?? 0) > 0 && (
+                                            <SidebarMenuBadge className="rounded-full bg-sidebar-primary text-sidebar-primary-foreground">
+                                                {counts?.[item.badge]}
+                                            </SidebarMenuBadge>
+                                        )}
                                 </SidebarMenuItem>
                             ))}
                         </SidebarMenu>

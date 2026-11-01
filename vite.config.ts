@@ -62,6 +62,7 @@ export default defineConfig({
                     'resources/js/pages/alumni/**',
                     'resources/js/components/site/**',
                     'resources/js/components/profile/**',
+                    'resources/js/components/alumni/**',
                     'resources/js/layouts/site-*.tsx',
                     'resources/js/layouts/settings-layout.tsx',
                     'resources/js/layouts/auth-layout.tsx',

@@ -33,7 +33,12 @@ export const accountNavIcons: Record<AccountNavItem['key'], LucideIcon> = {
 
 export function visibleAccountNav(user: AuthUser): AccountNavItem[] {
     return accountNav.filter(
-        (item) => item.enabled && (!item.adminOnly || user.is_admin),
+        (item) =>
+            item.enabled &&
+            (!item.adminOnly || user.is_admin) &&
+            (!item.alumniOnly ||
+                user.is_verified_alumni ||
+                user.has_pending_recommendations),
     );
 }
 

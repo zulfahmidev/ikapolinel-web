@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * "Pendidikan di PNL" plus the alumni verification status. A user is an
@@ -75,6 +76,29 @@ class AlumniProfile extends Model
             && filled($this->study_program_id)
             && filled($this->entry_year)
             && filled($this->graduation_year);
+    }
+
+    /**
+     * Every request ever made for this profile (all applications).
+     *
+     * @return HasMany<RecommendationRequest, $this>
+     */
+    public function recommendationRequests(): HasMany
+    {
+        return $this->hasMany(RecommendationRequest::class);
+    }
+
+    /**
+     * Requests of the current application: created (or re-asked) since the
+     * last submission. Older rows stay as history.
+     *
+     * @return HasMany<RecommendationRequest, $this>
+     */
+    public function currentRequests(): HasMany
+    {
+        return $this->recommendationRequests()
+            ->when($this->submitted_at, fn ($q, $at) => $q->where('created_at', '>=', $at))
+            ->orderBy('id');
     }
 
     /**

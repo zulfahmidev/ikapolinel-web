@@ -1,8 +1,10 @@
 <?php
 
+use App\Http\Controllers\Account\AlumniVerificationController;
 use App\Http\Controllers\Account\EducationController;
 use App\Http\Controllers\Account\ProfileController;
 use App\Http\Controllers\Account\ProfileSectionController;
+use App\Http\Controllers\Account\RecommendationController;
 use App\Http\Controllers\Account\WorkExperienceController;
 use App\Http\Controllers\AlumniProfileController;
 use App\Http\Controllers\Api\StudyProgramController;
@@ -33,6 +35,19 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::put('profile/educations/{education}', [EducationController::class, 'update'])->name('profile.educations.update');
     Route::delete('profile/educations/{education}', [EducationController::class, 'destroy'])->name('profile.educations.destroy');
     Route::put('profile/{section}', [ProfileSectionController::class, 'update'])->name('profile.sections.update');
+
+    // Alumni verification: applicant side (docs/DESIGN.md 4.7).
+    Route::post('alumni-verification/check-email', [AlumniVerificationController::class, 'checkEmail'])
+        ->middleware('throttle:alumni-email-check')->name('alumni-verification.check-email');
+    Route::post('alumni-verification', [AlumniVerificationController::class, 'store'])
+        ->middleware('throttle:alumni-submit')->name('alumni-verification.store');
+    Route::post('alumni-verification/recommenders', [AlumniVerificationController::class, 'addRecommenders'])
+        ->middleware('throttle:alumni-submit')->name('alumni-verification.recommenders.store');
+
+    // Recommender side.
+    Route::get('recommendations', [RecommendationController::class, 'index'])->name('recommendations.index');
+    Route::post('recommendations/{recommendationRequest}/approve', [RecommendationController::class, 'approve'])->name('recommendations.approve');
+    Route::post('recommendations/{recommendationRequest}/skip', [RecommendationController::class, 'skip'])->name('recommendations.skip');
 
     // Another user's profile; access via ProfilePolicy (404 when denied).
     Route::get('alumni/{user:username}', [AlumniProfileController::class, 'show'])->name('alumni.show');

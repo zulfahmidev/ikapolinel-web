@@ -6,17 +6,21 @@ use App\Enums\AlumniStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ProfileResource;
 use App\Models\AuditLog;
+use App\Models\RecommendationRequest;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\AlumniVerificationService;
+use DomainException;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Registered users and their full profiles. Alumni actions (verify, revoke)
- * arrive with Task 7.
+ * Registered users, their full profiles, and manual alumni verification
+ * (verify / reject / revoke, docs/DESIGN.md 4.7).
  */
 class UserController extends Controller
 {
@@ -102,6 +106,56 @@ class UserController extends Controller
                 'verified_via' => $alumni?->verified_via,
             ],
             'history' => $history,
+            'requests' => $alumni
+                ? $alumni->currentRequests()->with('recommender')->get()
+                    ->map(fn (RecommendationRequest $r) => AlumniApplicationController::request($r))->values()->all()
+                : [],
+            'actions' => [
+                'can_verify' => $alumni !== null && $alumni->hasCompletePnlEducation()
+                    && in_array($alumni->status, [AlumniStatus::Unverified, AlumniStatus::Pending, AlumniStatus::Rejected], true),
+                'can_reject' => $alumni?->status === AlumniStatus::Pending,
+                'can_revoke' => $alumni?->status === AlumniStatus::Verified,
+            ],
         ]);
+    }
+
+    public function verify(Request $request, User $user, AlumniVerificationService $verification): RedirectResponse
+    {
+        return $this->act($request, fn (?string $note) => $verification->adminVerify($user, $note), 'alumni.admin.verified');
+    }
+
+    public function reject(Request $request, User $user, AlumniVerificationService $verification): RedirectResponse
+    {
+        return $this->act($request, function (?string $note) use ($user, $verification) {
+            $user->alumniProfile ?? throw new DomainException(__('alumni.admin_errors.cannot_reject'));
+            $verification->adminReject($user->alumniProfile, $note);
+        }, 'alumni.admin.rejected');
+    }
+
+    public function revoke(Request $request, User $user, AlumniVerificationService $verification): RedirectResponse
+    {
+        return $this->act($request, function (?string $note) use ($user, $verification) {
+            $user->alumniProfile ?? throw new DomainException(__('alumni.admin_errors.cannot_revoke'));
+            $verification->revoke($user->alumniProfile, $note);
+        }, 'alumni.admin.revoked');
+    }
+
+    /**
+     * Runs an admin verification action with an optional note; rule
+     * violations come back as an error flash.
+     *
+     * @param  callable(?string): void  $action
+     */
+    private function act(Request $request, callable $action, string $successKey): RedirectResponse
+    {
+        $data = $request->validate(['note' => ['nullable', 'string', 'max:500']]);
+
+        try {
+            $action($data['note'] ?? null);
+        } catch (DomainException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', __($successKey));
     }
 }

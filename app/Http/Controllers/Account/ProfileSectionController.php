@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Account;
 
+use App\Enums\AlumniStatus;
 use App\Enums\Gender;
 use App\Http\Controllers\Controller;
 use App\Models\AlumniProfile;
@@ -12,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Saves one profile section at a time (`PUT /profile/{section}`).
@@ -98,6 +100,11 @@ class ProfileSectionController extends Controller
 
     private function pnlEducation(Request $request, User $user): void
     {
+        // Recommenders are confirming this data; it stays fixed while pending.
+        if ($user->alumniProfile?->status === AlumniStatus::Pending) {
+            throw ValidationException::withMessages(['major_id' => __('profile.pnl.locked_pending')]);
+        }
+
         $year = now()->year;
 
         $data = $request->validate([
