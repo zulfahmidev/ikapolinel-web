@@ -33,4 +33,8 @@ return [
         'published' => 'Terbit',
         'closed' => 'Ditutup',
     ],
+    'gender' => [
+        'male' => 'Laki-laki',
+        'female' => 'Perempuan',
+    ],
 ];

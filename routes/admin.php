@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\NewsController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\StudyProgramController;
 use App\Http\Controllers\Admin\UploadController;
+use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.')->group(function () {
@@ -26,6 +27,9 @@ Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.'
     Route::resource('events', EventController::class)->except('show');
     Route::resource('jobs', JobVacancyController::class)->except('show')->parameters(['jobs' => 'jobVacancy']);
     Route::post('uploads/images', [UploadController::class, 'storeImage'])->name('uploads.images.store');
+
+    Route::get('users', [UserController::class, 'index'])->name('users.index');
+    Route::get('users/{user}', [UserController::class, 'show'])->name('users.show');
 
     Route::resource('majors', MajorController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::resource('study-programs', StudyProgramController::class)->only(['index', 'store', 'update', 'destroy']);

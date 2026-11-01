@@ -78,6 +78,27 @@ export default function AccountSettings({ status }: { status?: string }) {
                             </Field>
 
                             <Field
+                                id="username"
+                                label={t('settings.account.username')}
+                                hint={t('settings.account.username_hint', {
+                                    url: `${window.location.origin}/alumni/${user.username ?? ''}`,
+                                })}
+                                error={errors.username}
+                            >
+                                <TextInput
+                                    name="username"
+                                    defaultValue={user.username ?? ''}
+                                    required
+                                    autoComplete="username"
+                                    autoCapitalize="none"
+                                    spellCheck={false}
+                                    pattern="[a-z0-9]+([\-_][a-z0-9]+)*"
+                                    minLength={3}
+                                    maxLength={30}
+                                />
+                            </Field>
+
+                            <Field
                                 id="email"
                                 label={t('auth.fields.email')}
                                 hint={t('settings.account.email_hint')}

@@ -41,7 +41,7 @@ it('schedules the daily job closing and pruning', function () {
 });
 
 it('filters jobs by type, arrangement, location and search', function () {
-    JobVacancy::factory()->published()->create(['title' => 'Backend Developer', 'employment_type' => 'full_time', 'work_arrangement' => 'remote', 'location' => 'Jakarta']);
+    JobVacancy::factory()->published()->create(['title' => 'Backend Developer', 'company_name' => 'PT Teknologi Nusantara', 'employment_type' => 'full_time', 'work_arrangement' => 'remote', 'location' => 'Jakarta']);
     JobVacancy::factory()->published()->create(['title' => 'Staf Admin', 'company_name' => 'PT Maju', 'employment_type' => 'contract', 'work_arrangement' => 'onsite', 'location' => 'Lhokseumawe']);
     JobVacancy::factory()->create(['status' => 'closed']);
     $this->get(route('jobs.index', ['employment_type' => 'contract']))->assertInertia(fn ($p) => $p->has('jobs.data', 1)->where('jobs.data.0.title', 'Staf Admin'));

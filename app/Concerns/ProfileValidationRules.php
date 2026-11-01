@@ -23,6 +23,25 @@ trait ProfileValidationRules
     }
 
     /**
+     * Profile URL handle: lowercase letters, digits, `-` and `_`.
+     *
+     * @return array<int, Unique|ValidationRule|array<mixed>|string>
+     */
+    protected function usernameRules(?int $userId = null): array
+    {
+        return [
+            'required',
+            'string',
+            'min:3',
+            'max:'.User::USERNAME_MAX,
+            'regex:/^[a-z0-9]+(?:[-_][a-z0-9]+)*$/',
+            $userId === null
+                ? Rule::unique(User::class)
+                : Rule::unique(User::class)->ignore($userId),
+        ];
+    }
+
+    /**
      * Get the validation rules used to validate user names.
      *
      * @return array<int, Unique|ValidationRule|array<mixed>|string>

@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\AlumniProfile;
 use App\Models\Community;
 use App\Models\Event;
 use App\Models\JobVacancy;
@@ -10,10 +11,12 @@ use App\Models\News;
 use App\Models\NewsCategory;
 use App\Models\StudyProgram;
 use App\Models\User;
+use App\Policies\ProfilePolicy;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -34,6 +37,8 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureMorphMap();
+
+        Gate::policy(User::class, ProfilePolicy::class);
     }
 
     /**
@@ -44,6 +49,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Relation::enforceMorphMap([
             'user' => User::class,
+            'alumni_profile' => AlumniProfile::class,
             'major' => Major::class,
             'study_program' => StudyProgram::class,
             'news' => News::class,

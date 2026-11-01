@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Enums\RoleName;
+use App\Models\AlumniProfile;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -52,5 +53,17 @@ class UserFactory extends Factory
     public function superAdmin(): static
     {
         return $this->afterCreating(fn (User $user) => $user->assignRole(RoleName::SuperAdmin));
+    }
+
+    /**
+     * A verified alumnus: verified alumni profile plus an empty profile row.
+     */
+    public function verifiedAlumni(): static
+    {
+        return $this->afterCreating(function (User $user) {
+            AlumniProfile::factory()->verified()->for($user)->create();
+            $user->profileOrCreate();
+            $user->unsetRelation('alumniProfile');
+        });
     }
 }

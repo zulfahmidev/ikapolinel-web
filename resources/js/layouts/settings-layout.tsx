@@ -1,5 +1,5 @@
 import { useLaravelReactI18n } from 'laravel-react-i18n';
-import { KeyRound, UserRound } from 'lucide-react';
+import { KeyRound, ShieldCheck, UserRound } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Container } from '@/components/site/container';
 import { SectionHeading } from '@/components/site/section-heading';
@@ -7,12 +7,12 @@ import { SideNav } from '@/components/site/side-nav';
 import type { SideNavItem } from '@/components/site/side-nav';
 import { edit as accountEdit } from '@/routes/settings/account';
 import { edit as passwordEdit } from '@/routes/settings/password';
+import { edit as privacyEdit } from '@/routes/settings/privacy';
 
 /** Settings pages: SideNav on the left (tabs on phones), form card on the right. */
 export default function SettingsLayout({ children }: { children: ReactNode }) {
     const { t } = useLaravelReactI18n();
 
-    // "Privasi" is added in Task 6.
     const items: SideNavItem[] = [
         {
             title: t('settings.nav.account'),
@@ -23,6 +23,11 @@ export default function SettingsLayout({ children }: { children: ReactNode }) {
             title: t('settings.nav.password'),
             href: passwordEdit.url(),
             icon: KeyRound,
+        },
+        {
+            title: t('settings.nav.privacy'),
+            href: privacyEdit.url(),
+            icon: ShieldCheck,
         },
     ];
 

@@ -11,6 +11,7 @@ const tone: Record<string, string> = {
     admin: 'border-border bg-surface text-ink',
     draft: 'border-border bg-surface text-body',
     closed: 'border-ink/20 bg-ink/5 text-ink',
+    unverified: 'border-border bg-surface text-body',
     inactive: 'border-border bg-surface text-body',
     rejected: 'border-destructive/30 bg-destructive/10 text-destructive',
     revoked: 'border-destructive/30 bg-destructive/10 text-destructive',

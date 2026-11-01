@@ -35,6 +35,25 @@ class ImageUploadService
     }
 
     /**
+     * Crop to exactly `$width`×`$height` (centre), e.g. 400×400 profile
+     * photos and 1584×396 profile covers.
+     *
+     * @return string Path on the public disk.
+     */
+    public function storeCropped(UploadedFile $file, string $directory, int $width, int $height): string
+    {
+        $encoded = $this->images
+            ->decodePath($file->getRealPath())
+            ->cover($width, $height)
+            ->encode(new WebpEncoder(quality: 82));
+
+        $path = trim($directory, '/').'/'.Str::uuid().'.webp';
+        Storage::disk(self::DISK)->put($path, $encoded->toString());
+
+        return $path;
+    }
+
+    /**
      * Root-relative URL (e.g. `/storage/news/a.webp`), so stored rich text
      * and props keep working when the site's domain changes.
      */

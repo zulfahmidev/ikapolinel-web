@@ -62,18 +62,18 @@ class HandleInertiaRequests extends Middleware
             return null;
         }
 
-        $user->loadMissing('roles');
+        $user->loadMissing(['roles', 'profile', 'alumniProfile']);
 
         return [
             'id' => $user->id,
             'name' => $user->name,
             'email' => $user->email,
-            'username' => null,
-            'avatar_url' => null,
+            'username' => $user->username,
+            'avatar_url' => $user->profilePhotoUrl(),
             'roles' => $user->roles->map(fn (Role $role) => $role->name->value)->values()->all(),
             'is_admin' => $user->isAdmin(),
             'is_super_admin' => $user->isSuperAdmin(),
-            'is_verified_alumni' => false,
+            'is_verified_alumni' => $user->isVerifiedAlumni(),
             'has_pending_recommendations' => false,
             // Read by the account settings page (verification notice).
             'email_verified_at' => $user->email_verified_at?->toIso8601String(),

@@ -110,9 +110,9 @@ const menu: MenuGroup[] = [
             },
             {
                 title: 'admin.nav.users',
-                href: '/admin/users',
+                href: admin.users.index.url(),
                 icon: Users,
-                available: false,
+                available: true,
             },
         ],
     },
