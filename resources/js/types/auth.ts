@@ -1,17 +1,30 @@
-export type User = {
+/**
+ * Shape of the shared Inertia prop `auth.user` (HandleInertiaRequests).
+ */
+export type AuthUser = {
     id: number;
     name: string;
     email: string;
-    avatar?: string;
+    username: string | null;
+    avatar_url: string | null;
+    roles: string[];
+    is_admin: boolean;
+    is_super_admin: boolean;
+    is_verified_alumni: boolean;
+    has_pending_recommendations: boolean;
     email_verified_at: string | null;
-    two_factor_enabled?: boolean;
-    created_at: string;
-    updated_at: string;
-    [key: string]: unknown;
 };
 
+/** @deprecated use AuthUser */
+export type User = AuthUser;
+
 export type Auth = {
-    user: User;
+    user: AuthUser | null;
+};
+
+export type Flash = {
+    success?: string | null;
+    error?: string | null;
 };
 
 export type Passkey = {

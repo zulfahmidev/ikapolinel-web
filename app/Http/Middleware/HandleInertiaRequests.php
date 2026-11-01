@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Role;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -39,9 +41,42 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => config('app.name'),
             'auth' => [
-                'user' => $request->user(),
+                'user' => $this->authUser($request->user()),
+            ],
+            'flash' => [
+                'success' => $request->session()->get('success'),
+                'error' => $request->session()->get('error'),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+        ];
+    }
+
+    /**
+     * The final `auth.user` shape shared with every page (TS type AuthUser).
+     *
+     * @return array<string, mixed>|null
+     */
+    protected function authUser(?User $user): ?array
+    {
+        if (! $user) {
+            return null;
+        }
+
+        $user->loadMissing('roles');
+
+        return [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'username' => null,
+            'avatar_url' => null,
+            'roles' => $user->roles->map(fn (Role $role) => $role->name->value)->values()->all(),
+            'is_admin' => $user->isAdmin(),
+            'is_super_admin' => $user->isSuperAdmin(),
+            'is_verified_alumni' => false,
+            'has_pending_recommendations' => false,
+            // Read by the account settings page (verification notice).
+            'email_verified_at' => $user->email_verified_at?->toIso8601String(),
         ];
     }
 }

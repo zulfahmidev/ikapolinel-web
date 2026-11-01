@@ -1,0 +1,278 @@
+import { Link, usePage } from '@inertiajs/react';
+import { useLaravelReactI18n } from 'laravel-react-i18n';
+import {
+    ArrowLeft,
+    BookOpen,
+    Briefcase,
+    CalendarDays,
+    ClipboardCheck,
+    GraduationCap,
+    History,
+    LayoutDashboard,
+    Newspaper,
+    Settings,
+    ShieldCheck,
+    Tags,
+    Users,
+    UsersRound,
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import {
+    Sidebar,
+    SidebarContent,
+    SidebarFooter,
+    SidebarGroup,
+    SidebarGroupLabel,
+    SidebarHeader,
+    SidebarMenu,
+    SidebarMenuButton,
+    SidebarMenuItem,
+    SidebarRail,
+    useSidebar,
+} from '@/components/ui/sidebar';
+import { useCurrentUrl } from '@/hooks/use-current-url';
+import { home } from '@/routes';
+import admin from '@/routes/admin';
+
+type MenuItem = {
+    /** Translation key under `admin.nav.*`. */
+    title: string;
+    href: string;
+    icon: LucideIcon;
+    /** Pages built by later tasks stay hidden until they exist. */
+    available: boolean;
+    superAdminOnly?: boolean;
+    /** Match only the exact URL (dashboard), not child pages. */
+    exact?: boolean;
+};
+
+type MenuGroup = {
+    title: string | null;
+    items: MenuItem[];
+};
+
+const menu: MenuGroup[] = [
+    {
+        title: null,
+        items: [
+            {
+                title: 'admin.nav.dashboard',
+                href: admin.dashboard.url(),
+                icon: LayoutDashboard,
+                available: true,
+                exact: true,
+            },
+        ],
+    },
+    {
+        title: 'admin.nav.group_content',
+        items: [
+            {
+                title: 'admin.nav.news',
+                href: '/admin/news',
+                icon: Newspaper,
+                available: false,
+            },
+            {
+                title: 'admin.nav.news_categories',
+                href: '/admin/news-categories',
+                icon: Tags,
+                available: false,
+            },
+            {
+                title: 'admin.nav.events',
+                href: '/admin/events',
+                icon: CalendarDays,
+                available: false,
+            },
+            {
+                title: 'admin.nav.communities',
+                href: '/admin/communities',
+                icon: UsersRound,
+                available: false,
+            },
+            {
+                title: 'admin.nav.jobs',
+                href: '/admin/jobs',
+                icon: Briefcase,
+                available: false,
+            },
+        ],
+    },
+    {
+        title: 'admin.nav.group_alumni',
+        items: [
+            {
+                title: 'admin.nav.alumni_applications',
+                href: '/admin/alumni-applications',
+                icon: ClipboardCheck,
+                available: false,
+            },
+            {
+                title: 'admin.nav.users',
+                href: '/admin/users',
+                icon: Users,
+                available: false,
+            },
+        ],
+    },
+    {
+        title: 'admin.nav.group_master',
+        items: [
+            {
+                title: 'admin.nav.majors',
+                href: admin.majors.index.url(),
+                icon: GraduationCap,
+                available: true,
+            },
+            {
+                title: 'admin.nav.study_programs',
+                href: admin.studyPrograms.index.url(),
+                icon: BookOpen,
+                available: true,
+            },
+        ],
+    },
+    {
+        title: 'admin.nav.group_system',
+        items: [
+            {
+                title: 'admin.nav.settings',
+                href: admin.settings.edit.url(),
+                icon: Settings,
+                available: true,
+            },
+            {
+                title: 'admin.nav.admins',
+                href: admin.admins.index.url(),
+                icon: ShieldCheck,
+                available: true,
+                superAdminOnly: true,
+            },
+            {
+                title: 'admin.nav.audit_logs',
+                href: admin.auditLogs.index.url(),
+                icon: History,
+                available: true,
+                superAdminOnly: true,
+            },
+        ],
+    },
+];
+
+const menuButtonClass =
+    'max-lg:h-11 data-[active=true]:shadow-[inset_3px_0_0_var(--sidebar-primary)]';
+
+export function AdminSidebar() {
+    const { t } = useLaravelReactI18n();
+    const { auth } = usePage().props;
+    const { isCurrentUrl, isCurrentOrParentUrl } = useCurrentUrl();
+    const { isMobile, setOpenMobile } = useSidebar();
+    const isSuperAdmin = auth.user?.is_super_admin ?? false;
+
+    const closeOnMobile = () => {
+        if (isMobile) {
+            setOpenMobile(false);
+        }
+    };
+
+    const groups = menu
+        .map((group) => ({
+            ...group,
+            items: group.items.filter(
+                (item) =>
+                    item.available && (!item.superAdminOnly || isSuperAdmin),
+            ),
+        }))
+        .filter((group) => group.items.length > 0);
+
+    return (
+        <Sidebar collapsible="icon">
+            <SidebarHeader>
+                <SidebarMenu>
+                    <SidebarMenuItem>
+                        <SidebarMenuButton
+                            size="lg"
+                            asChild
+                            tooltip={t('admin.panel')}
+                        >
+                            <Link
+                                href={admin.dashboard.url()}
+                                onClick={closeOnMobile}
+                            >
+                                <span className="flex aspect-square size-8 items-center justify-center rounded-md bg-sidebar-primary text-sm font-extrabold text-sidebar-primary-foreground">
+                                    IK
+                                </span>
+                                <span className="flex flex-col leading-tight">
+                                    <span className="font-bold">
+                                        {t('app.name')}
+                                    </span>
+                                    <span className="text-xs text-sidebar-foreground/70">
+                                        {t('admin.panel')}
+                                    </span>
+                                </span>
+                            </Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                </SidebarMenu>
+            </SidebarHeader>
+
+            <SidebarContent>
+                {groups.map((group) => (
+                    <SidebarGroup key={group.title ?? 'main'}>
+                        {group.title && (
+                            <SidebarGroupLabel className="text-sidebar-foreground/60 uppercase">
+                                {t(group.title)}
+                            </SidebarGroupLabel>
+                        )}
+                        <SidebarMenu>
+                            {group.items.map((item) => (
+                                <SidebarMenuItem key={item.href}>
+                                    <SidebarMenuButton
+                                        asChild
+                                        className={menuButtonClass}
+                                        isActive={
+                                            item.exact
+                                                ? isCurrentUrl(item.href)
+                                                : isCurrentOrParentUrl(
+                                                      item.href,
+                                                  )
+                                        }
+                                        tooltip={t(item.title)}
+                                    >
+                                        <Link
+                                            href={item.href}
+                                            prefetch
+                                            onClick={closeOnMobile}
+                                        >
+                                            <item.icon />
+                                            <span>{t(item.title)}</span>
+                                        </Link>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                            ))}
+                        </SidebarMenu>
+                    </SidebarGroup>
+                ))}
+            </SidebarContent>
+
+            <SidebarFooter>
+                <SidebarMenu>
+                    <SidebarMenuItem>
+                        <SidebarMenuButton
+                            asChild
+                            className={menuButtonClass}
+                            tooltip={t('admin.back_to_site')}
+                        >
+                            <Link href={home.url()}>
+                                <ArrowLeft />
+                                <span>{t('admin.back_to_site')}</span>
+                            </Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                </SidebarMenu>
+            </SidebarFooter>
+            <SidebarRail />
+        </Sidebar>
+    );
+}

@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
-const MOBILE_BREAKPOINT = 768;
+// Below `lg` the admin sidebar is a Sheet (docs/DESIGN.md 3.7).
+const MOBILE_BREAKPOINT = 1024;
 
 const mql =
     typeof window === 'undefined'

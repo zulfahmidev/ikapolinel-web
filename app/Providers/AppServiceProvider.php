@@ -2,7 +2,11 @@
 
 namespace App\Providers;
 
+use App\Models\Major;
+use App\Models\StudyProgram;
+use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
@@ -24,6 +28,20 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureMorphMap();
+    }
+
+    /**
+     * Short aliases stored in polymorphic columns (audit_logs.subject_type,
+     * community_posts.post_type). Later tasks add their models here.
+     */
+    protected function configureMorphMap(): void
+    {
+        Relation::enforceMorphMap([
+            'user' => User::class,
+            'major' => Major::class,
+            'study_program' => StudyProgram::class,
+        ]);
     }
 
     /**
