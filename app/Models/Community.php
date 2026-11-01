@@ -59,6 +59,14 @@ class Community extends Model
     }
 
     /**
+     * @return MorphToMany<Event, $this>
+     */
+    public function events(): MorphToMany
+    {
+        return $this->morphedByMany(Event::class, 'post', 'community_posts');
+    }
+
+    /**
      * @return BelongsTo<User, $this>
      */
     public function creator(): BelongsTo

@@ -10,4 +10,27 @@ return [
         'd4' => 'D4/Sarjana Terapan',
         'applied_master' => 'Magister Terapan',
     ],
+    'location_type' => [
+        'offline' => 'Luring',
+        'online' => 'Daring',
+        'hybrid' => 'Hibrida',
+    ],
+    'employment_type' => [
+        'full_time' => 'Penuh waktu',
+        'part_time' => 'Paruh waktu',
+        'contract' => 'Kontrak',
+        'internship' => 'Magang',
+        'freelance' => 'Lepas (freelance)',
+        'self_employed' => 'Wiraswasta',
+    ],
+    'work_arrangement' => [
+        'onsite' => 'Di kantor',
+        'remote' => 'Jarak jauh',
+        'hybrid' => 'Hibrida',
+    ],
+    'job_status' => [
+        'draft' => 'Draf',
+        'published' => 'Terbit',
+        'closed' => 'Ditutup',
+    ],
 ];

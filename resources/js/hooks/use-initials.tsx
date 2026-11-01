@@ -8,7 +8,12 @@ function getInitial(name: string): string {
 
 export function useInitials(): GetInitialsFn {
     return useCallback((fullName: string): string => {
-        const names = fullName.trim().split(/\s+/u).filter(Boolean);
+        // Words are cleaned of punctuation so "PT PLN (Persero)" gives "PP".
+        const names = fullName
+            .trim()
+            .split(/\s+/u)
+            .map((word) => word.replace(/[^\p{L}\p{N}]/gu, ''))
+            .filter(Boolean);
 
         if (names.length === 0) {
             return '';

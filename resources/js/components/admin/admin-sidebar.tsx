@@ -81,9 +81,9 @@ const menu: MenuGroup[] = [
             },
             {
                 title: 'admin.nav.events',
-                href: '/admin/events',
+                href: admin.events.index.url(),
                 icon: CalendarDays,
-                available: false,
+                available: true,
             },
             {
                 title: 'admin.nav.communities',
@@ -93,9 +93,9 @@ const menu: MenuGroup[] = [
             },
             {
                 title: 'admin.nav.jobs',
-                href: '/admin/jobs',
+                href: admin.jobs.index.url(),
                 icon: Briefcase,
-                available: false,
+                available: true,
             },
         ],
     },

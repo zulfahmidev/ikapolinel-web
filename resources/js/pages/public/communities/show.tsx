@@ -13,13 +13,19 @@ import { Avatar } from '@/components/site/avatar';
 import { Card } from '@/components/site/card';
 import { Container } from '@/components/site/container';
 import { EmptyState } from '@/components/site/empty-state';
+import { EventCard } from '@/components/site/event-card';
 import { NewsCard } from '@/components/site/news-card';
 import { Pagination } from '@/components/site/pagination';
 import { ProseContent } from '@/components/site/prose-content';
 import { SeoHead } from '@/components/site/seo-head';
 import { Tabs } from '@/components/site/tabs';
 import { show as communityShow } from '@/routes/communities';
-import type { CommunityCardData, NewsCardData, Paginated } from '@/types';
+import type {
+    CommunityCardData,
+    EventCardData,
+    NewsCardData,
+    Paginated,
+} from '@/types';
 
 type Tab = 'profile' | 'news' | 'events';
 
@@ -34,9 +40,11 @@ type Props = {
     };
     tab: Tab;
     news: Paginated<NewsCardData>;
+    /** Upcoming events (soonest first), then past ones (latest first). */
+    events: Paginated<EventCardData>;
 };
 
-export default function CommunityShow({ community, tab, news }: Props) {
+export default function CommunityShow({ community, tab, news, events }: Props) {
     const { t } = useLaravelReactI18n();
     const [activeTab, setActiveTab] = useState<Tab>(tab);
     const socialLinks = Object.entries(community.social_links);
@@ -145,10 +153,22 @@ export default function CommunityShow({ community, tab, news }: Props) {
             <EmptyState icon={Newspaper} title={t('communities.news_empty')} />
         );
 
-    // Events arrive with the events module (Task 5).
-    const eventsPanel = (
-        <EmptyState icon={CalendarDays} title={t('communities.events_empty')} />
-    );
+    const eventsPanel =
+        events.data.length > 0 ? (
+            <div className="flex flex-col gap-8">
+                <div className="grid gap-4 md:grid-cols-2">
+                    {events.data.map((item) => (
+                        <EventCard key={item.id} event={item} />
+                    ))}
+                </div>
+                <Pagination paginator={events} />
+            </div>
+        ) : (
+            <EmptyState
+                icon={CalendarDays}
+                title={t('communities.events_empty')}
+            />
+        );
 
     return (
         <>
@@ -205,6 +225,7 @@ export default function CommunityShow({ community, tab, news }: Props) {
                         {
                             value: 'events',
                             label: t('communities.tabs.events'),
+                            count: events.total,
                             content: eventsPanel,
                         },
                     ]}

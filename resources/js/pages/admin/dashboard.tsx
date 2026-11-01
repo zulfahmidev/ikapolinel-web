@@ -1,6 +1,12 @@
 import { Head } from '@inertiajs/react';
 import { useLaravelReactI18n } from 'laravel-react-i18n';
-import { Newspaper, ShieldCheck, Users } from 'lucide-react';
+import {
+    Briefcase,
+    CalendarDays,
+    Newspaper,
+    ShieldCheck,
+    Users,
+} from 'lucide-react';
 import { PageHeader } from '@/components/admin/page-header';
 import { StatCard } from '@/components/admin/stat-card';
 
@@ -10,6 +16,8 @@ type Props = {
         admins: number;
         news: number;
         news_published: number;
+        events_upcoming: number;
+        jobs_open: number;
     };
 };
 
@@ -38,6 +46,16 @@ export default function Dashboard({ stats }: Props) {
                         count: String(stats.news_published),
                     })}
                     icon={Newspaper}
+                />
+                <StatCard
+                    label={t('admin.dashboard.events_upcoming')}
+                    value={stats.events_upcoming}
+                    icon={CalendarDays}
+                />
+                <StatCard
+                    label={t('admin.dashboard.jobs_open')}
+                    value={stats.jobs_open}
+                    icon={Briefcase}
                 />
             </div>
         </>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Community;
+use App\Models\Event;
 use App\Models\News;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -10,7 +11,7 @@ use Inertia\Response;
 
 class CommunityController extends Controller
 {
-    /** Tabs on the community page; `events` is filled by Task 5. */
+    /** Tabs on the community page. */
     public const TABS = ['profile', 'news', 'events'];
 
     public function index(): Response
@@ -39,6 +40,14 @@ class CommunityController extends Controller
             ->withQueryString()
             ->through(fn (News $news) => $news->toCardArray());
 
+        $events = $community->events()
+            ->published()
+            ->upcomingThenPast()
+            ->with('communities:id,name,slug')
+            ->paginate(12, pageName: 'events_page')
+            ->withQueryString()
+            ->through(fn (Event $event) => $event->toCardArray());
+
         return Inertia::render('public/communities/show', [
             'community' => [
                 ...$community->toCardArray(),
@@ -52,6 +61,7 @@ class CommunityController extends Controller
             ],
             'tab' => $tab,
             'news' => $news,
+            'events' => $events,
         ]);
     }
 }

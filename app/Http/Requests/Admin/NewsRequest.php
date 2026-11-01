@@ -3,15 +3,17 @@
 namespace App\Http\Requests\Admin;
 
 use App\Enums\PublishStatus;
+use App\Http\Requests\Admin\Concerns\KeepsStoredMinute;
 use App\Models\News;
 use App\Support\RichText;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 
 class NewsRequest extends FormRequest
 {
+    use KeepsStoredMinute;
+
     public function authorize(): bool
     {
         return true;
@@ -94,11 +96,7 @@ class NewsRequest extends FormRequest
             $publishedAt = $news?->published_at;
         }
 
-        // The form works in minutes; the same minute sent back keeps the
-        // stored seconds so an untouched date is not counted as a change.
-        if (is_string($publishedAt) && $news?->published_at?->format('Y-m-d H:i') === Carbon::parse($publishedAt)->format('Y-m-d H:i')) {
-            $publishedAt = $news->published_at;
-        }
+        $publishedAt = $this->keepStoredMinute($news?->published_at, $publishedAt);
 
         return [
             'title' => $this->validated('title'),

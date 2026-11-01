@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Models\Community;
+use App\Models\Event;
+use App\Models\JobVacancy;
 use App\Models\Major;
 use App\Models\News;
 use App\Models\NewsCategory;
@@ -47,6 +49,8 @@ class AppServiceProvider extends ServiceProvider
             'news' => News::class,
             'news_category' => NewsCategory::class,
             'community' => Community::class,
+            'event' => Event::class,
+            'job_vacancy' => JobVacancy::class,
         ]);
     }
 
