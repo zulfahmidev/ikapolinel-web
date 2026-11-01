@@ -4,7 +4,7 @@ import babel from '@rolldown/plugin-babel';
 import tailwindcss from '@tailwindcss/vite';
 import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import laravel from 'laravel-vite-plugin';
-import { bunny } from 'laravel-vite-plugin/fonts';
+import i18n from 'laravel-react-i18n/vite';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
 export default defineConfig({
@@ -12,11 +12,6 @@ export default defineConfig({
         laravel({
             input: ['resources/css/app.css', 'resources/js/app.tsx'],
             refresh: true,
-            fonts: [
-                bunny('Instrument Sans', {
-                    weights: [400, 500, 600],
-                }),
-            ],
         }),
         inertia(),
         react(),
@@ -24,6 +19,7 @@ export default defineConfig({
             presets: [reactCompilerPreset()],
         }),
         tailwindcss(),
+        i18n(),
         wayfinder({
             formVariants: true,
         }),
@@ -55,6 +51,40 @@ export default defineConfig({
             denyWarnings: true,
             typeAware: true,
         },
+        overrides: [
+            {
+                // shadcn/ui is for the admin panel only (docs/DESIGN.md 3.4):
+                // the public site and user pages use components/site.
+                files: [
+                    'resources/js/pages/public/**',
+                    'resources/js/pages/account/**',
+                    'resources/js/pages/alumni/**',
+                    'resources/js/components/site/**',
+                    'resources/js/layouts/site-*.tsx',
+                ],
+                rules: {
+                    'no-restricted-imports': [
+                        'error',
+                        {
+                            patterns: [
+                                {
+                                    group: [
+                                        '@/components/ui',
+                                        '@/components/ui/*',
+                                        '@/components/admin',
+                                        '@/components/admin/*',
+                                        '**/components/ui/*',
+                                        '**/components/admin/*',
+                                    ],
+                                    message:
+                                        'shadcn/ui and admin components are admin-only; use @/components/site instead.',
+                                },
+                            ],
+                        },
+                    ],
+                },
+            },
+        ],
     },
     fmt: {
         printWidth: 80,
@@ -64,6 +94,8 @@ export default defineConfig({
         singleAttributePerLine: false,
         htmlWhitespaceSensitivity: 'css',
         ignorePatterns: [
+            'docs/**',
+            'CLAUDE.md',
             '.github/**',
             'composer.json',
             'resources/js/components/ui/*',
