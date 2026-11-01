@@ -98,6 +98,7 @@ Baseline sebelum dan sesudah setiap task: `php artisan test && npm run lint && n
 Catatan lingkungan lokal:
 - MySQL 8.0 berjalan di container Docker `ikapnl-mysql` pada port **3307** (root tanpa password; port 3306 dipakai container lain). Database `ikapnl` & `ikapnl_testing`. Jalankan `docker start ikapnl-mysql` bila mati.
 - Larangan import shadcn/admin dari halaman situs ditegakkan aturan oxlint `no-restricted-imports` di `vite.config.ts` → `lint.overrides`.
+- Gambar unggahan (sampul, foto komunitas, gambar editor) disimpan di disk `public` sebagai WebP dengan URL relatif `/storage/...`; jalankan `php artisan storage:link` sekali di mesin lokal.
 - Test memanggil `withoutVite()` (di `tests/TestCase.php`), jadi tidak butuh `public/build`.
 - `laravel-react-i18n` mendeklarasikan `react ^18` sebagai dependency; `package.json` → `overrides` memaksanya memakai React proyek (tanpa ini ada dua salinan React dan halaman blank). Jangan jalankan CLI shadcn tanpa memeriksa hasilnya: CLI memakai pnpm (ada `pnpm-workspace.yaml`), menulis `import { cn } from "cn"`, dan menambahkan kelas `dark:` — perbaiki ke `@/lib/utils`, hapus `dark:`, hapus `pnpm-lock.yaml`.
 - Teks admin di `lang/id/admin.php`, dibaca React lewat plugin `laravel-react-i18n` (file PHP dikonversi saat build). Hindari placeholder yang satu merupakan awalan yang lain (mis. `:to` dan `:total`) — penggantian berbasis awalan.

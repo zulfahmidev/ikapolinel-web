@@ -59,61 +59,64 @@ export function DateTimePicker({
         : t('admin.common.pick_date');
 
     return (
-        <div className="flex flex-col gap-2 sm:flex-row">
-            <Popover open={open} onOpenChange={setOpen}>
-                <PopoverTrigger asChild>
-                    <Button
-                        id={id}
-                        type="button"
-                        variant="outline"
-                        aria-invalid={invalid}
-                        className={cn(
-                            'h-11 flex-1 justify-start font-normal md:h-9',
-                            !date && 'text-muted-foreground',
-                        )}
-                    >
-                        <CalendarIcon />
-                        {label}
-                    </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar
-                        mode="single"
-                        locale={localeId}
-                        selected={date}
-                        defaultMonth={date}
-                        onSelect={(selected) => {
-                            if (selected) {
-                                onChange(join(selected, time));
-                                setOpen(false);
-                            }
-                        }}
+        // Stacks by the width of its container, so it fits narrow side cards.
+        <div className="@container">
+            <div className="flex flex-col gap-2 @sm:flex-row">
+                <Popover open={open} onOpenChange={setOpen}>
+                    <PopoverTrigger asChild>
+                        <Button
+                            id={id}
+                            type="button"
+                            variant="outline"
+                            aria-invalid={invalid}
+                            className={cn(
+                                'h-11 flex-1 justify-start font-normal md:h-9',
+                                !date && 'text-muted-foreground',
+                            )}
+                        >
+                            <CalendarIcon />
+                            {label}
+                        </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                        <Calendar
+                            mode="single"
+                            locale={localeId}
+                            selected={date}
+                            defaultMonth={date}
+                            onSelect={(selected) => {
+                                if (selected) {
+                                    onChange(join(selected, time));
+                                    setOpen(false);
+                                }
+                            }}
+                        />
+                    </PopoverContent>
+                </Popover>
+                <div className="flex gap-2">
+                    <Input
+                        type="time"
+                        aria-label={t('admin.common.time')}
+                        value={time}
+                        disabled={!date}
+                        onChange={(event) =>
+                            date && onChange(join(date, event.target.value))
+                        }
+                        className="h-11 w-full md:h-9 @sm:w-32"
                     />
-                </PopoverContent>
-            </Popover>
-            <div className="flex gap-2">
-                <Input
-                    type="time"
-                    aria-label={t('admin.common.time')}
-                    value={time}
-                    disabled={!date}
-                    onChange={(event) =>
-                        date && onChange(join(date, event.target.value))
-                    }
-                    className="h-11 w-full sm:w-32 md:h-9"
-                />
-                {value && (
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="size-11 shrink-0 md:size-9"
-                        aria-label={t('admin.common.clear')}
-                        onClick={() => onChange(null)}
-                    >
-                        <X />
-                    </Button>
-                )}
+                    {value && (
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="size-11 shrink-0 md:size-9"
+                            aria-label={t('admin.common.clear')}
+                            onClick={() => onChange(null)}
+                        >
+                            <X />
+                        </Button>
+                    )}
+                </div>
             </div>
         </div>
     );

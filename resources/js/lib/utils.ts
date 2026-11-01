@@ -10,3 +10,14 @@ export function cn(...inputs: ClassValue[]) {
 export function toUrl(url: NonNullable<InertiaLinkProps['href']>): string {
     return typeof url === 'string' ? url : url.url;
 }
+
+/** Long Indonesian date, e.g. "1 November 2026". */
+export function formatDate(value: string | null | undefined): string {
+    return value
+        ? new Date(value).toLocaleDateString('id-ID', {
+              day: 'numeric',
+              month: 'long',
+              year: 'numeric',
+          })
+        : '';
+}

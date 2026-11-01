@@ -2,7 +2,10 @@
 
 namespace App\Providers;
 
+use App\Models\Community;
 use App\Models\Major;
+use App\Models\News;
+use App\Models\NewsCategory;
 use App\Models\StudyProgram;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -41,6 +44,9 @@ class AppServiceProvider extends ServiceProvider
             'user' => User::class,
             'major' => Major::class,
             'study_program' => StudyProgram::class,
+            'news' => News::class,
+            'news_category' => NewsCategory::class,
+            'community' => Community::class,
         ]);
     }
 

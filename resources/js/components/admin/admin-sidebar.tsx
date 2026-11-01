@@ -69,15 +69,15 @@ const menu: MenuGroup[] = [
         items: [
             {
                 title: 'admin.nav.news',
-                href: '/admin/news',
+                href: admin.news.index.url(),
                 icon: Newspaper,
-                available: false,
+                available: true,
             },
             {
                 title: 'admin.nav.news_categories',
-                href: '/admin/news-categories',
+                href: admin.newsCategories.index.url(),
                 icon: Tags,
-                available: false,
+                available: true,
             },
             {
                 title: 'admin.nav.events',
@@ -87,9 +87,9 @@ const menu: MenuGroup[] = [
             },
             {
                 title: 'admin.nav.communities',
-                href: '/admin/communities',
+                href: admin.communities.index.url(),
                 icon: UsersRound,
-                available: false,
+                available: true,
             },
             {
                 title: 'admin.nav.jobs',

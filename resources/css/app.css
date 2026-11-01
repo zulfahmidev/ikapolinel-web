@@ -142,6 +142,10 @@
         @apply mt-8 font-bold tracking-tight text-ink;
     }
 
+    .prose-content > :first-child {
+        @apply mt-0;
+    }
+
     .prose-content h2 {
         @apply text-2xl;
     }

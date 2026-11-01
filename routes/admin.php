@@ -2,10 +2,14 @@
 
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\CommunityController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MajorController;
+use App\Http\Controllers\Admin\NewsCategoryController;
+use App\Http\Controllers\Admin\NewsController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\StudyProgramController;
+use App\Http\Controllers\Admin\UploadController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.')->group(function () {
@@ -13,6 +17,11 @@ Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.'
 
     Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit');
     Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
+
+    Route::resource('news', NewsController::class)->except('show');
+    Route::resource('news-categories', NewsCategoryController::class)->only(['index', 'store', 'update', 'destroy']);
+    Route::resource('communities', CommunityController::class)->except('show');
+    Route::post('uploads/images', [UploadController::class, 'storeImage'])->name('uploads.images.store');
 
     Route::resource('majors', MajorController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::resource('study-programs', StudyProgramController::class)->only(['index', 'store', 'update', 'destroy']);
