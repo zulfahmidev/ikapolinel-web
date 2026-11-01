@@ -1,11 +1,9 @@
 import { createInertiaApp } from '@inertiajs/react';
 import { LaravelReactI18nProvider } from 'laravel-react-i18n';
-import { Toaster } from '@/components/ui/sonner';
-import { TooltipProvider } from '@/components/ui/tooltip';
 import AdminLayout from '@/layouts/admin-layout';
-import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
-import SettingsLayout from '@/layouts/settings/layout';
+import SettingsLayout from '@/layouts/settings-layout';
+import SiteLayout from '@/layouts/site-layout';
 
 const appName = import.meta.env.VITE_APP_NAME || 'IKAPNL';
 
@@ -13,16 +11,14 @@ void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
     layout: (name) => {
         switch (true) {
-            case name === 'welcome':
-                return null;
             case name.startsWith('admin/'):
                 return AdminLayout;
             case name.startsWith('auth/'):
                 return AuthLayout;
-            case name.startsWith('settings/'):
-                return [AppLayout, SettingsLayout];
+            case name.startsWith('account/settings/'):
+                return [SiteLayout, SettingsLayout];
             default:
-                return AppLayout;
+                return SiteLayout;
         }
     },
     strictMode: true,
@@ -33,10 +29,7 @@ void createInertiaApp({
                 fallbackLocale="id"
                 files={import.meta.glob('/lang/*.json', { eager: true })}
             >
-                <TooltipProvider delayDuration={0}>
-                    {app}
-                    <Toaster />
-                </TooltipProvider>
+                {app}
             </LaravelReactI18nProvider>
         );
     },

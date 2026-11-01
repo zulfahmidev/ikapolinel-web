@@ -1,112 +1,93 @@
 import { Form, Head } from '@inertiajs/react';
-import InputError from '@/components/input-error';
-import PasswordInput from '@/components/password-input';
-import TextLink from '@/components/text-link';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
+import { useLaravelReactI18n } from 'laravel-react-i18n';
+import { Button } from '@/components/site/button';
+import { Field } from '@/components/site/field';
+import { PasswordInput } from '@/components/site/password-input';
+import { TextInput } from '@/components/site/text-input';
+import { TextLink } from '@/components/site/text-link';
 import { login } from '@/routes';
 import { store } from '@/routes/register';
 
-type Props = {
-    passwordRules: string;
-};
+export default function Register({ passwordRules }: { passwordRules: string }) {
+    const { t } = useLaravelReactI18n();
 
-export default function Register({ passwordRules }: Props) {
     return (
         <>
-            <Head title="Register" />
+            <Head title={t('auth.register.title')} />
+
             <Form
                 {...store.form()}
                 resetOnSuccess={['password', 'password_confirmation']}
                 disableWhileProcessing
-                className="flex flex-col gap-6"
+                className="grid gap-5"
             >
                 {({ processing, errors }) => (
                     <>
-                        <div className="grid gap-6">
-                            <div className="grid gap-2">
-                                <Label htmlFor="name">Name</Label>
-                                <Input
-                                    id="name"
-                                    type="text"
-                                    required
-                                    autoFocus
-                                    tabIndex={1}
-                                    autoComplete="name"
-                                    name="name"
-                                    placeholder="Full name"
-                                />
-                                <InputError
-                                    message={errors.name}
-                                    className="mt-2"
-                                />
-                            </div>
+                        <Field
+                            id="name"
+                            label={t('auth.fields.name')}
+                            error={errors.name}
+                        >
+                            <TextInput
+                                name="name"
+                                required
+                                autoFocus
+                                autoComplete="name"
+                            />
+                        </Field>
 
-                            <div className="grid gap-2">
-                                <Label htmlFor="email">Email address</Label>
-                                <Input
-                                    id="email"
-                                    type="email"
-                                    required
-                                    tabIndex={2}
-                                    autoComplete="email"
-                                    name="email"
-                                    placeholder="email@example.com"
-                                />
-                                <InputError message={errors.email} />
-                            </div>
+                        <Field
+                            id="email"
+                            label={t('auth.fields.email')}
+                            error={errors.email}
+                        >
+                            <TextInput
+                                type="email"
+                                name="email"
+                                required
+                                autoComplete="email"
+                                inputMode="email"
+                            />
+                        </Field>
 
-                            <div className="grid gap-2">
-                                <Label htmlFor="password">Password</Label>
-                                <PasswordInput
-                                    id="password"
-                                    required
-                                    tabIndex={3}
-                                    autoComplete="new-password"
-                                    name="password"
-                                    placeholder="Password"
-                                    passwordrules={passwordRules}
-                                />
-                                <InputError message={errors.password} />
-                            </div>
+                        <Field
+                            id="password"
+                            label={t('auth.fields.password')}
+                            error={errors.password}
+                        >
+                            <PasswordInput
+                                name="password"
+                                required
+                                autoComplete="new-password"
+                                passwordrules={passwordRules}
+                            />
+                        </Field>
 
-                            <div className="grid gap-2">
-                                <Label htmlFor="password_confirmation">
-                                    Confirm password
-                                </Label>
-                                <PasswordInput
-                                    id="password_confirmation"
-                                    required
-                                    tabIndex={4}
-                                    autoComplete="new-password"
-                                    name="password_confirmation"
-                                    placeholder="Confirm password"
-                                    passwordrules={passwordRules}
-                                />
-                                <InputError
-                                    message={errors.password_confirmation}
-                                />
-                            </div>
+                        <Field
+                            id="password_confirmation"
+                            label={t('auth.fields.password_confirmation')}
+                            error={errors.password_confirmation}
+                        >
+                            <PasswordInput
+                                name="password_confirmation"
+                                required
+                                autoComplete="new-password"
+                                passwordrules={passwordRules}
+                            />
+                        </Field>
 
-                            <Button
-                                type="submit"
-                                className="mt-2 w-full"
-                                tabIndex={5}
-                                data-test="register-user-button"
-                            >
-                                {processing && <Spinner />}
-                                Create account
-                            </Button>
-                        </div>
+                        <Button
+                            type="submit"
+                            className="w-full"
+                            loading={processing}
+                        >
+                            {t('auth.register.submit')}
+                        </Button>
 
-                        <div className="text-center text-sm text-muted-foreground">
-                            Already have an account?{' '}
-                            <TextLink href={login()} tabIndex={6}>
-                                Log in
-                            </TextLink>
-                        </div>
+                        <p className="text-center text-sm text-body">
+                            {t('auth.register.has_account')}{' '}
+                            <TextLink href={login()}>{t('nav.login')}</TextLink>
+                        </p>
                     </>
                 )}
             </Form>
@@ -115,6 +96,6 @@ export default function Register({ passwordRules }: Props) {
 }
 
 Register.layout = {
-    title: 'Create an account',
-    description: 'Enter your details below to create your account',
+    title: 'auth.register.title',
+    description: 'auth.register.description',
 };

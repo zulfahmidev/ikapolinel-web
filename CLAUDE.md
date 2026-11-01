@@ -13,7 +13,7 @@ Website **Ikatan Alumni Politeknik Negeri Lhokseumawe (IKAPNL)**: berita, acara,
 
 Laravel (versi mayor stabil terbaru saat scaffold, minimal 12) · Inertia.js · React + TypeScript · MySQL 8 · Tailwind CSS v4 · Laravel React Starter Kit · shadcn/ui (khusus admin) · Radix UI primitives · TipTap · Pest.
 
-Versi terpasang (scaffold 2026-11-01, starter kit branch `main`): **Laravel 13.39.0** (PHP ≥ 8.3), Inertia 3 (`inertiajs/inertia-laravel` ^3, `@inertiajs/react` ^3), Fortify + passkeys, React 19, Tailwind 4, **Vite+ (`vp`)** sebagai build/lint/format (oxlint + oxfmt, konfigurasi di `vite.config.ts` — **tidak ada ESLint**), Wayfinder (route TS di-generate ke `resources/js/routes`, di-gitignore), Pest 4, `laravel-lang/common` (`lang/id/*.php`), `laravel-react-i18n`, `@fontsource-variable/plus-jakarta-sans`.
+Versi terpasang (scaffold 2026-11-01, starter kit branch `main`): **Laravel 13.39.0** (PHP ≥ 8.3), Inertia 3 (`inertiajs/inertia-laravel` ^3, `@inertiajs/react` ^3), Fortify (tanpa 2FA/passkey — dihapus di Task 3), React 19, Tailwind 4, **Vite+ (`vp`)** sebagai build/lint/format (oxlint + oxfmt, konfigurasi di `vite.config.ts` — **tidak ada ESLint**), Wayfinder (route TS di-generate ke `resources/js/routes`, di-gitignore), Pest 4, `laravel-lang/common` (`lang/id/*.php`), `laravel-react-i18n`, `@fontsource-variable/plus-jakarta-sans`.
 
 ## Aturan wajib
 
@@ -71,7 +71,7 @@ Versi terpasang (scaffold 2026-11-01, starter kit branch `main`): **Laravel 13.3
 
 ## Di luar cakupan fase ini
 
-RSVP acara internal, keanggotaan/forum komunitas, konten buatan pengguna, fitur sosial (koneksi, feed, chat), impor alumni, undangan registrasi, notifikasi, dark mode, website berbahasa Inggris, pembayaran, aplikasi mobile.
+RSVP acara internal, 2FA/passkey & hapus akun mandiri, keanggotaan/forum komunitas, konten buatan pengguna, fitur sosial (koneksi, feed, chat), impor alumni, undangan registrasi, notifikasi, dark mode, website berbahasa Inggris, pembayaran, aplikasi mobile.
 
 ## Pengujian
 

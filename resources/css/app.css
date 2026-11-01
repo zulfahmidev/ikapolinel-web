@@ -108,4 +108,101 @@
     body {
         @apply bg-background text-foreground;
     }
+
+    /* Keyboard focus: 2px ink outline with 2px offset (DESIGN.md 3.2). */
+    :focus-visible {
+        outline: 2px solid var(--color-ink);
+        outline-offset: 2px;
+    }
+}
+
+/* Respect the OS "reduce motion" setting for every transition/animation. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* Rich text rendered by <ProseContent> (HTML is sanitized on the server). */
+@layer components {
+    .prose-content {
+        @apply text-base leading-relaxed break-words text-body;
+    }
+
+    .prose-content > * + * {
+        @apply mt-4;
+    }
+
+    .prose-content :is(h2, h3, h4) {
+        @apply mt-8 font-bold tracking-tight text-ink;
+    }
+
+    .prose-content h2 {
+        @apply text-2xl;
+    }
+
+    .prose-content h3 {
+        @apply text-xl;
+    }
+
+    .prose-content h4 {
+        @apply text-lg;
+    }
+
+    .prose-content :is(strong, b) {
+        @apply font-semibold text-ink;
+    }
+
+    .prose-content a {
+        @apply font-medium text-ink underline decoration-primary decoration-2 underline-offset-4 transition-colors hover:decoration-primary-dark;
+    }
+
+    .prose-content ul {
+        @apply list-disc pl-6;
+    }
+
+    .prose-content ol {
+        @apply list-decimal pl-6;
+    }
+
+    .prose-content li + li {
+        @apply mt-1;
+    }
+
+    .prose-content blockquote {
+        @apply border-l-4 border-primary pl-4 text-ink italic;
+    }
+
+    .prose-content :is(img, video, iframe) {
+        @apply h-auto max-w-full rounded-xl;
+    }
+
+    .prose-content hr {
+        @apply border-border;
+    }
+
+    .prose-content code {
+        @apply rounded bg-surface px-1.5 py-0.5 text-sm text-ink;
+    }
+
+    .prose-content pre {
+        @apply overflow-x-auto rounded-xl bg-surface p-4 text-sm text-ink;
+    }
+
+    .prose-content table {
+        @apply block w-full border-collapse overflow-x-auto text-sm;
+    }
+
+    .prose-content :is(th, td) {
+        @apply border border-border px-3 py-2 text-left;
+    }
+
+    .prose-content th {
+        @apply bg-surface font-semibold text-ink;
+    }
 }

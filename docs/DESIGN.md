@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Status | Draft v0.14 |
+| Status | Draft v0.15 |
 | Tanggal | 1 November 2026 |
 | Stack | Laravel (versi mayor stabil terbaru, min. 12) · Inertia.js · React (TypeScript) · MySQL 8 · Tailwind CSS |
 
@@ -35,6 +35,7 @@ Membangun website resmi IKAPNL sebagai pusat informasi dan jejaring alumni Polit
 - Fitur notifikasi (lonceng/notifikasi di website maupun email pemberitahuan). Satu-satunya penanda adalah bulatan merah untuk permintaan rekomendasi yang menunggu (lihat 3.5). Email yang tetap ada hanya email bawaan autentikasi (verifikasi email & reset password).
 - Website berbahasa Inggris (UI fase ini hanya Bahasa Indonesia, tetapi kode disiapkan untuk multi-bahasa — lihat bagian 3.1).
 - Fitur pembayaran (iuran, donasi), aplikasi mobile.
+- Autentikasi dua langkah (2FA), login dengan passkey, dan hapus akun mandiri oleh pengguna (fitur bawaan starter kit ini dihapus).
 
 ---
 
@@ -491,6 +492,7 @@ Satu komponen `VerificationBanner` dengan tampilan berbeda per kondisi:
 - Dua kolom: `SideNav` di kiri (Akun, Password, Privasi), form dalam `Card` di kanan. Di mobile, `SideNav` menjadi tab horizontal di atas.
 - **Akun**: nama, username (dengan pratinjau URL profil), email.
 - **Password**: password lama, baru, konfirmasi.
+- Tidak ada pengaturan 2FA/passkey maupun hapus akun (di luar cakupan, lihat 1).
 - **Privasi**: `Switch` untuk tampilkan email, tampilkan no. HP, tampil di direktori alumni — masing-masing dengan penjelasan siapa yang bisa melihat.
 
 #### Direktori Alumni (`/alumni`)
@@ -816,6 +818,7 @@ settings
 | email | varchar unique | |
 | email_verified_at | timestamp null | |
 | password | varchar | |
+| must_change_password | boolean default false | `true` untuk superadmin hasil seeder; selama `true` semua halaman diarahkan ke pengaturan Password sampai password diganti (lihat 2.1). Kembali `false` setelah ganti password atau reset password lewat email |
 | remember_token, timestamps | | |
 
 > Tidak ada kolom role. Role disimpan di `roles` + `role_user`.

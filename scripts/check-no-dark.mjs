@@ -11,9 +11,11 @@ const skipDirs = new Set(
     ['actions', 'routes', 'wayfinder'].map((d) => join(scanDir, 'js', d)),
 );
 const extensions = /\.(tsx?|jsx?|css|php|html|vue|mjs)$/;
-// `dark:` as a Tailwind variant (start of a class or after another variant), `.dark` selectors, `@custom-variant dark`.
+// `dark:` as a Tailwind variant (start of a class or after another variant, followed by
+// the utility — so an object key like `dark: '...'` for the dark button variant is fine),
+// `.dark` selectors, `@custom-variant dark`.
 const patterns = [
-    /(^|[\s"'`:{([])dark:/,
+    /(^|[\s"'`:{([])dark:[^\s]/,
     /\.dark\b/,
     /@custom-variant\s+dark\b/,
 ];

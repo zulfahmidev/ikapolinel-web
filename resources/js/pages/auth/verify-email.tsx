@@ -1,37 +1,41 @@
-// Components
-import { Form, Head } from '@inertiajs/react';
-import TextLink from '@/components/text-link';
-import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
+import { Form, Head, Link } from '@inertiajs/react';
+import { useLaravelReactI18n } from 'laravel-react-i18n';
+import { Alert } from '@/components/site/alert';
+import { Button } from '@/components/site/button';
+import { textLinkClasses } from '@/components/site/text-link';
 import { logout } from '@/routes';
 import { send } from '@/routes/verification';
 
 export default function VerifyEmail({ status }: { status?: string }) {
+    const { t } = useLaravelReactI18n();
+
     return (
         <>
-            <Head title="Email verification" />
+            <Head title={t('auth.verify.title')} />
 
             {status === 'verification-link-sent' && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
-                    A new verification link has been sent to the email address
-                    you provided during registration.
-                </div>
+                <Alert variant="success" className="mb-6">
+                    {t('auth.verify.sent')}
+                </Alert>
             )}
 
-            <Form {...send.form()} className="space-y-6 text-center">
+            <Form {...send.form()} className="grid gap-4">
                 {({ processing }) => (
                     <>
-                        <Button disabled={processing} variant="secondary">
-                            {processing && <Spinner />}
-                            Resend verification email
-                        </Button>
-
-                        <TextLink
-                            href={logout()}
-                            className="mx-auto block text-sm"
+                        <Button
+                            type="submit"
+                            className="w-full"
+                            loading={processing}
                         >
-                            Log out
-                        </TextLink>
+                            {t('auth.verify.resend')}
+                        </Button>
+                        <Link
+                            href={logout()}
+                            as="button"
+                            className={`${textLinkClasses} mx-auto min-h-11 text-sm`}
+                        >
+                            {t('nav.logout')}
+                        </Link>
                     </>
                 )}
             </Form>
@@ -40,7 +44,6 @@ export default function VerifyEmail({ status }: { status?: string }) {
 }
 
 VerifyEmail.layout = {
-    title: 'Email verification',
-    description:
-        'Please verify your email address by clicking on the link we just emailed to you.',
+    title: 'auth.verify.title',
+    description: 'auth.verify.description',
 };

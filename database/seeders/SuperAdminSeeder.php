@@ -27,6 +27,8 @@ class SuperAdminSeeder extends Seeder
                 'name' => 'Superadmin',
                 'password' => Hash::make($password),
                 'email_verified_at' => now(),
+                // The initial password comes from .env and must be replaced after the first login (DESIGN.md 2.1).
+                'must_change_password' => true,
             ])->save();
         }
 
