@@ -81,12 +81,13 @@ RSVP acara internal, 2FA/passkey & hapus akun mandiri, keanggotaan/forum komunit
 
 ## Status proyek
 
-Aplikasi sudah di-scaffold (Task 1). Perintah:
+Task 1–8 plan selesai (fitur lengkap sesuai `docs/DESIGN.md`); berikutnya review menyeluruh oleh reviewer terpisah. Perintah:
 
 | Keperluan | Perintah |
 |---|---|
 | Dev server (Laravel + Vite + queue) | `composer run dev` |
 | Test (Pest, DB MySQL `ikapnl_testing`) | `php artisan test` |
+| Browser test (Pest Browser + Playwright Chromium; butuh `npm run build`) | `composer test:browser` (atau `npm run build && php artisan test tests/Browser`) |
 | Lint + format check (oxlint/oxfmt via Vite+) | `npm run lint` (perbaiki otomatis: `npm run lint:fix`) |
 | Type check TS | `npm run types` |
 | Build produksi | `npm run build` |
@@ -95,11 +96,17 @@ Aplikasi sudah di-scaffold (Task 1). Perintah:
 
 Baseline sebelum dan sesudah setiap task: `php artisan test && npm run lint && npm run types && npm run build && npm run check:no-dark`.
 
+Catatan deploy:
+- **Queue worker wajib berjalan** (`php artisan queue:work`): evaluasi ulang pengajuan saat ambang batas rekomendasi diubah memakai job `ReevaluatePendingAlumniApplications`.
+- **Scheduler wajib berjalan** (cron `* * * * * php artisan schedule:run`): `recommendations:expire` (per jam), `jobs:close-expired` (harian 00:05), `model:prune` (harian, audit log > 365 hari).
+- Jalankan `php artisan storage:link`; isi `MAIL_FROM_ADDRESS` dengan alamat kontak asli (dipakai tombol "Hubungi Admin" untuk alumni yang dicabut).
+- Belum diuji di perangkat nyata (Android & iPhone) — lakukan sebelum rilis (DESIGN.md 3.7).
+
 Catatan lingkungan lokal:
 - MySQL 8.0 berjalan di container Docker `ikapnl-mysql` pada port **3307** (root tanpa password; port 3306 dipakai container lain). Database `ikapnl` & `ikapnl_testing`. Jalankan `docker start ikapnl-mysql` bila mati.
 - Larangan import shadcn/admin dari halaman situs ditegakkan aturan oxlint `no-restricted-imports` di `vite.config.ts` → `lint.overrides`.
 - Gambar unggahan (sampul, foto komunitas, gambar editor) disimpan di disk `public` sebagai WebP dengan URL relatif `/storage/...`; jalankan `php artisan storage:link` sekali di mesin lokal.
-- Test memanggil `withoutVite()` (di `tests/TestCase.php`), jadi tidak butuh `public/build`.
+- Feature test memanggil `withoutVite()` (di `tests/TestCase.php`), jadi tidak butuh `public/build`. Browser test (`tests/Browser`, base `tests/BrowserTestCase.php`) justru butuh build; Chromium dipasang via `npx playwright install chromium`. Screenshot kegagalan di `tests/Browser/Screenshots` (di-gitignore).
 - `laravel-react-i18n` mendeklarasikan `react ^18` sebagai dependency; `package.json` → `overrides` memaksanya memakai React proyek (tanpa ini ada dua salinan React dan halaman blank). Jangan jalankan CLI shadcn tanpa memeriksa hasilnya: CLI memakai pnpm (ada `pnpm-workspace.yaml`), menulis `import { cn } from "cn"`, dan menambahkan kelas `dark:` — perbaiki ke `@/lib/utils`, hapus `dark:`, hapus `pnpm-lock.yaml`.
 - Teks admin di `lang/id/admin.php`, dibaca React lewat plugin `laravel-react-i18n` (file PHP dikonversi saat build). Hindari placeholder yang satu merupakan awalan yang lain (mis. `:to` dan `:total`) — penggantian berbasis awalan.
 - `lang/` dikecualikan dari Pint (file hasil `laravel-lang`); `docs/` & `CLAUDE.md` dikecualikan dari formatter.

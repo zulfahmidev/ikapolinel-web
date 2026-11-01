@@ -43,3 +43,6 @@ yarn-error.log
 /opencode.json
 /opencode.jsonc
 /lang/php_*.json
+
+# Pest browser test failure screenshots
+/tests/Browser/Screenshots

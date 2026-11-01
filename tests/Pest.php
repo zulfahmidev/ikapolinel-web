@@ -7,6 +7,7 @@ use App\Services\AlumniVerificationService;
 use App\Services\SettingService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
+use Tests\BrowserTestCase;
 use Tests\TestCase;
 
 /*
@@ -22,6 +23,11 @@ use Tests\TestCase;
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     ->in('Feature');
+
+// Browser tests need built assets: run `npm run build` before `php artisan test tests/Browser`.
+pest()->extend(BrowserTestCase::class)
+    ->use(RefreshDatabase::class)
+    ->in('Browser');
 
 /*
 |--------------------------------------------------------------------------

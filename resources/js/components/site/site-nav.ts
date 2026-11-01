@@ -10,8 +10,8 @@ export type SiteNavItem = {
 };
 
 /**
- * Main menu. Pages arrive in later tasks (news/communities: Task 4,
- * events/jobs: Task 5, alumni gate & directory: Task 8).
+ * Main menu. "Alumni" shows for everyone: verified alumni get the
+ * directory, others an invitation page.
  */
 export const mainNav: SiteNavItem[] = [
     { title: 'nav.news', href: '/news' },

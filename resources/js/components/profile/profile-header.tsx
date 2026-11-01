@@ -21,7 +21,7 @@ export function ProfileHeader({
 
     return (
         <Card className="overflow-hidden">
-            <div className="aspect-[4/1] bg-ink">
+            <div className="aspect-[4/1] cover-default">
                 {profile.cover_url && (
                     <img
                         src={profile.cover_url}

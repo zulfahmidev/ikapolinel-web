@@ -210,3 +210,15 @@
         @apply bg-surface font-semibold text-ink;
     }
 }
+
+/* Default profile cover (DESIGN.md 3.2): ink → body gradient with thin yellow lines. */
+@utility cover-default {
+    background-color: var(--color-ink);
+    background-image:
+        repeating-linear-gradient(
+            135deg,
+            transparent 0 22px,
+            color-mix(in srgb, var(--color-primary) 35%, transparent) 22px 23px
+        ),
+        linear-gradient(135deg, var(--color-ink), var(--color-body));
+}

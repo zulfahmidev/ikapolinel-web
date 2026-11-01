@@ -1,20 +1,27 @@
 <?php
 
+use App\Http\Controllers\AboutController;
 use App\Http\Controllers\Account\AlumniVerificationController;
 use App\Http\Controllers\Account\EducationController;
 use App\Http\Controllers\Account\ProfileController;
 use App\Http\Controllers\Account\ProfileSectionController;
 use App\Http\Controllers\Account\RecommendationController;
 use App\Http\Controllers\Account\WorkExperienceController;
+use App\Http\Controllers\AlumniDirectoryController;
 use App\Http\Controllers\AlumniProfileController;
 use App\Http\Controllers\Api\StudyProgramController;
 use App\Http\Controllers\CommunityController;
 use App\Http\Controllers\EventController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\JobVacancyController;
 use App\Http\Controllers\NewsController;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'public/home')->name('home');
+Route::get('/', HomeController::class)->name('home');
+Route::get('about', AboutController::class)->name('about');
+
+// Directory for verified alumni; others get an invitation page (no auth middleware).
+Route::get('alumni', [AlumniDirectoryController::class, 'index'])->name('alumni.index');
 
 Route::get('news', [NewsController::class, 'index'])->name('news.index');
 Route::get('news/{news:slug}', [NewsController::class, 'show'])->name('news.show');

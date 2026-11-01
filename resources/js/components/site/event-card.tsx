@@ -51,7 +51,7 @@ export function EventCard({
         <Card
             interactive
             className={cn(
-                'group relative flex gap-4 p-5 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-ink [&_a]:outline-none',
+                'group relative flex min-w-0 gap-4 p-5 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-ink [&_a]:outline-none',
                 event.has_ended && 'bg-surface',
                 className,
             )}

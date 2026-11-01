@@ -89,6 +89,15 @@ return [
         'news_published' => ':count terbit',
         'events_upcoming' => 'Acara akan datang',
         'jobs_open' => 'Lowongan dibuka',
+        'verified_alumni' => 'Alumni terverifikasi',
+        'pending_applications' => 'Pengajuan menunggu',
+        'admins_count' => ':count admin',
+        'chart_registrations' => 'Pendaftaran akun per bulan',
+        'chart_verifications' => 'Verifikasi alumni per bulan',
+        'chart_total' => ':count dalam 6 bulan terakhir',
+        'chart_month' => 'Bulan',
+        'unit_registrations' => 'pendaftaran',
+        'unit_verifications' => 'verifikasi',
     ],
 
     'admins' => [

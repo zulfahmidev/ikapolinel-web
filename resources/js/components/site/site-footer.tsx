@@ -4,7 +4,7 @@ import { Container } from '@/components/site/container';
 import { SiteLogo } from '@/components/site/site-logo';
 import { mainNav } from '@/components/site/site-nav';
 import { visibleAccountNav } from '@/components/site/user-menu';
-import { login, register } from '@/routes';
+import { about, login, register } from '@/routes';
 
 const linkClasses =
     'inline-flex min-h-11 items-center text-surface transition-colors duration-150 hover:text-primary lg:min-h-9';
@@ -42,6 +42,11 @@ export function SiteFooter() {
                                 </Link>
                             </li>
                         ))}
+                        <li>
+                            <Link href={about.url()} className={linkClasses}>
+                                {t('nav.about')}
+                            </Link>
+                        </li>
                     </ul>
                 </div>
                 <div>
