@@ -30,8 +30,11 @@ type Props = {
     upcomingEvents: EventCardData[];
     latestJobs: JobCardData[];
     communities: CommunityCardData[];
-    verifiedAlumniCount: number;
+    stats: Record<(typeof STATS)[number], number>;
 };
+
+/** Hero stats, in display order. */
+const STATS = ['alumni', 'jobs', 'events', 'communities'] as const;
 
 /** Section with heading + "Lihat semua"; backgrounds alternate white/surface. */
 function HomeSection({
@@ -83,7 +86,7 @@ export default function Home({
     upcomingEvents,
     latestJobs,
     communities,
-    verifiedAlumniCount,
+    stats,
 }: Props) {
     const { t } = useLaravelReactI18n();
     const user = usePage().props.auth.user;
@@ -92,36 +95,56 @@ export default function Home({
         <>
             <SeoHead title={t('nav.home')} description={t('app.tagline')} />
 
-            <section className="bg-ink">
-                <Container className="grid gap-8 py-16 md:py-24 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-                    <div className="flex flex-col gap-6">
-                        <h1 className="max-w-3xl text-3xl font-extrabold tracking-tight text-background md:text-5xl">
-                            {t('home.hero.title_before')}{' '}
-                            <span className="text-primary">
-                                {t('home.hero.title_highlight')}
-                            </span>
-                        </h1>
-                        <p className="max-w-2xl text-lg text-surface">
-                            {t('home.hero.subtitle')}
-                        </p>
-                        <div>
-                            <Button size="lg" asChild>
-                                <Link href={user ? profileShow() : register()}>
-                                    {user
-                                        ? t('nav.my_profile')
-                                        : t('home.hero.cta')}
-                                </Link>
-                            </Button>
-                        </div>
-                    </div>
-                    <div className="flex flex-col gap-1 border-l-4 border-primary pl-4">
-                        <span className="text-4xl font-extrabold text-background tabular-nums md:text-5xl">
-                            {verifiedAlumniCount.toLocaleString('id-ID')}
+            <section className="relative isolate flex min-h-[calc(100svh-4rem)] flex-col overflow-hidden bg-ink">
+                <img
+                    src="/images/campus-pnl-1280.webp"
+                    srcSet="/images/campus-pnl-768.webp 768w, /images/campus-pnl-1280.webp 1280w, /images/campus-pnl-1920.webp 1920w"
+                    sizes="100vw"
+                    alt=""
+                    fetchPriority="high"
+                    className="absolute inset-0 -z-10 size-full object-cover"
+                />
+                {/* Ink overlay keeps white text readable on the photo (DESIGN.md 3.3). */}
+                <div
+                    className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/70 to-ink/70"
+                    aria-hidden="true"
+                />
+                <Container className="flex flex-1 flex-col justify-center gap-5 py-10 md:gap-6 md:py-14">
+                    <h1 className="max-w-4xl text-4xl leading-tight font-extrabold tracking-tight text-background sm:text-5xl lg:text-7xl">
+                        {t('home.hero.title_before')}{' '}
+                        <span className="text-primary">
+                            {t('home.hero.title_highlight')}
                         </span>
-                        <span className="text-surface">
-                            {t('home.stats.verified_alumni')}
-                        </span>
+                    </h1>
+                    <p className="max-w-2xl text-lg text-surface md:text-xl">
+                        {t('home.hero.subtitle')}
+                    </p>
+                    <div>
+                        <Button size="lg" asChild>
+                            <Link href={user ? profileShow() : register()}>
+                                {user
+                                    ? t('nav.my_profile')
+                                    : t('home.hero.cta')}
+                            </Link>
+                        </Button>
                     </div>
+                </Container>
+                <Container className="pb-8 md:pb-14">
+                    <dl className="grid grid-cols-2 gap-x-6 gap-y-5 border-t border-background/20 pt-6 md:pt-8 lg:grid-cols-4">
+                        {STATS.map((key) => (
+                            <div
+                                key={key}
+                                className="flex flex-col gap-1 border-l-4 border-primary pl-4"
+                            >
+                                <dt className="order-last text-sm text-surface md:text-base">
+                                    {t(`home.stats.${key}`)}
+                                </dt>
+                                <dd className="text-3xl font-extrabold text-background tabular-nums md:text-5xl">
+                                    {stats[key].toLocaleString('id-ID')}
+                                </dd>
+                            </div>
+                        ))}
+                    </dl>
                 </Container>
             </section>
 

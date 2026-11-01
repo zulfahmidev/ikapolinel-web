@@ -11,8 +11,8 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Home page: hero, latest news, upcoming events, latest jobs, communities
- * and the number of verified alumni (a count only, docs/DESIGN.md 4.6).
+ * Home page: full-height hero with stats, latest news, upcoming events,
+ * latest jobs and communities.
  */
 class HomeController extends Controller
 {
@@ -28,7 +28,15 @@ class HomeController extends Controller
                 ->map(fn (JobVacancy $job) => $job->toCardArray()),
             'communities' => Community::query()->orderBy('name')->limit(6)->get()
                 ->map(fn (Community $community) => $community->toCardArray()),
-            'verifiedAlumniCount' => AlumniProfile::query()->verified()->count(),
+            // Counts only, never personal data (docs/DESIGN.md 4.1).
+            'stats' => [
+                'alumni' => AlumniProfile::query()->verified()->count(),
+                'jobs' => JobVacancy::query()->open()->count(),
+                'events' => Event::query()->published()
+                    ->whereBetween('starts_at', [now()->startOfYear(), now()->endOfYear()])
+                    ->count(),
+                'communities' => Community::query()->count(),
+            ],
         ]);
     }
 }

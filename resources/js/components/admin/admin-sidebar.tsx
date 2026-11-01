@@ -31,6 +31,7 @@ import {
     SidebarRail,
     useSidebar,
 } from '@/components/ui/sidebar';
+import { LogoMark } from '@/components/site/site-logo';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { home } from '@/routes';
 import admin from '@/routes/admin';
@@ -208,9 +209,7 @@ export function AdminSidebar() {
                                 href={admin.dashboard.url()}
                                 onClick={closeOnMobile}
                             >
-                                <span className="flex aspect-square size-8 items-center justify-center rounded-md bg-sidebar-primary text-sm font-extrabold text-sidebar-primary-foreground">
-                                    IK
-                                </span>
+                                <LogoMark className="size-8" />
                                 <span className="flex flex-col leading-tight">
                                     <span className="font-bold">
                                         {t('app.name')}

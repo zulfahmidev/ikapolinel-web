@@ -68,7 +68,13 @@ Website resmi IKAPNL sebagai pusat informasi dan jejaring alumni Politeknik Nege
 - Tanggal, angka, dan mata uang memakai format `id-ID` (mis. "1 November 2026", "Rp 5.000.000").
 - Waktu ditampilkan dalam **WIB** (Asia/Jakarta), apa pun zona waktu perangkat pengunjung.
 
-### 3.2 Warna
+### 3.2 Identitas
+
+- **Logo**: lambang Politeknik Negeri Lhokseumawe (perisai kuning) diikuti nama dua baris — **IKATAN ALUMNI** (besar, tebal) dan **POLITEKNIK NEGERI LHOKSEUMAWE** (kecil) — dengan huruf kapital. Tampil di navbar, menu ponsel, halaman autentikasi, dan footer (teks putih di atas hitam arang). Logo menautkan ke beranda.
+- Sidebar admin memakai lambang yang sama dengan teks "IKAPNL / Admin Panel".
+- **Favicon** dan ikon layar utama (Apple touch icon, berlatar putih) memakai lambang yang sama.
+
+### 3.3 Warna
 
 | Warna | Hex | Token |
 |---|---|---|
@@ -93,7 +99,7 @@ Prinsip:
 | Elemen | Latar | Teks / ikon | Aksen & state |
 |---|---|---|---|
 | Navbar | Putih, border bawah | Menu `ink` | Menu aktif: garis bawah kuning 2px |
-| Hero beranda | Hitam arang | Judul putih, subjudul `surface` | Kata kunci kuning; satu tombol kuning |
+| Hero beranda | Foto kampus dengan lapisan hitam arang ±70% | Judul putih, subjudul `surface` | Kata kunci kuning; satu tombol kuning; angka statistik dengan garis kiri kuning |
 | Section halaman | Bergantian putih dan `surface` | Judul `ink`, paragraf `body` | Garis aksen kuning 40×4px di atas judul |
 | Section ajakan (CTA) | Kuning | `ink` | Tombol hitam arang |
 | Footer | Hitam arang | Teks `surface`, judul kolom kuning | Hover tautan: kuning |
@@ -116,7 +122,7 @@ Admin panel memakai palet yang sama: sidebar hitam arang dengan menu aktif berla
 
 Kombinasi yang dilarang karena kontras rendah: teks putih di atas kuning (±1,6:1) dan teks emas tua di atas putih (±2,6:1).
 
-### 3.3 Ciri visual situs
+### 3.4 Ciri visual situs
 
 | Aspek | Ketentuan |
 |---|---|
@@ -128,7 +134,7 @@ Kombinasi yang dilarang karena kontras rendah: teks putih di atas kuning (±1,6:
 | Ikon | `lucide-react`, stroke 1.75, 20px |
 | Gerak | Transisi 150–200ms; modal fade + naik 8px; menghormati `prefers-reduced-motion` |
 
-### 3.4 Komponen
+### 3.5 Komponen
 
 - **Situs publik & halaman pengguna** memakai pustaka komponen sendiri (`components/site`, `components/profile`, `components/alumni`) di atas primitive Radix tanpa gaya. Komponen admin (shadcn/ui) tidak dipakai di luar `/admin`.
 - **Admin panel** memakai shadcn/ui.
@@ -143,7 +149,7 @@ Kombinasi yang dilarang karena kontras rendah: teks putih di atas kuning (±1,6:
 | Navigasi | `SiteNavbar`, `UserMenu`, `MobileNav`, `SiteFooter`, `SideNav`, `IndicatorDot` |
 | Konten | `NewsCard`, `EventCard`, `JobCard`, `CommunityCard`, `AlumniCard`, `ProseContent` |
 
-### 3.5 Responsif
+### 3.6 Responsif
 
 - Mobile-first; diuji pada lebar **360, 768, 1024, dan 1280px**. Tidak ada scroll horizontal mulai 360px (kecuali di dalam tabel admin yang memang bisa digeser).
 - Jarak tepi kontainer 16 / 24 / 32px (ponsel / tablet / desktop).
@@ -154,7 +160,7 @@ Kombinasi yang dilarang karena kontras rendah: teks putih di atas kuning (±1,6:
 | Bagian | Ponsel | Tablet (`md`) | Desktop (`lg`+) |
 |---|---|---|---|
 | Navbar situs | Logo + ☰ membuka `Drawer` | Sama dengan ponsel | Menu lengkap + avatar |
-| Beranda | 1 kolom; berita & acara berupa carousel geser | Grid 2 kolom | Grid 3–4 kolom |
+| Beranda | Hero setinggi layar, statistik 2×2; 1 kolom; berita & acara berupa carousel geser | Grid 2 kolom | Statistik 4 kolom; grid 3–4 kolom |
 | Daftar berita & komunitas | 1 kolom | 2 kolom | 3 kolom |
 | Daftar acara | 1 kolom | 2 kolom | 2 kolom |
 | Daftar lowongan | 1 kolom; filter di `Drawer` | 2 kolom; filter di `Drawer` | Filter di kiri + 2 kolom |
@@ -169,7 +175,7 @@ Kombinasi yang dilarang karena kontras rendah: teks putih di atas kuning (±1,6:
 | Admin: form | 1 kolom; panel pengaturan di bawah konten; tombol Simpan juga di bawah | 1 kolom | Dua kolom (konten + panel samping) |
 | Admin: toolbar editor | Tombol utama + menu "⋯" | Lengkap | Lengkap |
 
-### 3.6 Tanpa mode gelap
+### 3.7 Tanpa mode gelap
 
 Website hanya bertampilan terang, tidak mengikuti mode gelap sistem operasi, dan tidak punya pengaturan tema.
 
@@ -179,7 +185,11 @@ Website hanya bertampilan terang, tidak mengikuti mode gelap sistem operasi, dan
 
 ### 4.1 Beranda (`/`)
 
-1. **Hero** hitam arang: judul dengan kata kunci kuning, subjudul, satu tombol kuning ("Daftar sekarang" untuk tamu, "Profil Saya" untuk yang login), dan jumlah alumni terverifikasi (angka saja).
+1. **Hero** setinggi layar (di bawah navbar) dengan latar foto udara kampus PNL berlapis hitam arang: judul dengan kata kunci kuning, subjudul, satu tombol kuning ("Daftar sekarang" untuk tamu, "Profil Saya" untuk yang login), lalu empat statistik (angka saja, 2 kolom di ponsel, 4 kolom di desktop):
+   - **Alumni Terdaftar** — jumlah alumni terverifikasi.
+   - **Lowongan Aktif** — lowongan yang sedang dibuka.
+   - **Acara Tahunan** — acara terbit yang dimulai pada tahun berjalan.
+   - **Komunitas** — jumlah komunitas.
 2. **Berita Terbaru** (3), **Acara Terdekat** (3), **Lowongan Terbaru** (4), **Komunitas Alumni** (6) — masing-masing dengan tautan "Lihat semua"; section tanpa isi tidak ditampilkan. Latar bergantian putih/`surface`.
 3. **Section ajakan** kuning dengan tombol hitam: ke registrasi (tamu), Profil Saya (pengguna), atau Direktori Alumni (alumni terverifikasi).
 

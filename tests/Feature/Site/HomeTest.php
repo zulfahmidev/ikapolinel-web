@@ -6,10 +6,22 @@ use App\Models\JobVacancy;
 use App\Models\News;
 use App\Models\User;
 
-it('renders home sections with counts only for alumni', function () {
+it('shows hero stats: verified alumni, active jobs, this year events, communities', function () {
     User::factory()->verifiedAlumni()->count(2)->create();
-    User::factory()->create();
-    $this->get(route('home'))->assertInertia(fn ($p) => $p->component('public/home')->where('verifiedAlumniCount', 2)
+    User::factory()->create(); // registered but not a verified alumnus
+    JobVacancy::factory()->published()->count(2)->create();
+    JobVacancy::factory()->published()->create(['deadline' => today()->subDay()]); // expired
+    JobVacancy::factory()->create(); // draft
+    Event::factory()->published()->create(['starts_at' => now()->startOfYear()->addDay(), 'ends_at' => now()->startOfYear()->addDay()->addHours(2)]);
+    Event::factory()->published()->create(['starts_at' => now()->endOfYear()->subDay(), 'ends_at' => now()->endOfYear()->subDay()->addHours(2)]);
+    Event::factory()->published()->create(['starts_at' => now()->subYear(), 'ends_at' => now()->subYear()->addHours(2)]); // last year
+    Event::factory()->create(['starts_at' => now()->addDay(), 'ends_at' => now()->addDay()->addHour()]); // draft
+    Community::factory()->count(3)->create();
+    Community::factory()->create()->delete();
+
+    $this->get(route('home'))->assertInertia(fn ($p) => $p->component('public/home')
+        ->where('stats', ['alumni' => 2, 'jobs' => 2, 'events' => 2, 'communities' => 3])
+        ->missing('verifiedAlumniCount')
         ->has('latestNews')->has('upcomingEvents')->has('latestJobs')->has('communities'));
 });
 

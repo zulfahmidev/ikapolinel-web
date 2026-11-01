@@ -28,7 +28,6 @@ export function SiteFooter() {
             <Container className="grid gap-10 py-12 md:grid-cols-2 lg:grid-cols-4 lg:py-16">
                 <div className="grid content-start gap-4 lg:col-span-2">
                     <SiteLogo inverted />
-                    <p className="max-w-sm text-surface">{t('app.tagline')}</p>
                 </div>
                 <div>
                     <h2 className="mb-3 font-bold text-primary">

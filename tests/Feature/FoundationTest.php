@@ -37,3 +37,14 @@ it('forces the light color scheme', function () {
     $this->get('/')->assertSee('<meta name="color-scheme" content="light">', false)
         ->assertDontSee('appearance', false);
 });
+
+it('links the IKAPNL logo favicons', function () {
+    $this->get('/')->assertOk()
+        ->assertSee('<link rel="icon" href="/favicon.ico" sizes="any">', false)
+        ->assertSee('<link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192">', false)
+        ->assertSee('<link rel="apple-touch-icon" href="/apple-touch-icon.png">', false)
+        ->assertDontSee('favicon.svg', false);
+    foreach (['favicon.ico', 'favicon-192.png', 'apple-touch-icon.png', 'images/logo-ikapnl-256.webp', 'images/logo-ikapnl-512.webp'] as $file) {
+        expect(public_path($file))->toBeFile();
+    }
+});

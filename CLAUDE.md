@@ -26,7 +26,7 @@ Website **Ikatan Alumni Politeknik Negeri Lhokseumawe (IKAPNL)**: berita, acara,
 ### Tampilan
 - **Tidak ada dark mode**: jangan menulis class `dark:` atau selector `.dark` (`npm run check:no-dark` menjaga ini).
 - **shadcn/ui hanya untuk admin panel** (`pages/admin`, `components/ui`, `components/admin`). Situs & halaman pengguna memakai `components/site`, `components/profile`, `components/alumni` — Radix hanya untuk perilaku/aksesibilitas, styling ditulis sendiri. Larangan import ditegakkan aturan oxlint `no-restricted-imports` di `vite.config.ts`.
-- **Warna hanya lewat token** (DESIGN.md 3.2), tidak ada hex di komponen. Kuning = aksen, satu tombol kuning per area, teks di atas kuning selalu `ink`.
+- **Warna hanya lewat token** (DESIGN.md 3.3), tidak ada hex di komponen. Kuning = aksen, satu tombol kuning per area, teks di atas kuning selalu `ink`.
 - **Responsif, mobile-first**: tanpa scroll horizontal mulai 360px, area sentuh ≥ 44px, modal layar penuh di ponsel. Admin panel juga responsif. Item grid berisi teks panjang butuh `min-w-0`.
 
 ### Akses & data
@@ -66,8 +66,10 @@ Sebelum menyatakan perubahan selesai: `php artisan test && npm run lint && npm r
 
 - MySQL 8.0 di container Docker `ikapnl-mysql`, port **3307** (root tanpa password). Database `ikapnl` & `ikapnl_testing`. Jalankan `docker start ikapnl-mysql` bila mati.
 - `/usr/bin/git` terblokir lisensi Xcode yang belum disetujui; pakai `DEVELOPER_DIR=/Library/Developer/CommandLineTools git …` atau setujui dengan `sudo xcodebuild -license`.
-- Feature test memanggil `withoutVite()` (`tests/TestCase.php`) sehingga tidak butuh build. Browser test (`tests/Browser`, base `tests/BrowserTestCase.php`) butuh `npm run build` dan Chromium (`npx playwright install chromium`); screenshot kegagalan di `tests/Browser/Screenshots` (di-gitignore).
+- Feature test memanggil `withoutVite()` (`tests/TestCase.php`) sehingga tidak butuh build. Browser test (`tests/Browser`, base `tests/BrowserTestCase.php`) butuh `npm run build` dan Chromium (`npx playwright install chromium`), dan selalu memakai aset build walaupun dev server hidup; screenshot kegagalan di `tests/Browser/Screenshots` (di-gitignore).
 - Jangan buat data test dengan teks acak yang dipakai untuk pencarian/filter (Faker bisa menghasilkan kecocokan tak terduga) — kunci nilainya.
+- Plugin `laravel-react-i18n` menulis `lang/php_id.json` (terjemahan `lang/id/*.php` untuk React) saat dev server Vite mulai, dan **`npm run build` menghapusnya di akhir build**. Menjalankan build saat `composer run dev` hidup membuat admin panel menampilkan kunci mentah (`admin.panel`); pulihkan dengan `touch lang/id/admin.php` atau restart dev server.
+- Gambar sumber ada di `resources/images/` (tidak disajikan): `logo-ikapnl.png` → `public/images/logo-ikapnl-{256,512}.webp`, `public/favicon.ico`, `public/favicon-192.png`, `public/apple-touch-icon.png`; `campus-pnl.png` → `public/images/campus-pnl-{768,1280,1920}.webp` (hero beranda). Jika sumber diganti, buat ulang turunannya.
 - `laravel-react-i18n` mendeklarasikan `react ^18`; `package.json` → `overrides` memaksanya memakai React proyek (tanpa ini halaman blank).
 - CLI shadcn: periksa hasilnya — ia memakai pnpm (ada `pnpm-workspace.yaml`), menulis `import { cn } from "cn"`, dan menambahkan kelas `dark:`. Perbaiki ke `@/lib/utils`, hapus `dark:`, hapus `pnpm-lock.yaml`.
 - Placeholder terjemahan: hindari yang satu merupakan awalan yang lain (mis. `:to` dan `:total`) — penggantian berbasis awalan.

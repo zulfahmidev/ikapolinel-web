@@ -354,8 +354,7 @@
     "audit.field.slug": "slug",
     "audit.field.status": "status",
     "audit.setting.alumni.required_recommendations": "Jumlah rekomendasi",
-    "app.home_link": "IKAPNL — ke beranda",
-    "app.logo_mark": "IK",
+    "app.home_link": "Ikatan Alumni Politeknik Negeri Lhokseumawe — ke beranda",
     "auth.fields.name": "Nama lengkap",
     "auth.fields.email": "Email",
     "auth.fields.password": "Password",
@@ -804,7 +803,6 @@
     "audit.subject.recommendation_request": "Permintaan rekomendasi",
     "nav.about": "Tentang IKAPNL",
     "home.hero.subtitle": "Berita, acara, lowongan kerja, komunitas, dan jejaring alumni Politeknik Negeri Lhokseumawe dalam satu tempat.",
-    "home.stats.verified_alumni": "alumni terverifikasi",
     "home.see_all": "Lihat semua",
     "home.news.title": "Berita Terbaru",
     "home.events.title": "Acara Terdekat",
@@ -861,5 +859,11 @@
     "directory.gate.why_title": "Kenapa harus terverifikasi?",
     "directory.gate.why_text": "Agar data alumni hanya dilihat oleh sesama alumni PNL yang sudah dikonfirmasi.",
     "directory.gate.privacy_title": "Privasi tetap terjaga",
-    "directory.gate.privacy_text": "NIM dan tanggal lahir tidak pernah ditampilkan; email dan nomor HP hanya terlihat bila pemiliknya mengizinkan."
+    "directory.gate.privacy_text": "NIM dan tanggal lahir tidak pernah ditampilkan; email dan nomor HP hanya terlihat bila pemiliknya mengizinkan.",
+    "app.logo_title": "Ikatan Alumni",
+    "app.logo_subtitle": "Politeknik Negeri Lhokseumawe",
+    "home.stats.alumni": "Alumni Terdaftar",
+    "home.stats.jobs": "Lowongan Aktif",
+    "home.stats.events": "Acara Tahunan",
+    "home.stats.communities": "Komunitas"
 }
