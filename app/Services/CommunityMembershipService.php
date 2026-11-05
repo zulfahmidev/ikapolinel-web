@@ -53,4 +53,19 @@ class CommunityMembershipService
     {
         $member->delete();
     }
+
+    public function approve(CommunityMember $member): void
+    {
+        $member->update(['status' => CommunityMemberStatus::Active]);
+    }
+
+    /**
+     * Change the role of an active member.
+     */
+    public function setRole(CommunityMember $member, CommunityMemberRole $role): void
+    {
+        abort_unless($member->isActive(), 404);
+
+        $member->update(['role' => $role]);
+    }
 }

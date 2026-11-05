@@ -10,6 +10,7 @@ use App\Http\Controllers\Account\WorkExperienceController;
 use App\Http\Controllers\AlumniDirectoryController;
 use App\Http\Controllers\AlumniProfileController;
 use App\Http\Controllers\Api\StudyProgramController;
+use App\Http\Controllers\Community\SettingsController as CommunitySettingsController;
 use App\Http\Controllers\CommunityController;
 use App\Http\Controllers\CommunityMembershipController;
 use App\Http\Controllers\EventController;
@@ -62,6 +63,19 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('communities/{community:slug}/membership', [CommunityMembershipController::class, 'destroy'])->name('communities.leave');
     Route::delete('communities/{community:slug}/members/{member}', [CommunityMembershipController::class, 'remove'])
         ->scopeBindings()->name('communities.members.destroy');
+
+    // "Pengaturan" tab: community admins only, 404 for everyone else.
+    Route::prefix('communities/{community:slug}')->name('communities.')->scopeBindings()
+        ->controller(CommunitySettingsController::class)->group(function () {
+            Route::put('settings/profile', 'updateProfile')->name('settings.profile');
+            Route::put('settings/join-mode', 'updateJoinMode')->name('settings.join-mode');
+            Route::post('members/{member}/approve', 'approve')->name('members.approve');
+            Route::delete('members/{member}/reject', 'reject')->name('members.reject');
+            Route::get('members/search', 'searchMembers')->name('members.search');
+            Route::post('admins', 'storeAdmin')->name('admins.store');
+            Route::delete('admins/{member}', 'destroyAdmin')->name('admins.destroy');
+            Route::post('uploads/images', 'storeImage')->name('uploads.images');
+        });
 
     // Another user's profile; access via ProfilePolicy (404 when denied).
     Route::get('alumni/{user:username}', [AlumniProfileController::class, 'show'])->name('alumni.show');

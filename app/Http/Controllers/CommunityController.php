@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\AlumniStatus;
 use App\Enums\LocationType;
+use App\Http\Requests\Admin\CommunityRequest;
 use App\Models\Community;
 use App\Models\CommunityCategory;
 use App\Models\CommunityMember;
@@ -21,7 +22,7 @@ use Inertia\Response;
 class CommunityController extends Controller
 {
     /** Tabs on the community page. */
-    public const TABS = ['profile', 'news', 'events', 'members'];
+    public const TABS = ['profile', 'news', 'events', 'members', 'settings'];
 
     public function index(Request $request): Response
     {
@@ -82,6 +83,9 @@ class CommunityController extends Controller
 
         $membership = $community->membershipOf($request->user());
         $canManage = Gate::allows('manage', $community);
+        if ($tab === 'settings' && ! $canManage) {
+            $tab = 'profile';
+        }
 
         return Inertia::render('public/communities/show', [
             'community' => [
@@ -104,6 +108,8 @@ class CommunityController extends Controller
             'news' => $news,
             'events' => $events,
             'members' => $this->members($community, $request->user(), $canManage),
+            // Settings tab data; always sent (null for non-admins).
+            'manage' => $canManage ? $this->manageData($community) : null,
             // Tab badges count everything, regardless of the filters.
             'counts' => [
                 'news' => $community->news()->published()->count(),
@@ -152,5 +158,38 @@ class CommunityController extends Controller
                 'profile_photo_url' => $member->user->profilePhotoUrl(),
                 'can_view_profile' => Gate::allows('view', $member->user),
             ]);
+    }
+
+    /**
+     * Data for the settings tab: join requests, current admins and the
+     * editable profile fields.
+     *
+     * @return array<string, mixed>
+     */
+    private function manageData(Community $community): array
+    {
+        $person = fn (CommunityMember $m) => [
+            'id' => $m->id,
+            'name' => $m->user->name,
+            'username' => $m->user->username,
+            'profile_photo_url' => $m->user->profilePhotoUrl(),
+            'since' => $m->created_at?->toIso8601String(),
+        ];
+
+        return [
+            'join_mode' => $community->join_mode->value,
+            'requests' => $community->members()->pending()->with('user')->oldest()->oldest('id')->get()->map($person),
+            'admins' => $community->members()->admins()->with('user')->oldest()->oldest('id')->get()->map($person),
+            'profile' => [
+                'summary' => $community->summary,
+                'content' => $community->content,
+                'contact_email' => $community->contact_email,
+                'contact_phone' => $community->contact_phone,
+                'social_links' => (object) ($community->social_links ?? []),
+                'profile_photo_url' => $community->profilePhotoUrl(),
+                'cover_url' => $community->coverUrl(),
+            ],
+            'social_networks' => CommunityRequest::SOCIAL_NETWORKS,
+        ];
     }
 }

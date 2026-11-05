@@ -17,6 +17,10 @@ import {
     MemberList,
     type MemberData,
 } from '@/components/community/member-list';
+import {
+    SettingsPanel,
+    type ManageData,
+} from '@/components/community/settings-panel';
 import { Avatar } from '@/components/site/avatar';
 import { Button } from '@/components/site/button';
 import { Card } from '@/components/site/card';
@@ -45,7 +49,7 @@ import type {
 import { presetSize } from '@/lib/image';
 import { eventStatusLabels, socialNetworkLabels } from '@/lib/labels';
 
-type Tab = 'profile' | 'news' | 'events' | 'members';
+type Tab = 'profile' | 'news' | 'events' | 'members' | 'settings';
 type EventStatus = '' | 'upcoming' | 'ongoing' | 'past';
 type Filters = {
     news: { search: string; category: string };
@@ -91,6 +95,8 @@ type Props = {
     events: Paginated<EventCardData>;
     /** Active members this viewer may see (community admins see everyone). */
     members: Paginated<MemberData>;
+    /** Settings tab data; null unless the viewer administers this community. */
+    manage: ManageData | null;
     /** Unfiltered totals for the tab badges. */
     counts: { news: number; events: number; members: number };
     filters: Filters;
@@ -106,6 +112,7 @@ export default function CommunityShow({
     news,
     events,
     members,
+    manage,
     counts,
     filters,
     newsCategories,
@@ -473,6 +480,20 @@ export default function CommunityShow({
                                 />
                             ),
                         },
+                        ...(manage
+                            ? [
+                                  {
+                                      value: 'settings',
+                                      label: 'Pengaturan',
+                                      content: (
+                                          <SettingsPanel
+                                              slug={community.slug}
+                                              manage={manage}
+                                          />
+                                      ),
+                                  },
+                              ]
+                            : []),
                     ]}
                 />
             </Container>
