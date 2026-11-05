@@ -65,7 +65,7 @@ class Community extends Model
      */
     public function news(): MorphToMany
     {
-        return $this->morphedByMany(News::class, 'post', 'community_posts');
+        return $this->morphedByMany(News::class, 'post', 'community_posts')->withPivot('origin');
     }
 
     /**
@@ -73,7 +73,7 @@ class Community extends Model
      */
     public function events(): MorphToMany
     {
-        return $this->morphedByMany(Event::class, 'post', 'community_posts');
+        return $this->morphedByMany(Event::class, 'post', 'community_posts')->withPivot('origin');
     }
 
     /**

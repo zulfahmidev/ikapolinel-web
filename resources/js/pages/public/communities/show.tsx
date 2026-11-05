@@ -1,4 +1,4 @@
-import { router, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import {
     CalendarDays,
     ExternalLink,
@@ -6,6 +6,7 @@ import {
     Mail,
     Newspaper,
     Phone,
+    Plus,
     X,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -17,6 +18,11 @@ import {
     MemberList,
     type MemberData,
 } from '@/components/community/member-list';
+import {
+    PostActions,
+    postEditUrl,
+    type PostFlags,
+} from '@/components/community/post-actions';
 import {
     SettingsPanel,
     type ManageData,
@@ -39,6 +45,8 @@ import {
     index as communitiesIndex,
     show as communityShow,
 } from '@/routes/communities';
+import communityEvents from '@/routes/communities/events';
+import communityNews from '@/routes/communities/news';
 import type {
     CommunityCardData,
     EventCardData,
@@ -90,9 +98,10 @@ type Props = {
     membership: Membership;
     can: { join: boolean; manage: boolean };
     tab: Tab;
-    news: Paginated<NewsCardData>;
+    /** Community admins also get the community's drafts and per-card flags. */
+    news: Paginated<NewsCardData & PostFlags>;
     /** Without a status filter: upcoming events (soonest first), then past ones (latest first). */
-    events: Paginated<EventCardData>;
+    events: Paginated<EventCardData & PostFlags>;
     /** Active members this viewer may see (community admins see everyone). */
     members: Paginated<MemberData>;
     /** Settings tab data; null unless the viewer administers this community. */
@@ -226,6 +235,16 @@ export default function CommunityShow({
 
     const newsPanel = (
         <div className="flex flex-col gap-6">
+            {can.manage && (
+                <div>
+                    <Button asChild variant="dark">
+                        <Link href={communityNews.create.url(community.slug)}>
+                            <Plus aria-hidden="true" />
+                            Buat berita
+                        </Link>
+                    </Button>
+                </div>
+            )}
             <SearchToolbar
                 value={newsSearch}
                 onChange={setNewsSearch}
@@ -277,7 +296,33 @@ export default function CommunityShow({
                 <div className="flex flex-col gap-8">
                     <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                         {news.data.map((item) => (
-                            <NewsCard key={item.id} news={item} />
+                            <div
+                                key={item.id}
+                                className="flex min-w-0 flex-col gap-1"
+                            >
+                                <NewsCard
+                                    news={item}
+                                    href={
+                                        item.is_draft && item.can_edit
+                                            ? postEditUrl(
+                                                  'news',
+                                                  community.slug,
+                                                  item.slug,
+                                              )
+                                            : undefined
+                                    }
+                                    className="flex-1"
+                                />
+                                <PostActions
+                                    type="news"
+                                    community={community.slug}
+                                    slug={item.slug}
+                                    title={item.title}
+                                    is_draft={item.is_draft}
+                                    can_edit={item.can_edit}
+                                    can_unlink={item.can_unlink}
+                                />
+                            </div>
                         ))}
                     </div>
                     <Pagination paginator={news} />
@@ -297,6 +342,16 @@ export default function CommunityShow({
 
     const eventsPanel = (
         <div className="flex flex-col gap-6">
+            {can.manage && (
+                <div>
+                    <Button asChild variant="dark">
+                        <Link href={communityEvents.create.url(community.slug)}>
+                            <Plus aria-hidden="true" />
+                            Buat acara
+                        </Link>
+                    </Button>
+                </div>
+            )}
             <SearchToolbar
                 value={eventsSearch}
                 onChange={setEventsSearch}
@@ -370,7 +425,33 @@ export default function CommunityShow({
                 <div className="flex flex-col gap-8">
                     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                         {events.data.map((item) => (
-                            <EventCard key={item.id} event={item} />
+                            <div
+                                key={item.id}
+                                className="flex min-w-0 flex-col gap-1"
+                            >
+                                <EventCard
+                                    event={item}
+                                    href={
+                                        item.is_draft && item.can_edit
+                                            ? postEditUrl(
+                                                  'event',
+                                                  community.slug,
+                                                  item.slug,
+                                              )
+                                            : undefined
+                                    }
+                                    className="flex-1"
+                                />
+                                <PostActions
+                                    type="event"
+                                    community={community.slug}
+                                    slug={item.slug}
+                                    title={item.title}
+                                    is_draft={item.is_draft}
+                                    can_edit={item.can_edit}
+                                    can_unlink={item.can_unlink}
+                                />
+                            </div>
                         ))}
                     </div>
                     <Pagination paginator={events} />

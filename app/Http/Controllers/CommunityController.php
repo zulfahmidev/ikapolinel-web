@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\AlumniStatus;
+use App\Enums\CommunityPostOrigin;
 use App\Enums\LocationType;
 use App\Http\Requests\Admin\CommunityRequest;
 use App\Models\Community;
@@ -50,6 +51,11 @@ class CommunityController extends Controller
     {
         $community->load('category:id,name,slug');
         $tab = in_array($request->query('tab'), self::TABS, true) ? $request->query('tab') : 'profile';
+        $membership = $community->membershipOf($request->user());
+        $canManage = Gate::allows('manage', $community);
+        if ($tab === 'settings' && ! $canManage) {
+            $tab = 'profile';
+        }
 
         // Each tab has its own prefixed filters so both lists can live on one page.
         $newsSearch = trim((string) $request->query('news_search', ''));
@@ -59,7 +65,9 @@ class CommunityController extends Controller
         $eventsLocation = LocationType::tryFrom((string) $request->query('events_location', ''));
 
         $news = $community->news()
-            ->published()
+            // Admins also see the community's own drafts and scheduled posts.
+            ->where(fn ($q) => $q->published()->when($canManage, fn ($q) => $q
+                ->orWhere('community_posts.origin', CommunityPostOrigin::Community->value)))
             ->with('category:id,name,slug')
             ->when($newsCategory !== '', fn ($q) => $q->whereHas('category', fn (Builder $q) => $q->where('slug', $newsCategory)))
             ->when($newsSearch !== '', fn ($q) => $q->where('title', 'like', '%'.addcslashes($newsSearch, '%_\\').'%'))
@@ -67,10 +75,12 @@ class CommunityController extends Controller
             ->latest('news.id')
             ->paginate(12, pageName: 'news_page')
             ->withQueryString()
-            ->through(fn (News $news) => $news->toCardArray());
+            ->through(fn (News $news) => [...$news->toCardArray(), ...$this->postFlags($news, ! $news->isPublished(), $canManage)]);
 
         $events = $community->events()
-            ->published()
+            // Admins also see the community's own drafts and scheduled posts.
+            ->where(fn ($q) => $q->published()->when($canManage, fn ($q) => $q
+                ->orWhere('community_posts.origin', CommunityPostOrigin::Community->value)))
             ->when($eventsStatus === '', fn ($q) => $q->upcomingThenPast())
             ->when($eventsStatus === 'upcoming', fn ($q) => $q->upcoming())
             ->when($eventsStatus === 'ongoing', fn ($q) => $q->ongoing())
@@ -79,13 +89,7 @@ class CommunityController extends Controller
             ->when($eventsSearch !== '', fn ($q) => $q->where('title', 'like', '%'.addcslashes($eventsSearch, '%_\\').'%'))
             ->paginate(12, pageName: 'events_page')
             ->withQueryString()
-            ->through(fn (Event $event) => $event->toCardArray());
-
-        $membership = $community->membershipOf($request->user());
-        $canManage = Gate::allows('manage', $community);
-        if ($tab === 'settings' && ! $canManage) {
-            $tab = 'profile';
-        }
+            ->through(fn (Event $event) => [...$event->toCardArray(), ...$this->postFlags($event, ! $event->isPublished(), $canManage)]);
 
         return Inertia::render('public/communities/show', [
             'community' => [
@@ -190,6 +194,25 @@ class CommunityController extends Controller
                 'cover_url' => $community->coverUrl(),
             ],
             'social_networks' => CommunityRequest::SOCIAL_NETWORKS,
+        ];
+    }
+
+    /**
+     * Card flags for the community page. Community admins also see drafts
+     * and scheduled posts; they may edit posts made in the community and
+     * unlink posts linked from the site.
+     *
+     * @return array{is_draft: bool, can_edit: bool, can_unlink: bool}
+     */
+    private function postFlags(News|Event $post, bool $hidden, bool $canManage): array
+    {
+        /** @var string|null $origin */
+        $origin = $post->getRelationValue('pivot')?->getAttribute('origin');
+
+        return [
+            'is_draft' => $hidden,
+            'can_edit' => $canManage && $origin === CommunityPostOrigin::Community->value,
+            'can_unlink' => $canManage && $origin === CommunityPostOrigin::Site->value,
         ];
     }
 }

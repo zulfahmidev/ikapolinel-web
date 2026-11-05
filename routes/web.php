@@ -10,6 +10,8 @@ use App\Http\Controllers\Account\WorkExperienceController;
 use App\Http\Controllers\AlumniDirectoryController;
 use App\Http\Controllers\AlumniProfileController;
 use App\Http\Controllers\Api\StudyProgramController;
+use App\Http\Controllers\Community\EventController as CommunityEventController;
+use App\Http\Controllers\Community\NewsController as CommunityNewsController;
 use App\Http\Controllers\Community\SettingsController as CommunitySettingsController;
 use App\Http\Controllers\CommunityController;
 use App\Http\Controllers\CommunityMembershipController;
@@ -76,6 +78,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::delete('admins/{member}', 'destroyAdmin')->name('admins.destroy');
             Route::post('uploads/images', 'storeImage')->name('uploads.images');
         });
+
+    // News and events written by community admins (404 for everyone else).
+    // Scoped bindings resolve only posts linked to the community.
+    Route::prefix('communities/{community:slug}')->name('communities.')->scopeBindings()->group(function () {
+        Route::resource('news', CommunityNewsController::class)->except(['index', 'show'])->parameters(['news' => 'news:slug']);
+        Route::delete('news/{news:slug}/link', [CommunityNewsController::class, 'unlink'])->name('news.unlink');
+        Route::resource('events', CommunityEventController::class)->except(['index', 'show'])->parameters(['events' => 'event:slug']);
+        Route::delete('events/{event:slug}/link', [CommunityEventController::class, 'unlink'])->name('events.unlink');
+    });
 
     // Another user's profile; access via ProfilePolicy (404 when denied).
     Route::get('alumni/{user:username}', [AlumniProfileController::class, 'show'])->name('alumni.show');

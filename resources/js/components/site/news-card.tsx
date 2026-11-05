@@ -9,11 +9,13 @@ import { presetSize } from '@/lib/image';
 
 type NewsCardProps = {
     news: NewsCardData;
+    /** Link target; defaults to the public news page. */
+    href?: string;
     className?: string;
 };
 
 /** News teaser: cover, category, date, title, excerpt. The whole card is the link. */
-export function NewsCard({ news, className }: NewsCardProps) {
+export function NewsCard({ news, href, className }: NewsCardProps) {
     return (
         <Card
             interactive
@@ -53,7 +55,7 @@ export function NewsCard({ news, className }: NewsCardProps) {
                 </div>
                 <h3 className="line-clamp-2 text-lg leading-snug font-bold text-ink">
                     <Link
-                        href={newsShow(news.slug)}
+                        href={href ?? newsShow(news.slug)}
                         className="after:absolute after:inset-0 after:content-['']"
                     >
                         {news.title}

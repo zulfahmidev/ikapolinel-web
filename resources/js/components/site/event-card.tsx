@@ -24,9 +24,12 @@ export function useEventSchedule() {
 /** Event teaser: cover, title, date, time, place. The whole card is the link. */
 export function EventCard({
     event,
+    href,
     className,
 }: {
     event: EventCardData;
+    /** Link target; defaults to the public event page. */
+    href?: string;
     className?: string;
 }) {
     const sameDay = isSameDay(event.starts_at, event.ends_at);
@@ -87,7 +90,7 @@ export function EventCard({
             <div className="flex flex-1 flex-col gap-3 p-5">
                 <h3 className="line-clamp-2 text-lg leading-snug font-bold text-ink">
                     <Link
-                        href={eventShow(event.slug)}
+                        href={href ?? eventShow(event.slug)}
                         className="after:absolute after:inset-0 after:content-['']"
                     >
                         {event.title}
