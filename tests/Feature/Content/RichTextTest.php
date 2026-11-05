@@ -22,5 +22,11 @@ it('drops headings outside h2-h4 and inline styles', function () {
 
 it('removes empty paragraphs but keeps images and rules', function () {
     $clean = RichText::sanitize('<p>a</p><p></p><p><img src="/storage/editor/a.webp" alt="x"></p><hr><p></p>');
-    expect($clean)->not->toContain('<p></p>')->toContain('<img src="/storage/editor/a.webp" alt="x"', '<hr');
+    expect($clean)->not->toContain('<p></p>')->toContain('src="/storage/editor/a.webp" alt="x"', '<hr');
+});
+
+it('lazy loads images and keeps their size, also when cleaned again', function () {
+    $clean = RichText::sanitize(RichText::sanitize('<p><img src="/storage/editor/a.webp" alt="x" width="1600" height="900" loading="eager"></p>'));
+    expect($clean)->toContain('<img loading="lazy" decoding="async" src="/storage/editor/a.webp"', 'width="1600"', 'height="900"')
+        ->and(substr_count($clean, 'loading='))->toBe(1);
 });

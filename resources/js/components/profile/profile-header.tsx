@@ -5,6 +5,7 @@ import { Avatar } from '@/components/site/avatar';
 import { Card } from '@/components/site/card';
 import { VerifiedBadge } from '@/components/site/verified-badge';
 import type { ProfileData } from '@/types';
+import { presetSize } from '@/lib/image';
 
 /** Cover (4:1), round photo overlapping it, name, badge, headline, place, PNL study line. */
 export function ProfileHeader({
@@ -26,6 +27,9 @@ export function ProfileHeader({
                     <img
                         src={profile.cover_url}
                         alt=""
+                        {...presetSize('profile_cover')}
+                        fetchPriority="high"
+                        decoding="async"
                         className="size-full object-cover"
                     />
                 )}

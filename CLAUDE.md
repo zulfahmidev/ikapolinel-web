@@ -29,6 +29,11 @@ Website **Ikatan Alumni Politeknik Negeri Lhokseumawe (IKAPNL)**: berita, acara,
 - **Warna hanya lewat token** (DESIGN.md 3.3), tidak ada hex di komponen. Kuning = aksen, satu tombol kuning per area, teks di atas kuning selalu `ink`.
 - **Responsif, mobile-first**: tanpa scroll horizontal mulai 360px, area sentuh ≥ 44px, modal layar penuh di ponsel. Admin panel juga responsif. Item grid berisi teks panjang butuh `min-w-0`.
 
+### Gambar
+- **Setiap input gambar wajib punya crop sesuai rasio kebutuhannya**: situs/pengguna memakai `ImagePicker` (`components/site`), admin memakai `ImageUpload` (`components/admin`), keduanya di atas `ImageCropArea`; editor rich text punya crop dengan pilihan rasio. Jangan membuat `<input type="file">` gambar tanpa crop.
+- **Gambar wajib dioptimalkan di tiga titik**: (1) unggah — hasil crop diperkecil & di-encode WebP di browser (`cropImage` di `resources/js/lib/image.ts`); (2) simpan — lewat `ImageUploadService::store($file, ImagePreset::…)` (crop tengah ke rasio, hanya memperkecil, WebP tanpa metadata); (3) tampil — `width`/`height` (`presetSize()`), `decoding="async"`, `loading="lazy"` kecuali gambar utama di atas halaman (`fetchPriority="high"`).
+- Jenis gambar baru = tambah case di enum `App\Enums\ImagePreset` **dan** `IMAGE_PRESETS` di `resources/js/lib/image.ts` (rasio & ukuran harus sama), lalu tabel gambar di DESIGN.md 10. Rasio crop harus sama dengan rasio tampilannya.
+
 ### Akses & data
 - Tabel `users` **tidak punya kolom role**; role di `roles` + `role_user` (enum `RoleName`, `isAdmin()` mencakup superadmin). Status alumni dari `alumni_profiles.status = verified`, bukan role.
 - Data profil disaring di backend sesuai viewer (`ProfileResource` + `ProfilePolicy`); jangan kirim data privat lalu menyembunyikannya di frontend. Profil yang tidak boleh dilihat → 404.

@@ -35,6 +35,7 @@ import type {
     Option,
     Paginated,
 } from '@/types';
+import { presetSize } from '@/lib/image';
 
 type Tab = 'profile' | 'news' | 'events';
 type EventStatus = '' | 'upcoming' | 'ongoing' | 'past';
@@ -376,11 +377,14 @@ export default function CommunityShow({
             />
             <div className="bg-surface">
                 <Container className="px-0 md:px-6 lg:px-8">
-                    <div className="aspect-[2/1] overflow-hidden bg-ink sm:aspect-[3/1] md:rounded-b-xl">
+                    <div className="aspect-[3/1] overflow-hidden bg-ink md:rounded-b-xl">
                         {community.cover_url && (
                             <img
                                 src={community.cover_url}
                                 alt=""
+                                {...presetSize('community_cover')}
+                                fetchPriority="high"
+                                decoding="async"
                                 className="size-full object-cover"
                             />
                         )}

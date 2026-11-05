@@ -11,6 +11,7 @@ import { formatDate } from '@/lib/utils';
 import { show as communityShow } from '@/routes/communities';
 import { index as newsIndex } from '@/routes/news';
 import type { NewsCardData } from '@/types';
+import { presetSize } from '@/lib/image';
 
 type Props = {
     news: NewsCardData & {
@@ -73,6 +74,9 @@ export default function NewsShow({ news, related }: Props) {
                         <img
                             src={news.cover_url}
                             alt=""
+                            {...presetSize('news_cover')}
+                            fetchPriority="high"
+                            decoding="async"
                             className="aspect-video w-full rounded-xl object-cover"
                         />
                     </Container>

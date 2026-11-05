@@ -292,7 +292,7 @@ export default function CommunityForm({
                                     <div className="w-40">
                                         <ImageUpload
                                             id="profile_photo"
-                                            aspect={1}
+                                            preset="community_photo"
                                             value={
                                                 form.data.remove_profile_photo
                                                     ? null
@@ -324,7 +324,7 @@ export default function CommunityForm({
                                     </Label>
                                     <ImageUpload
                                         id="cover"
-                                        aspect={3}
+                                        preset="community_cover"
                                         value={
                                             form.data.remove_cover
                                                 ? null

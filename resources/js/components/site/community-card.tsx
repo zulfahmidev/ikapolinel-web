@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import { Avatar } from '@/components/site/avatar';
 import { Card } from '@/components/site/card';
 import { Tag } from '@/components/site/tag';
+import { presetSize } from '@/lib/image';
 import { cn } from '@/lib/utils';
 import { show as communityShow } from '@/routes/communities';
 import type { CommunityCardData } from '@/types';
@@ -31,7 +32,9 @@ export function CommunityCard({
                     <img
                         src={community.cover_url}
                         alt=""
+                        {...presetSize('community_cover')}
                         loading="lazy"
+                        decoding="async"
                         className="size-full object-cover"
                     />
                 )}

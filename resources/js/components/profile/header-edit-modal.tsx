@@ -78,7 +78,7 @@ export function HeaderEditModal({
                 error={form.errors.cover}
             >
                 <ImagePicker
-                    aspect={4}
+                    preset="profile_cover"
                     value={form.data.remove_cover ? null : profile.cover_url}
                     onChange={(file) =>
                         form.setData((data) => ({
@@ -96,7 +96,7 @@ export function HeaderEditModal({
                 error={form.errors.photo}
             >
                 <ImagePicker
-                    aspect={1}
+                    preset="profile_photo"
                     shape="round"
                     className="max-w-48"
                     value={form.data.remove_photo ? null : profile.photo_url}

@@ -17,7 +17,11 @@ class RichText
             return '';
         }
 
-        return trim((string) Purifier::clean($html, 'rich_text'));
+        $clean = trim((string) Purifier::clean($html, 'rich_text'));
+
+        // The purifier drops attributes it does not know, so images get
+        // lazy loading after cleaning.
+        return str_replace('<img ', '<img loading="lazy" decoding="async" ', $clean);
     }
 
     /**

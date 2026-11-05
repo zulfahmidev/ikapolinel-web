@@ -1,18 +1,20 @@
 import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { ImagePlus } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
-import Cropper from 'react-easy-crop';
 import type { Area } from 'react-easy-crop';
+import { ImageCropArea } from '@/components/image-crop-area';
 import { Button } from '@/components/site/button';
 import { useFieldControlProps } from '@/components/site/field';
 import { Modal, ModalClose } from '@/components/site/modal';
+import { cropImage, IMAGE_PRESETS, presetAspect } from '@/lib/image';
+import type { ImagePresetName } from '@/lib/image';
 import { cn } from '@/lib/utils';
 
 type ImagePickerProps = {
     /** URL of the current image, if any. */
     value: string | null;
-    /** Crop ratio, e.g. 1 for a profile photo, 4 for a cover. */
-    aspect: number;
+    /** Sets the crop ratio and the size the image is scaled down to. */
+    preset: ImagePresetName;
     onChange: (file: File | null) => void;
     shape?: 'rect' | 'round';
     id?: string;
@@ -21,51 +23,13 @@ type ImagePickerProps = {
     className?: string;
 };
 
-const OUTPUT_TYPES = ['image/png', 'image/webp'];
-
-async function cropImage(
-    src: string,
-    area: Area,
-    type: string,
-    name: string,
-): Promise<File> {
-    const image = new Image();
-    image.src = src;
-    await image.decode();
-
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.round(area.width);
-    canvas.height = Math.round(area.height);
-    canvas
-        .getContext('2d')
-        ?.drawImage(
-            image,
-            area.x,
-            area.y,
-            area.width,
-            area.height,
-            0,
-            0,
-            canvas.width,
-            canvas.height,
-        );
-
-    const outputType = OUTPUT_TYPES.includes(type) ? type : 'image/jpeg';
-    const blob = await new Promise<Blob | null>((resolve) =>
-        canvas.toBlob(resolve, outputType, 0.9),
-    );
-
-    if (!blob) {
-        throw new Error('Unable to crop image');
-    }
-
-    return new File([blob], name, { type: outputType });
-}
-
-/** Picks an image, lets the user crop it to `aspect`, and hands back the cropped File. */
+/**
+ * Picks an image, lets the user crop it to the preset ratio, and hands back
+ * the cropped File, already scaled down and encoded as WebP.
+ */
 export function ImagePicker({
     value,
-    aspect,
+    preset,
     onChange,
     shape = 'rect',
     id,
@@ -80,13 +44,10 @@ export function ImagePicker({
     const inputRef = useRef<HTMLInputElement>(null);
     const [source, setSource] = useState<{
         url: string;
-        type: string;
         name: string;
     } | null>(null);
     const [preview, setPreview] = useState<string | null>(null);
     const [removed, setRemoved] = useState(false);
-    const [crop, setCrop] = useState({ x: 0, y: 0 });
-    const [zoom, setZoom] = useState(1);
     const [area, setArea] = useState<Area | null>(null);
     const [busy, setBusy] = useState(false);
 
@@ -108,6 +69,7 @@ export function ImagePicker({
         [source],
     );
 
+    const aspect = presetAspect(preset);
     const shown = preview ?? (removed ? null : value);
 
     const pick = (file: File | undefined) => {
@@ -115,11 +77,9 @@ export function ImagePicker({
             return;
         }
 
-        setCrop({ x: 0, y: 0 });
-        setZoom(1);
+        setArea(null);
         setSource({
             url: URL.createObjectURL(file),
-            type: file.type,
             name: file.name,
         });
     };
@@ -135,7 +95,7 @@ export function ImagePicker({
             const file = await cropImage(
                 source.url,
                 area,
-                source.type,
+                IMAGE_PRESETS[preset].width,
                 source.name,
             );
             setPreview(URL.createObjectURL(file));
@@ -232,35 +192,13 @@ export function ImagePicker({
                 }
             >
                 {source && (
-                    <div className="grid gap-4">
-                        <div className="relative h-72 overflow-hidden rounded-xl bg-ink md:h-80">
-                            <Cropper
-                                image={source.url}
-                                crop={crop}
-                                zoom={zoom}
-                                aspect={aspect}
-                                cropShape={shape === 'round' ? 'round' : 'rect'}
-                                showGrid={false}
-                                onCropChange={setCrop}
-                                onZoomChange={setZoom}
-                                onCropComplete={(_, pixels) => setArea(pixels)}
-                            />
-                        </div>
-                        <label className="grid gap-2 text-sm font-semibold text-ink">
-                            {t('components.image_picker.zoom')}
-                            <input
-                                type="range"
-                                min={1}
-                                max={3}
-                                step={0.05}
-                                value={zoom}
-                                onChange={(event) =>
-                                    setZoom(Number(event.target.value))
-                                }
-                                className="h-11 w-full accent-ink"
-                            />
-                        </label>
-                    </div>
+                    <ImageCropArea
+                        image={source.url}
+                        aspect={aspect}
+                        round={shape === 'round'}
+                        zoomLabel={t('components.image_picker.zoom')}
+                        onAreaChange={setArea}
+                    />
                 )}
             </Modal>
         </div>

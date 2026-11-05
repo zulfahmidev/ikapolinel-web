@@ -378,6 +378,7 @@ export default function NewsForm({ news, categories, communities }: Props) {
                             <CardContent className="px-5">
                                 <ImageUpload
                                     id="cover"
+                                    preset="news_cover"
                                     value={
                                         form.data.remove_cover
                                             ? null

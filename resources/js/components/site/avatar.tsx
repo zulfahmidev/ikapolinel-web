@@ -35,6 +35,7 @@ function AvatarImage({
             alt={alt}
             onError={onError}
             loading="lazy"
+            decoding="async"
             className="size-full object-cover"
         />
     );

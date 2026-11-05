@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\AuditAction;
 use App\Enums\EmploymentType;
+use App\Enums\ImagePreset;
 use App\Enums\JobStatus;
 use App\Enums\WorkArrangement;
 use App\Http\Controllers\Controller;
@@ -72,7 +73,7 @@ class JobVacancyController extends Controller
         ]);
 
         if ($logo = $request->file('company_logo')) {
-            $job->company_logo_path = $this->images->store($logo, 'companies', 400);
+            $job->company_logo_path = $this->images->store($logo, ImagePreset::CompanyLogo);
         }
 
         $job->save();
@@ -117,7 +118,7 @@ class JobVacancyController extends Controller
         $job->fill($request->jobData($job));
 
         if ($logo = $request->file('company_logo')) {
-            $job->company_logo_path = $this->images->store($logo, 'companies', 400);
+            $job->company_logo_path = $this->images->store($logo, ImagePreset::CompanyLogo);
         } elseif ($request->boolean('remove_company_logo')) {
             $job->company_logo_path = null;
         }

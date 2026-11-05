@@ -21,6 +21,7 @@ import { formatDayDate, isSameDay } from '@/lib/utils';
 import { show as communityShow } from '@/routes/communities';
 import { index as eventsIndex } from '@/routes/events';
 import type { EventCardData } from '@/types';
+import { presetSize } from '@/lib/image';
 
 type Props = {
     event: EventCardData & {
@@ -71,7 +72,10 @@ export default function EventShow({ event }: Props) {
                     <img
                         src={event.cover_url}
                         alt=""
-                        className="aspect-video w-full rounded-xl object-cover md:aspect-[21/9]"
+                        {...presetSize('event_cover')}
+                        fetchPriority="high"
+                        decoding="async"
+                        className="aspect-video w-full rounded-xl object-cover"
                     />
                 )}
 

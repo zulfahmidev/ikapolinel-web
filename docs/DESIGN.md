@@ -142,7 +142,7 @@ Kombinasi yang dilarang karena kontras rendah: teks putih di atas kuning (±1,6:
 | Kelompok (situs) | Komponen |
 |---|---|
 | Dasar | `Button` (`primary`, `dark`, `outline`, `ghost`, `danger`; `sm`/`md`/`lg`; loading), `IconButton`, `TextLink`, `Container`, `SectionHeading` |
-| Form | `Field`, `TextInput`, `Textarea`, `Select`, `Combobox`, `Checkbox`, `Switch`, `MonthYearPicker`, `TagInput`, `EmailChipInput`, `ImagePicker` (dengan crop) |
+| Form | `Field`, `TextInput`, `Textarea`, `Select`, `Combobox`, `Checkbox`, `Switch`, `MonthYearPicker`, `TagInput`, `EmailChipInput`, `ImagePicker` (pilih gambar lalu crop sesuai rasio) |
 | Overlay | `Modal` (layar penuh di ponsel), `Drawer`, `Dropdown`, `Popover`, `Tooltip`, `ConfirmModal` |
 | Tampilan data | `Card`, `Avatar`, `Badge`, `Tag`, `Chip`, `VerifiedBadge`, `DateBadge`, `ProgressBar`, `Stepper`, `Tabs`, `Pagination`, `EmptyState`, `Skeleton` |
 | Umpan balik | `Alert`, `Toast` (dari flash message) |
@@ -197,7 +197,7 @@ Website hanya bertampilan terang, tidak mengikuti mode gelap sistem operasi, dan
 
 ### 4.2 Berita (`/news`, `/news/{slug}`)
 
-- Field: judul, slug, ringkasan (maks. 300), konten rich text, gambar sampul, kategori (opsional), komunitas terkait (opsional, bisa lebih dari satu), status `draft`/`published`, tanggal terbit.
+- Field: judul, slug, ringkasan (maks. 300), konten rich text, gambar sampul (16:9), kategori (opsional), komunitas terkait (opsional, bisa lebih dari satu), status `draft`/`published`, tanggal terbit.
 - Berita tampil di publik bila `published` dan tanggal terbitnya sudah lewat. Terbit tanpa tanggal → tanggal terbit = saat itu. Tanggal di masa depan → berita terjadwal.
 - Daftar: filter kategori, pencarian judul, grid 1/2/3 kolom, 12 per halaman, terbaru di atas.
 - Kartu: sampul, kategori, tanggal terbit, judul, ringkasan (tanpa informasi komunitas).
@@ -206,14 +206,14 @@ Website hanya bertampilan terang, tidak mengikuti mode gelap sistem operasi, dan
 
 ### 4.3 Acara (`/events`, `/events/{slug}`)
 
-- Field: judul, slug, deskripsi rich text, gambar sampul, waktu mulai & selesai (selesai harus setelah mulai), tipe lokasi `offline`/`online`/`hybrid`, nama tempat, alamat, tautan acara daring, tautan pendaftaran eksternal (opsional), komunitas terkait, status `draft`/`published`.
+- Field: judul, slug, deskripsi rich text, gambar sampul (16:9), waktu mulai & selesai (selesai harus setelah mulai), tipe lokasi `offline`/`online`/`hybrid`, nama tempat, alamat, tautan acara daring, tautan pendaftaran eksternal (opsional), komunitas terkait, status `draft`/`published`.
 - Nama tempat & alamat hanya untuk luring/hibrida, tautan daring hanya untuk daring/hibrida; semuanya opsional.
 - Daftar: satu baris berisi pencarian judul dan dua dropdown (di ponsel bertumpuk), lalu grid 1/2 kolom:
   - **Status**: **Akan datang** (bawaan; belum selesai, termasuk yang sedang berlangsung; terdekat di atas), **Sedang berlangsung** (sudah mulai dan belum selesai), **Sudah lewat** (terbaru di atas).
   - **Tipe lokasi**: semua, Luring, Daring, Hibrida.
   - Filter tersimpan di URL (`?status=past&location=online&search=…`; status bawaan tidak ditulis); nilai yang tidak dikenal diabaikan. Tombol "Hapus filter" muncul bila ada filter aktif.
 - Kartu: kotak tanggal, judul, jam (WIB), lokasi (tanpa informasi komunitas).
-- Detail: sampul, kotak tanggal, judul, penanda "Sedang berlangsung", deskripsi, label komunitas, dan kartu info (tanggal, jam, lokasi, tautan daring, tombol **Daftar**). Setelah acara selesai muncul keterangan "Acara ini sudah selesai" dan tombol daftar/tautan daring disembunyikan. Draf → 404.
+- Detail: sampul (16:9 di semua ukuran layar), kotak tanggal, judul, penanda "Sedang berlangsung", deskripsi, label komunitas, dan kartu info (tanggal, jam, lokasi, tautan daring, tombol **Daftar**). Setelah acara selesai muncul keterangan "Acara ini sudah selesai" dan tombol daftar/tautan daring disembunyikan. Draf → 404.
 
 ### 4.4 Komunitas (`/communities`, `/communities/{slug}`)
 
@@ -221,7 +221,7 @@ Website hanya bertampilan terang, tidak mengikuti mode gelap sistem operasi, dan
 - Tidak ada status draft: komunitas langsung tampil setelah disimpan.
 - Kategori dikelola admin (bawaan: Jurusan, Regional, Profesional). Komunitas tanpa kategori (dibuat sebelum ada kategori, atau kategorinya dihapus) tetap tampil.
 - Daftar: satu baris berisi pencarian nama komunitas dan dropdown **Kategori** ("Semua kategori" lalu setiap kategori urut abjad; di ponsel bertumpuk). Filter tersimpan di URL (`?category=regional&search=…`); slug yang tidak dikenal diabaikan. Tombol "Hapus filter" muncul bila ada filter aktif; tanpa hasil menampilkan `EmptyState` "Tidak ada komunitas yang cocok". Di bawahnya kartu komunitas (grid 1/2/3 kolom): sampul 3:1 (hitam arang bila kosong), foto profil bulat menumpuk di tepi bawah sampul, nama, deskripsi singkat (maks. 2 baris), lalu label kategori. Kartu yang sama dipakai di beranda.
-- Detail: sampul, foto profil bulat menumpuk di tepi sampul, label kategori (tautan ke daftar yang tersaring kategori itu), nama, deskripsi singkat, lalu `Tabs`:
+- Detail: sampul (3:1 di semua ukuran layar), foto profil bulat menumpuk di tepi sampul, label kategori (tautan ke daftar yang tersaring kategori itu), nama, deskripsi singkat, lalu `Tabs`:
   - **Profil** (default) — konten profil + kartu kontak & media sosial.
   - **Berita** (dengan jumlah seluruh berita) — pencarian judul dan dropdown kategori (seperti halaman Berita), lalu berita terkait, terbaru di atas.
   - **Acara** (dengan jumlah seluruh acara) — pencarian judul, dropdown status (bawaan "Semua status": acara akan datang di atas, lalu yang sudah lewat; atau Akan datang / Sedang berlangsung / Sudah lewat) dan tipe lokasi, lalu daftar acara.
@@ -231,7 +231,7 @@ Website hanya bertampilan terang, tidak mengikuti mode gelap sistem operasi, dan
 
 ### 4.5 Lowongan Kerja (`/jobs`, `/jobs/{slug}`)
 
-- Field: posisi, slug, nama perusahaan, logo, lokasi, tipe kerja (`full_time`, `part_time`, `contract`, `internship`, `freelance`), sistem kerja (`onsite`, `remote`, `hybrid`), gaji minimum & maksimum (opsional, rupiah per bulan), deskripsi & kualifikasi rich text, tautan dan/atau email lamaran (minimal salah satu), batas waktu (opsional), status `draft`/`published`/`closed`.
+- Field: posisi, slug, nama perusahaan, logo (1:1), lokasi, tipe kerja (`full_time`, `part_time`, `contract`, `internship`, `freelance`), sistem kerja (`onsite`, `remote`, `hybrid`), gaji minimum & maksimum (opsional, rupiah per bulan), deskripsi & kualifikasi rich text, tautan dan/atau email lamaran (minimal salah satu), batas waktu (opsional), status `draft`/`published`/`closed`.
 - Lowongan **dibuka sampai akhir hari batas waktu**, lalu ditutup otomatis setiap hari pukul 00:05.
 - Daftar: hanya lowongan yang masih dibuka; filter tipe kerja, sistem kerja, lokasi (pilihan dari lokasi lowongan yang ada); pencarian posisi atau perusahaan. Filter di kolom kiri (desktop) atau `Drawer` (ponsel).
 - Kartu: logo, posisi, perusahaan, lokasi, tipe & sistem kerja, gaji, batas waktu.
@@ -272,7 +272,7 @@ Kolom samping (di ponsel di bawah kolom utama): Kelengkapan profil, Privasi (rin
 
 | Bagian | Isi | Aturan |
 |---|---|---|
-| Header | Nama, headline, kota & provinsi domisili, jenis kelamin, tanggal lahir, foto profil, sampul | Headline maks. 150. Foto maks. 2 MB → 400×400; sampul maks. 4 MB → 1584×396. Jenis kelamin & tanggal lahir hanya terlihat pemilik & admin |
+| Header | Nama, headline, kota & provinsi domisili, jenis kelamin, tanggal lahir, foto profil, sampul | Headline maks. 150. Foto (1:1) maks. 2 MB; sampul (4:1) maks. 4 MB; keduanya di-crop saat dipilih (lihat 10). Jenis kelamin & tanggal lahir hanya terlihat pemilik & admin |
 | Tentang | Teks biasa | Maks. 2.000 karakter |
 | Pendidikan di PNL | Jurusan, program studi (beserta jenjang), tahun masuk, tahun lulus, NIM | Wajib sebelum mengajukan verifikasi. Prodi harus milik jurusan yang dipilih. Tahun lulus ≥ tahun masuk dan ≤ tahun berjalan. NIM opsional, tidak harus unik. **Tidak bisa diubah selama pengajuan verifikasi berjalan** |
 | Pengalaman Kerja | Posisi, perusahaan, tipe pekerjaan (termasuk wiraswasta), lokasi, bulan & tahun mulai/selesai, "masih bekerja di sini", deskripsi | Tanggal selesai wajib kecuali masih bekerja. Urutan: yang masih berjalan, lalu terbaru |
@@ -426,7 +426,7 @@ Hanya untuk admin & superadmin. Layout: sidebar (Dashboard; **Konten**: Berita, 
 ### 8.1 Pola halaman
 
 - **Index**: judul + tombol "Tambah …", tabel dengan pencarian, filter, paginasi, dan menu aksi per baris (Ubah, Lihat di situs, Hapus).
-- **Form** (berita, acara, komunitas, lowongan): konten utama di kiri (judul, slug, editor rich text), kartu pengaturan di kanan (status, jadwal, kategori, komunitas, gambar). Tombol Simpan di header (dan di bawah form di ponsel).
+- **Form** (berita, acara, komunitas, lowongan): konten utama di kiri (judul, slug, editor rich text), kartu pengaturan di kanan (status, jadwal, kategori, komunitas, gambar). Gambar yang dipilih langsung dibuka di dialog crop sesuai rasionya (lihat 10). Tombol Simpan di header (dan di bawah form di ponsel).
 - Data master (kategori, jurusan, prodi) diubah lewat dialog di halaman index.
 - Hapus selalu lewat dialog konfirmasi. Hasil aksi tampil sebagai toast.
 
@@ -450,7 +450,7 @@ Hanya untuk admin & superadmin. Layout: sidebar (Dashboard; **Konten**: Berita, 
 
 ### 8.3 Editor rich text
 
-Dipakai untuk konten berita, deskripsi acara, profil komunitas, dan deskripsi lowongan. Toolbar: judul H2–H4, tebal, miring, garis bawah, coret, daftar berbutir & bernomor, kutipan, garis pemisah, tautan (dengan opsi buka di tab baru), gambar (unggah maks. 4 MB + teks alternatif), undo/redo. Di ponsel hanya tombol utama yang tampil, sisanya di menu "⋯". HTML dibersihkan di server: hanya elemen format tersebut yang disimpan, tautan hanya `http`, `https`, dan `mailto`.
+Dipakai untuk konten berita, deskripsi acara, profil komunitas, dan deskripsi lowongan. Toolbar: judul H2–H4, tebal, miring, garis bawah, coret, daftar berbutir & bernomor, kutipan, garis pemisah, tautan (dengan opsi buka di tab baru), gambar (pilih file, crop dengan pilihan rasio **Asli** / 16:9 / 4:3 / 1:1, teks alternatif, unggah maks. 4 MB), undo/redo. Di ponsel hanya tombol utama yang tampil, sisanya di menu "⋯". HTML dibersihkan di server: hanya elemen format tersebut yang disimpan, tautan hanya `http`, `https`, dan `mailto`. Gambar di konten menyimpan lebar & tingginya dan dimuat lazy.
 
 ---
 
@@ -512,7 +512,20 @@ settings, audit_logs
 
 - Kaitan berita/acara ↔ komunitas memakai `community_posts` (polimorfik), sehingga satu berita/acara bisa terkait banyak komunitas dan ke depan bisa menampung jenis postingan lain. Kaitan dihapus saat berita/acara dihapus permanen; saat hanya disembunyikan (soft delete), kaitan dibiarkan.
 - **Slug** dibuat otomatis dari judul/nama, unik (`judul`, `judul-2`, …), tidak berubah saat judul diganti, dan bisa diubah admin.
-- **Gambar** disimpan sebagai WebP: sampul berita/acara/komunitas dan gambar editor maks. lebar 1600px (unggahan maks. 4 MB); foto komunitas 600px dan logo perusahaan 400px (maks. 2 MB); foto & sampul profil dipotong ke 400×400 dan 1584×396.
+- **Gambar**: setiap input gambar membuka dialog crop (geser & perbesar) dengan rasio sesuai jenisnya. Hasil crop diperkecil di browser ke ukuran simpan dan diubah ke WebP (JPEG bila browser tidak mendukung WebP) sebelum diunggah. Server tetap memotong ke rasio dari tengah, hanya memperkecil (tidak pernah memperbesar), menyimpan sebagai WebP kualitas 82 tanpa metadata (EXIF), dengan nama file acak. Unggahan hanya JPG/PNG/WebP.
+
+| Gambar | Rasio | Ukuran simpan maks. | Batas unggah |
+|---|---|---|---|
+| Foto profil | 1:1 (bulat) | 400×400 | 2 MB |
+| Sampul profil | 4:1 | 1584×396 | 4 MB |
+| Sampul berita | 16:9 | 1600×900 | 4 MB |
+| Sampul acara | 16:9 | 1600×900 | 4 MB |
+| Foto komunitas | 1:1 | 600×600 | 2 MB |
+| Sampul komunitas | 3:1 | 1500×500 | 4 MB |
+| Logo perusahaan | 1:1 | 400×400 | 2 MB |
+| Gambar editor | dipilih saat crop (Asli/16:9/4:3/1:1) | lebar 1600 | 4 MB |
+
+- **Tampilan gambar**: gambar sampul memiliki atribut lebar & tinggi sesuai rasionya sehingga ruangnya sudah disiapkan sebelum gambar dimuat; gambar di kartu, avatar, dan konten rich text dimuat lazy dan didekode asinkron; sampul utama di halaman detail (berita, acara, komunitas, profil) dimuat dengan prioritas tinggi.
 
 ---
 

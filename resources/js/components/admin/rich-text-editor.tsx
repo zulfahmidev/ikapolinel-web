@@ -22,8 +22,10 @@ import {
     Undo2,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
+import type { Area } from 'react-easy-crop';
+import { ImageCropArea } from '@/components/image-crop-area';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -49,7 +51,9 @@ import {
 } from '@/components/ui/popover';
 import { Separator } from '@/components/ui/separator';
 import { Toggle } from '@/components/ui/toggle';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { xsrfToken } from '@/lib/http';
+import { cropImage, IMAGE_PRESETS } from '@/lib/image';
 import { cn } from '@/lib/utils';
 import admin from '@/routes/admin';
 
@@ -66,7 +70,9 @@ type Tool = {
     groupStart?: boolean;
 };
 
-async function uploadImage(file: File): Promise<string> {
+type UploadedImage = { url: string; width: number; height: number };
+
+async function uploadImage(file: File): Promise<UploadedImage> {
     const body = new FormData();
     body.append('image', file);
 
@@ -81,8 +87,9 @@ async function uploadImage(file: File): Promise<string> {
         },
     });
 
-    const json = (await response.json().catch(() => ({}))) as {
-        url?: string;
+    const json = (await response
+        .json()
+        .catch(() => ({}))) as Partial<UploadedImage> & {
         errors?: Record<string, string[]>;
         message?: string;
     };
@@ -91,8 +98,22 @@ async function uploadImage(file: File): Promise<string> {
         throw new Error(json.errors?.image?.[0] ?? json.message ?? '');
     }
 
-    return json.url;
+    return {
+        url: json.url,
+        width: json.width ?? 0,
+        height: json.height ?? 0,
+    };
 }
+
+/** Crop ratios offered for editor images; `original` keeps the image's own. */
+const EDITOR_RATIOS = {
+    original: null,
+    '16:9': 16 / 9,
+    '4:3': 4 / 3,
+    '1:1': 1,
+} as const;
+
+type EditorRatio = keyof typeof EDITOR_RATIOS;
 
 /** Adds https:// when the admin types a bare domain. */
 function normalizeUrl(url: string): string {
@@ -401,9 +422,14 @@ export function RichTextEditor({
             <ImageDialog
                 open={imageOpen}
                 onOpenChange={setImageOpen}
-                onInsert={(src, alt) =>
+                onInsert={({ url, width, height }, alt) =>
                     chain()
-                        .setImage({ src, alt: alt || undefined })
+                        .setImage({
+                            src: url,
+                            alt: alt || undefined,
+                            width: width || undefined,
+                            height: height || undefined,
+                        })
                         .run()
                 }
             />
@@ -496,30 +522,80 @@ function ImageDialog({
 }: {
     open: boolean;
     onOpenChange: (open: boolean) => void;
-    onInsert: (src: string, alt: string) => void;
+    onInsert: (image: UploadedImage, alt: string) => void;
 }) {
     const { t } = useLaravelReactI18n();
     const fieldId = useId();
     const inputRef = useRef<HTMLInputElement>(null);
-    const [file, setFile] = useState<File | null>(null);
+    const [source, setSource] = useState<{
+        url: string;
+        name: string;
+        aspect: number;
+    } | null>(null);
+    const [ratio, setRatio] = useState<EditorRatio>('original');
+    const [area, setArea] = useState<Area | null>(null);
     const [alt, setAlt] = useState('');
     const [uploading, setUploading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
+    // Release the object URL when it is replaced or the dialog unmounts.
+    useEffect(
+        () => () => {
+            if (source) {
+                URL.revokeObjectURL(source.url);
+            }
+        },
+        [source],
+    );
+
     const reset = () => {
-        setFile(null);
+        setSource(null);
+        setRatio('original');
+        setArea(null);
         setAlt('');
         setError(null);
         setUploading(false);
+    };
+
+    const pick = async (file: File | undefined) => {
+        if (!file) {
+            return;
+        }
+
+        const url = URL.createObjectURL(file);
+        // `Image` is the TipTap extension here, hence `window.Image`.
+        const image = new window.Image();
+        image.src = url;
+
+        try {
+            await image.decode();
+        } catch {
+            URL.revokeObjectURL(url);
+            setError(t('admin.editor.image_failed'));
+
+            return;
+        }
+
+        setError(null);
+        setArea(null);
+        setSource({
+            url,
+            name: file.name,
+            aspect: image.naturalWidth / image.naturalHeight,
+        });
     };
 
     const submit = async (event: FormEvent) => {
         event.preventDefault();
         event.stopPropagation();
 
-        if (!file) {
+        if (!source) {
             inputRef.current?.click();
 
+            return;
+        }
+
+        if (!area) {
             return;
         }
 
@@ -527,8 +603,13 @@ function ImageDialog({
         setError(null);
 
         try {
-            const url = await uploadImage(file);
-            onInsert(url, alt.trim());
+            const file = await cropImage(
+                source.url,
+                area,
+                IMAGE_PRESETS.editor_image.width,
+                source.name,
+            );
+            onInsert(await uploadImage(file), alt.trim());
             reset();
             onOpenChange(false);
         } catch (exception) {
@@ -570,7 +651,7 @@ function ImageDialog({
                             accept="image/jpeg,image/png,image/webp"
                             className="h-11 md:h-9"
                             onChange={(event) =>
-                                setFile(event.target.files?.[0] ?? null)
+                                void pick(event.target.files?.[0])
                             }
                             aria-invalid={!!error}
                         />
@@ -579,6 +660,42 @@ function ImageDialog({
                         </p>
                         <InputError message={error ?? undefined} />
                     </div>
+                    {source && (
+                        <div className="grid gap-3">
+                            <ToggleGroup
+                                type="single"
+                                variant="outline"
+                                value={ratio}
+                                onValueChange={(value) =>
+                                    value && setRatio(value as EditorRatio)
+                                }
+                                aria-label={t('admin.editor.image_ratio')}
+                                className="flex-wrap"
+                            >
+                                {(
+                                    Object.keys(EDITOR_RATIOS) as EditorRatio[]
+                                ).map((key) => (
+                                    <ToggleGroupItem
+                                        key={key}
+                                        value={key}
+                                        className="h-11 px-3 md:h-9"
+                                    >
+                                        {key === 'original'
+                                            ? t(
+                                                  'admin.editor.image_ratio_original',
+                                              )
+                                            : key}
+                                    </ToggleGroupItem>
+                                ))}
+                            </ToggleGroup>
+                            <ImageCropArea
+                                image={source.url}
+                                aspect={EDITOR_RATIOS[ratio] ?? source.aspect}
+                                zoomLabel={t('admin.common.zoom')}
+                                onAreaChange={setArea}
+                            />
+                        </div>
+                    )}
                     <div className="grid gap-2">
                         <Label htmlFor={`${fieldId}-alt`}>
                             {t('admin.editor.image_alt')}
@@ -603,7 +720,7 @@ function ImageDialog({
                         <Button
                             type="submit"
                             className="h-11 sm:h-9"
-                            disabled={uploading || !file}
+                            disabled={uploading || !source || !area}
                         >
                             {uploading
                                 ? t('admin.editor.image_uploading')

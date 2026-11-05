@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Account;
 
 use App\Enums\AlumniStatus;
 use App\Enums\Gender;
+use App\Enums\ImagePreset;
 use App\Http\Controllers\Controller;
 use App\Models\AlumniProfile;
 use App\Models\User;
@@ -69,13 +70,13 @@ class ProfileSectionController extends Controller
         $profile->fill(Arr::only($data, ['headline', 'city', 'province', 'gender', 'birth_date']));
 
         if ($photo = $request->file('photo')) {
-            $profile->photo_path = $this->images->storeCropped($photo, 'profiles', 400, 400);
+            $profile->photo_path = $this->images->store($photo, ImagePreset::ProfilePhoto);
         } elseif ($request->boolean('remove_photo')) {
             $profile->photo_path = null;
         }
 
         if ($cover = $request->file('cover')) {
-            $profile->cover_path = $this->images->storeCropped($cover, 'profiles', 1584, 396);
+            $profile->cover_path = $this->images->store($cover, ImagePreset::ProfileCover);
         } elseif ($request->boolean('remove_cover')) {
             $profile->cover_path = null;
         }

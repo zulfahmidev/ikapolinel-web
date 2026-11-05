@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\ImagePreset;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -9,8 +10,10 @@ use Intervention\Image\Encoders\WebpEncoder;
 use Intervention\Image\ImageManager;
 
 /**
- * Stores uploaded images on the `public` disk as WebP, scaled down to a
- * maximum width (never up). Validation (type, size) happens in the request.
+ * Stores uploaded images on the `public` disk as WebP without metadata, sized
+ * by an ImagePreset: cropped (centre) to the preset ratio and scaled down to
+ * its size, never up. The browser already crops to the ratio before upload;
+ * the server enforces it. Validation (type, size) happens in the request.
  */
 class ImageUploadService
 {
@@ -21,36 +24,29 @@ class ImageUploadService
     /**
      * @return string Path on the public disk, e.g. `news/9b1d….webp`.
      */
-    public function store(UploadedFile $file, string $directory, int $maxWidth = 1600): string
+    public function store(UploadedFile $file, ImagePreset $preset): string
     {
-        $encoded = $this->images
-            ->decodePath($file->getRealPath())
-            ->scaleDown(width: $maxWidth)
-            ->encode(new WebpEncoder(quality: 82));
+        $image = $this->images->decodePath($file->getRealPath());
+        $height = $preset->height();
 
-        $path = trim($directory, '/').'/'.Str::uuid().'.webp';
-        Storage::disk(self::DISK)->put($path, $encoded->toString());
+        $image = $height === null
+            ? $image->scaleDown(width: $preset->width())
+            : $image->coverDown($preset->width(), $height);
+
+        $path = $preset->directory().'/'.Str::uuid().'.webp';
+        Storage::disk(self::DISK)->put($path, $image->encode(new WebpEncoder(quality: 82, strip: true))->toString());
 
         return $path;
     }
 
     /**
-     * Crop to exactly `$width`×`$height` (centre), e.g. 400×400 profile
-     * photos and 1584×396 profile covers.
-     *
-     * @return string Path on the public disk.
+     * @return array{0: int, 1: int} Width and height of a stored image.
      */
-    public function storeCropped(UploadedFile $file, string $directory, int $width, int $height): string
+    public function size(string $path): array
     {
-        $encoded = $this->images
-            ->decodePath($file->getRealPath())
-            ->cover($width, $height)
-            ->encode(new WebpEncoder(quality: 82));
+        [$width, $height] = getimagesizefromstring((string) Storage::disk(self::DISK)->get($path)) ?: [0, 0];
 
-        $path = trim($directory, '/').'/'.Str::uuid().'.webp';
-        Storage::disk(self::DISK)->put($path, $encoded->toString());
-
-        return $path;
+        return [$width, $height];
     }
 
     /**

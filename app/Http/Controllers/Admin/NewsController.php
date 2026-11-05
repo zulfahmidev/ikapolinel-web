@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\AuditAction;
+use App\Enums\ImagePreset;
 use App\Enums\PublishStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\NewsRequest;
@@ -83,7 +84,7 @@ class NewsController extends Controller
             ]);
 
             if ($cover = $request->file('cover')) {
-                $news->cover_path = $this->images->store($cover, 'news');
+                $news->cover_path = $this->images->store($cover, ImagePreset::NewsCover);
             }
 
             $news->save();
@@ -128,7 +129,7 @@ class NewsController extends Controller
             $news->fill($request->newsData($news));
 
             if ($cover = $request->file('cover')) {
-                $news->cover_path = $this->images->store($cover, 'news');
+                $news->cover_path = $this->images->store($cover, ImagePreset::NewsCover);
             } elseif ($request->boolean('remove_cover')) {
                 $news->cover_path = null;
             }

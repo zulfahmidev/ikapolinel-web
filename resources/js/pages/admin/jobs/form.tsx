@@ -371,7 +371,7 @@ export default function JobForm({
                                     <div className="w-32">
                                         <ImageUpload
                                             id="company_logo"
-                                            aspect={1}
+                                            preset="company_logo"
                                             value={
                                                 form.data.remove_company_logo
                                                     ? null

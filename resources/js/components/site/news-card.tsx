@@ -5,6 +5,7 @@ import { Tag } from '@/components/site/tag';
 import { cn, formatDate } from '@/lib/utils';
 import { show as newsShow } from '@/routes/news';
 import type { NewsCardData } from '@/types';
+import { presetSize } from '@/lib/image';
 
 type NewsCardProps = {
     news: NewsCardData;
@@ -26,7 +27,9 @@ export function NewsCard({ news, className }: NewsCardProps) {
                     <img
                         src={news.cover_url}
                         alt=""
+                        {...presetSize('news_cover')}
                         loading="lazy"
+                        decoding="async"
                         className="size-full object-cover"
                     />
                 ) : (

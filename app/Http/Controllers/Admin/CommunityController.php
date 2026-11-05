@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\AuditAction;
+use App\Enums\ImagePreset;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\CommunityRequest;
 use App\Models\Community;
@@ -73,11 +74,11 @@ class CommunityController extends Controller
         ]);
 
         if ($photo = $request->file('profile_photo')) {
-            $community->profile_photo_path = $this->images->store($photo, 'communities', 600);
+            $community->profile_photo_path = $this->images->store($photo, ImagePreset::CommunityPhoto);
         }
 
         if ($cover = $request->file('cover')) {
-            $community->cover_path = $this->images->store($cover, 'communities');
+            $community->cover_path = $this->images->store($cover, ImagePreset::CommunityCover);
         }
 
         $community->save();
@@ -114,13 +115,13 @@ class CommunityController extends Controller
         $community->fill($request->communityData($community));
 
         if ($photo = $request->file('profile_photo')) {
-            $community->profile_photo_path = $this->images->store($photo, 'communities', 600);
+            $community->profile_photo_path = $this->images->store($photo, ImagePreset::CommunityPhoto);
         } elseif ($request->boolean('remove_profile_photo')) {
             $community->profile_photo_path = null;
         }
 
         if ($cover = $request->file('cover')) {
-            $community->cover_path = $this->images->store($cover, 'communities');
+            $community->cover_path = $this->images->store($cover, ImagePreset::CommunityCover);
         } elseif ($request->boolean('remove_cover')) {
             $community->cover_path = null;
         }

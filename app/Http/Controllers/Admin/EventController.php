@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\AuditAction;
+use App\Enums\ImagePreset;
 use App\Enums\LocationType;
 use App\Enums\PublishStatus;
 use App\Http\Controllers\Controller;
@@ -77,7 +78,7 @@ class EventController extends Controller
             ]);
 
             if ($cover = $request->file('cover')) {
-                $event->cover_path = $this->images->store($cover, 'events');
+                $event->cover_path = $this->images->store($cover, ImagePreset::EventCover);
             }
 
             $event->save();
@@ -126,7 +127,7 @@ class EventController extends Controller
             $event->fill($request->eventData($event));
 
             if ($cover = $request->file('cover')) {
-                $event->cover_path = $this->images->store($cover, 'events');
+                $event->cover_path = $this->images->store($cover, ImagePreset::EventCover);
             } elseif ($request->boolean('remove_cover')) {
                 $event->cover_path = null;
             }

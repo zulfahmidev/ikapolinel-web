@@ -4,6 +4,7 @@ import { MapPin } from 'lucide-react';
 import { Avatar } from '@/components/site/avatar';
 import { Card } from '@/components/site/card';
 import { VerifiedBadge } from '@/components/site/verified-badge';
+import { presetSize } from '@/lib/image';
 import { cn } from '@/lib/utils';
 import { show as alumniShow } from '@/routes/alumni';
 import type { AlumniCardData } from '@/types';
@@ -31,7 +32,9 @@ export function AlumniCard({
                     <img
                         src={alumnus.cover_url}
                         alt=""
+                        {...presetSize('profile_cover')}
                         loading="lazy"
+                        decoding="async"
                         className="size-full object-cover"
                     />
                 )}
