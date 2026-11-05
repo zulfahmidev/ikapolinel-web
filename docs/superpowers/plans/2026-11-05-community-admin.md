@@ -4,7 +4,7 @@
 
 **Goal:** Alumni terverifikasi dapat bergabung ke komunitas, dan admin komunitas mengelola anggota, profil, berita, dan acara komunitasnya langsung dari halaman komunitas.
 
-**Architecture:** Tabel `community_members` (peran `member`/`admin`, status `active`/`pending`) menjadi sumber peran per komunitas; `CommunityPolicy` memutuskan akses di backend. Halaman `communities.show` mendapat tab Anggota dan Pengaturan, serta tombol buat/sunting/hapus di tab Berita & Acara. Berita/acara buatan komunitas ditandai `owner_community_id` dan tetap memakai `community_posts`.
+**Architecture:** Tabel `community_members` (peran `member`/`admin`, status `active`/`pending`) menjadi sumber peran per komunitas; `CommunityPolicy` memutuskan akses di backend. Halaman `communities.show` mendapat tab Anggota dan Pengaturan, serta tombol buat/sunting/hapus di tab Berita & Acara. Asal berita/acara di komunitas ditandai kolom `community_posts.origin` (`community`/`site`); `news` dan `events` tidak berubah.
 
 **Tech Stack:** Laravel 13, Inertia 3, React 19 + TypeScript, MySQL 8, Pest 4, Wayfinder, `laravel-react-i18n`.
 
@@ -40,7 +40,8 @@ Input yang tidak disebut spec tetapi paling mungkin menggigit; tiap baris dipaku
 |---|---|
 | `database/migrations/2026_11_05_130000_create_community_members_table.php` (baru) | Tabel `community_members` |
 | `database/migrations/2026_11_05_130100_add_join_mode_to_communities_table.php` (baru) | `communities.join_mode` default `open` |
-| `database/migrations/2026_11_05_130200_add_owner_community_id_to_news_and_events.php` (baru) | `owner_community_id` nullable di `news` & `events` |
+| `database/migrations/2026_11_05_130200_add_origin_to_community_posts_table.php` (baru) | `community_posts.origin` enum `community`/`site` default `site` |
+| `app/Enums/CommunityPostOrigin.php` (baru) | Enum asal postingan |
 | `app/Enums/CommunityMemberRole.php`, `CommunityMemberStatus.php`, `CommunityJoinMode.php` (baru) | Enum + `label()` |
 | `app/Models/CommunityMember.php`, `database/factories/CommunityMemberFactory.php` (baru) | Model keanggotaan |
 | `app/Models/Community.php` (ubah) | Relasi & helper keanggotaan |
@@ -60,7 +61,7 @@ Rute baru ada di `routes/web.php` (grup `auth`+`verified`) dan `routes/admin.php
 
 **Files:**
 - Create: tiga migration di atas; `app/Enums/CommunityMemberRole.php`, `CommunityMemberStatus.php`, `CommunityJoinMode.php`; `app/Models/CommunityMember.php`; `database/factories/CommunityMemberFactory.php`; `app/Policies/CommunityPolicy.php`
-- Modify: `app/Models/Community.php`, `app/Models/News.php`, `app/Models/Event.php` (tambah `owner_community_id` ke `#[Fillable]`, relasi `ownerCommunity()`), `app/Providers/AppServiceProvider.php` (daftarkan `Gate::policy(Community::class, CommunityPolicy::class)`), `lang/id/enums.php`, `lang/id.json`
+- Modify: `app/Models/Community.php`, `app/Models/Concerns/HasCommunities.php` (relasi `communities()` memuat pivot `origin` lewat `withPivot('origin')`; tambah `linkToCommunity(Community $c, CommunityPostOrigin $origin): void` dan `originIn(Community $c): ?CommunityPostOrigin`; `syncCommunities` memakai `syncWithoutDetaching`-aman: kaitan baru `site`, kaitan lama tidak diubah `origin`-nya), `app/Enums/CommunityPostOrigin.php` (baru), `app/Providers/AppServiceProvider.php` (daftarkan `Gate::policy(Community::class, CommunityPolicy::class)`), `lang/id/enums.php`, `lang/id.json`
 - Test: `tests/Feature/Community/MembershipModelTest.php`, `tests/Feature/Community/CommunityPolicyTest.php`
 
 **Interfaces:**
@@ -68,14 +69,15 @@ Rute baru ada di `routes/web.php` (grup `auth`+`verified`) dan `routes/admin.php
   - Enum `CommunityMemberRole: string { Member='member'; Admin='admin' }`, `CommunityMemberStatus { Pending='pending'; Active='active' }`, `CommunityJoinMode { Open='open'; Approval='approval' }`, masing-masing dengan `label(): string`.
   - `CommunityMember` (kolom `community_id`, `user_id`, `role`, `status`, timestamps; unik `[community_id, user_id]`; FK `community_id` dan `user_id` memakai `cascadeOnDelete()` karena baris sepenuhnya milik induknya; komunitas hanya di-soft-delete sehingga baris tetap ada). Scope `active()`, `pending()`, `admins()`.
   - `Community::members(): HasMany`, `Community::memberships()` tidak diperlukan; `Community::membershipOf(?User $user): ?CommunityMember`; `Community::isAdminedBy(?User $user): bool` (true hanya bila `role=admin` **dan** `status=active`); `Community::$join_mode` di-cast ke `CommunityJoinMode`, ditambahkan ke `#[Fillable]`.
-  - `News::ownerCommunity()`/`Event::ownerCommunity(): BelongsTo`.
-  - `CommunityPolicy` method: `join(User $u, Community $c): bool` (alumni terverifikasi, belum punya baris), `leave(User $u, Community $c): bool` (punya baris), `manage(User $u, Community $c): bool` (= `isAdminedBy`), `managePost(User $u, Community $c, News|Event $post): bool` (= `manage` **dan** `$post->owner_community_id === $c->id`), `unlinkPost(User $u, Community $c, News|Event $post): bool` (= `manage` dan `owner_community_id` null atau bukan `$c->id`, dan post terkait ke `$c`).
+  - Enum `CommunityPostOrigin: string { Community='community'; Site='site' }`.
+  - `HasCommunities::linkToCommunity(Community $c, CommunityPostOrigin $origin): void`, `HasCommunities::originIn(Community $c): ?CommunityPostOrigin` (null bila tidak terkait).
+  - `CommunityPolicy` method: `join(User $u, Community $c): bool` (alumni terverifikasi, belum punya baris), `leave(User $u, Community $c): bool` (punya baris), `manage(User $u, Community $c): bool` (= `isAdminedBy`), `managePost(User $u, Community $c, News|Event $post): bool` (= `manage` **dan** `$post->originIn($c) === Community`), `unlinkPost(User $u, Community $c, News|Event $post): bool` (= `manage` **dan** `$post->originIn($c) === Site`), `removeMember(User $u, Community $c, CommunityMember $m): bool` (= `manage` dan `$m->community_id === $c->id`).
 
 - [ ] **Step 1: Write failing tests**
   `MembershipModelTest`: `it('treats only active admins as community admins')` (kasus admin+active → true, admin+pending → false, member+active → false, null → false); `it('defaults join_mode to open for existing rows')`; `it('rejects a duplicate membership row')` (unique).
-  `CommunityPolicyTest`: `it('lets only verified alumni without a row join')`, `it('lets a member leave')`, `it('limits managePost to posts owned by that community')`, `it('lets admins unlink admin-site posts but not own posts')`.
+  `CommunityPolicyTest`: `it('lets only verified alumni without a row join')`, `it('lets a member leave')`, `it('limits managePost to posts with community origin in that community')`, `it('lets admins unlink site-origin posts but not community-origin posts')`, `it('keeps origin when the admin panel resyncs communities')` (kaitan `community` tetap `community` setelah `syncCommunities` dengan id yang sama; kaitan baru `site`).
 - [ ] **Step 2: Run** `php artisan test tests/Feature/Community` → FAIL (kelas tidak ada).
-- [ ] **Step 3: Implement** migration (kolom baru nullable/default; `owner_community_id` FK `communities` `nullOnDelete()`), enum, model, factory (state `admin()`, `pending()`), relasi, policy, daftar Gate, label enum di `lang/id/enums.php`.
+- [ ] **Step 3: Implement** migration (kolom baru punya default; `origin` default `site` sehingga kaitan lama menjadi `site`), enum, model, factory (state `admin()`, `pending()`), relasi, policy, daftar Gate, label enum di `lang/id/enums.php`.
 - [ ] **Step 4: Run** `php artisan test tests/Feature/Community && vendor/bin/phpstan analyse` → PASS.
 - [ ] **Step 5: Commit** `feat: community members schema, enums and policy`
 
@@ -104,42 +106,42 @@ Rute baru ada di `routes/web.php` (grup `auth`+`verified`) dan `routes/admin.php
 
 ---
 
-### Task 3: Tab Anggota (daftar publik)
+### Task 3: Tab Anggota (daftar + Keluarkan)
 
 **Files:**
 - Create: `resources/js/components/community/member-list.tsx`
-- Modify: `app/Http/Controllers/CommunityController.php` (`TABS`, prop `members`, `counts.members`), `resources/js/pages/public/communities/show.tsx`, `lang/id.json`
+- Modify: `app/Http/Controllers/CommunityController.php` (`TABS`, prop `members`, `counts.members`), `app/Services/CommunityMembershipService.php`, `routes/web.php`, `app/Http/Controllers/CommunityMembershipController.php`, `resources/js/pages/public/communities/show.tsx`, `lang/id.json`
 - Test: `tests/Feature/Community/MembersTabTest.php`
 
 **Interfaces:**
 - Consumes: Task 1–2.
-- Produces: `CommunityController::TABS = ['profile','news','events','members','settings']` (`settings` ditangani Task 4: tab di luar akses admin jatuh ke `profile`); prop `members: Paginated<{id:int, name:string, username:string, profile_photo_url:string|null}>` (`pageName: 'members_page'`) dan `counts.members: int`.
+- Produces: `CommunityController::TABS = ['profile','news','events','members','settings']` (`settings` ditangani Task 4: tab di luar akses admin jatuh ke `profile`); prop `members: Paginated<{id:int, name:string, username:string, profile_photo_url:string|null}>` (`pageName: 'members_page'`; `id` = id baris `community_members`) dan `counts.members: int`. `CommunityMembershipService::remove(CommunityMember $m): void` (hapus baris). Rute `DELETE communities/{community:slug}/members/{member}` → `communities.members.destroy` (grup `auth`+`verified`, `scopeBindings`, policy `removeMember`, gagal → 404).
 
-- [ ] **Step 1: Write failing tests** (`MembersTabTest`): `it('lists only active members newest first')`; `it('omits pending rows and soft-deleted users')`; `it('omits members whose profile the viewer may not see')` — pakai `Gate::forUser($viewer)->allows('view', $user)` dari `ProfilePolicy::view`; `it('counts all active members regardless of hidden profiles')`; `it('sends only name, username and photo')` (tanpa email/data profil lain); `it('is visible to guests')`.
+- [ ] **Step 1: Write failing tests** (`MembersTabTest`): `it('lists only active members newest first')`; `it('omits pending rows and soft-deleted users')`; `it('omits members whose profile the viewer may not see')` — pakai `Gate::forUser($viewer)->allows('view', $user)` dari `ProfilePolicy::view`; `it('counts all active members regardless of hidden profiles')`; `it('sends only name, username and photo')` (tanpa email/data profil lain); `it('is visible to guests')`; `it('shows every active member to the community admin, ignoring profile privacy')`; `it('lets the community admin remove a member who can then rejoin')`; `it('lets an admin remove themselves')`; `it('404s removal for non-admins and for rows of another community')`.
 - [ ] **Step 2: Run** → FAIL.
-- [ ] **Step 3: Implement** query anggota `active` urut `community_members.created_at desc, id desc`, saring dengan `ProfilePolicy::view`, kirim data minimal; `MemberList` (kartu avatar + nama, tautan ke `alumni.show` hanya bila profil boleh dilihat — cukup kirim `username`); badge jumlah di tab; `EmptyState` bila kosong. Tanpa pembedaan admin, tanpa aksi.
+- [ ] **Step 3: Implement** query anggota `active` urut `community_members.created_at desc, id desc`, saring dengan `ProfilePolicy::view`, kirim data minimal; `MemberList` (kartu avatar + nama, tautan ke `alumni.show` hanya bila profil boleh dilihat — cukup kirim `username`); badge jumlah di tab; `EmptyState` bila kosong. Tanpa pembedaan admin. Untuk admin komunitas: semua anggota `active` (tanpa saringan privasi, hanya nama/foto/username) dan tombol **Keluarkan** dengan `confirm-modal`; pengunjung lain tidak melihat tombol.
 - [ ] **Step 4: Run** tes + `npm run types && npm run lint` → PASS.
 - [ ] **Step 5: Commit** `feat: community members tab`
 
 ---
 
-### Task 4: Tab Pengaturan — profil, mode gabung, permintaan, admin, anggota
+### Task 4: Tab Pengaturan — profil, mode gabung, permintaan, admin
 
 **Files:**
-- Create: `app/Http/Controllers/Community/SettingsController.php`, `app/Http/Requests/Community/ProfileRequest.php`, `resources/js/components/community/settings-panel.tsx` (+ bagian: `profile-form.tsx`, `join-mode-form.tsx`, `requests-list.tsx`, `admins-manager.tsx`, `members-manager.tsx`)
+- Create: `app/Http/Controllers/Community/SettingsController.php`, `app/Http/Requests/Community/ProfileRequest.php`, `resources/js/components/community/settings-panel.tsx` (+ bagian: `profile-form.tsx`, `join-mode-form.tsx`, `requests-list.tsx`, `admins-manager.tsx`)
 - Modify: `routes/web.php`, `CommunityController.php` (prop `manage` hanya untuk admin), `app/Services/CommunityMembershipService.php`, `show.tsx`, `lang/id.json`
 - Test: `tests/Feature/Community/SettingsTest.php`
 
 **Interfaces:**
 - Consumes: Task 1 (`manage`), Task 2 (service).
-- Produces (service): `approve(CommunityMember $m): void` (pending→active), `reject(CommunityMember $m): void` (hapus), `setRole(CommunityMember $m, CommunityMemberRole $role): void` (hanya baris `active`), `remove(CommunityMember $m): void`.
-- Produces (rute, semua `{community:slug}` dengan `scopeBindings`, `can:manage,community` → 404 bila gagal; gunakan `abort(404)` bukan 403): `PUT communities/{community}/settings/profile` → `communities.settings.profile`; `PUT .../settings/join-mode` → `communities.settings.join-mode`; `POST .../members/{member}/approve` → `communities.members.approve`; `DELETE .../members/{member}/reject` → `communities.members.reject`; `POST .../admins` body `{member_id:int}` → `communities.admins.store`; `DELETE .../admins/{member}` → `communities.admins.destroy` (turunkan ke `member`, bukan hapus); `DELETE .../members/{member}` → `communities.members.destroy`; `GET .../members/search?q=` → `communities.members.search` (JSON `[{id, name, username, profile_photo_url}]`, hanya `active` non-admin, maks. 10).
+- Produces (service): `approve(CommunityMember $m): void` (pending→active), `reject(CommunityMember $m): void` (hapus), `setRole(CommunityMember $m, CommunityMemberRole $role): void` (hanya baris `active`), 
+- Produces (rute, semua `{community:slug}` dengan `scopeBindings`, `can:manage,community` → 404 bila gagal; gunakan `abort(404)` bukan 403): `PUT communities/{community}/settings/profile` → `communities.settings.profile`; `PUT .../settings/join-mode` → `communities.settings.join-mode`; `POST .../members/{member}/approve` → `communities.members.approve`; `DELETE .../members/{member}/reject` → `communities.members.reject`; `POST .../admins` body `{member_id:int}` → `communities.admins.store`; `DELETE .../admins/{member}` → `communities.admins.destroy` (turunkan ke `member`, bukan hapus); `GET .../members/search?q=` → `communities.members.search` (JSON `[{id, name, username, profile_photo_url}]`, hanya `active` non-admin, maks. 10).
 - `ProfileRequest` field: `summary` (maks. 300), `content` (disanitasi `RichText`), `contact_email`, `contact_phone`, `social_links` (jaringan seperti `CommunityRequest::SOCIAL_NETWORKS`), `profile_photo`, `cover`, `remove_profile_photo`, `remove_cover`. **Tidak** menerima `name`, `slug`, `community_category_id`.
-- Prop `manage: null | {requests: [...], admins: [...], members: Paginated<...>, join_mode: 'open'|'approval'}`; `members` maks. 20 per halaman, filter nama `members_search` di URL.
+- Prop `manage: null | {requests: [...], admins: [...], join_mode: 'open'|'approval'}`.
 
-- [ ] **Step 1: Write failing tests** (`SettingsTest`): `it('shows the settings tab only to admins of that community')` (anggota biasa, admin komunitas lain, tamu → tab jatuh ke profile dan `manage` null); `it('updates profile fields and ignores name, slug and category')`; `it('sanitizes profile content')`; `it('switches join mode and leaves pending rows pending')`; `it('approves and rejects requests')`; `it('promotes and demotes via admins endpoints')`; `it('search returns only active non-admin members')`; `it('refuses to promote a pending row')` (422/404, tetap `member`); `it('lets an admin demote or remove themselves, including the last admin')`; `it('removes a member and lets them rejoin')`; `it('404s every action for non-admins and for rows of another community')`.
+- [ ] **Step 1: Write failing tests** (`SettingsTest`): `it('shows the settings tab only to admins of that community')` (anggota biasa, admin komunitas lain, tamu → tab jatuh ke profile dan `manage` null); `it('updates profile fields and ignores name, slug and category')`; `it('sanitizes profile content')`; `it('switches join mode and leaves pending rows pending')`; `it('approves and rejects requests')`; `it('promotes and demotes via admins endpoints')`; `it('search returns only active non-admin members')`; `it('refuses to promote a pending row')` (422/404, tetap `member`); `it('lets an admin demote or remove themselves, including the last admin')`; `it('404s every action for non-admins and for rows of another community')`.
 - [ ] **Step 2: Run** → FAIL.
-- [ ] **Step 3: Implement** controller & request (gambar via `ImageUploadService` dengan preset `Community*` yang sudah dipakai `Admin\CommunityController`; hapus file lama setelah simpan), prop `manage`, panel UI lima bagian di tab Pengaturan (gaya situs; modal konfirmasi untuk Keluarkan & Cabut admin; pencarian penambah admin memakai `components/site/combobox`).
+- [ ] **Step 3: Implement** controller & request (gambar via `ImageUploadService` dengan preset `Community*` yang sudah dipakai `Admin\CommunityController`; hapus file lama setelah simpan), prop `manage`, panel UI empat bagian di tab Pengaturan (gaya situs; modal konfirmasi untuk Keluarkan & Cabut admin; pencarian penambah admin memakai `components/site/combobox`).
 - [ ] **Step 4: Run** `php artisan test tests/Feature/Community && npm run types && npm run lint` → PASS.
 - [ ] **Step 5: Commit** `feat: community settings tab for admins`
 
@@ -153,12 +155,12 @@ Rute baru ada di `routes/web.php` (grup `auth`+`verified`) dan `routes/admin.php
 - Test: `tests/Feature/Community/PostsTest.php`
 
 **Interfaces:**
-- Consumes: Task 1 (`managePost`, `unlinkPost`, `owner_community_id`), `HasCommunities::syncCommunities`, `Admin\NewsRequest::newsData()`, `Admin\EventRequest` (data event).
+- Consumes: Task 1 (`managePost`, `unlinkPost`, `linkToCommunity`, `originIn`), `HasCommunities::syncCommunities`, `Admin\NewsRequest::newsData()`, `Admin\EventRequest` (data event).
 - Produces rute (grup `auth`+`verified`, `{community:slug}`, `scopeBindings`): `GET communities/{community}/news/create` → `communities.news.create`; `POST communities/{community}/news` → `communities.news.store`; `GET communities/{community}/news/{news:slug}/edit` → `communities.news.edit`; `PUT communities/{community}/news/{news:slug}` → `communities.news.update`; `DELETE ... {news:slug}` → `communities.news.destroy`; `DELETE communities/{community}/news/{news:slug}/link` → `communities.news.unlink`. Pola yang sama untuk `events` (`communities.events.*`).
-- Perilaku: `store` menyimpan dengan `owner_community_id = $community->id`, `author_id`/`created_by` = admin, lalu `syncCommunities([$community->id])`; `update`/`destroy` memakai `managePost` (selain itu `abort(404)`); `unlink` memakai `unlinkPost` dan hanya `detach` baris `community_posts` komunitas itu.
-- `owner_community_id` tidak ada di request → tidak dapat diubah. Form admin panel tidak berubah.
+- Perilaku: `store` menyimpan dengan `author_id`/`created_by` = admin, lalu `linkToCommunity($community, CommunityPostOrigin::Community)`; `update`/`destroy` memakai `managePost` (selain itu `abort(404)`); `unlink` memakai `unlinkPost` dan hanya `detach` baris `community_posts` komunitas itu.
+- `origin` tidak ada di request → tidak dapat diubah. Form admin panel tidak berubah.
 
-- [ ] **Step 1: Write failing tests** (`PostsTest`): `it('creates news owned by the community and linked only to it')`; `it('ignores slug and community_ids sent by the client')`; `it('sanitizes news content')`; `it('creates events with the same rules')`; `it('updates and deletes only posts owned by that community')` — berita admin situs (owner null) dan berita komunitas lain → 404; `it('unlinks site-admin news without deleting it')` (tetap tertaut ke komunitas B); `it('refuses to unlink own news')`; `it('shows drafts and future-dated posts only to the community admin')`; `it('keeps tab badge counts public-only')`; `it('forbids members, other communities admins and guests')`; `it('leaves the admin-panel news form unchanged')` (admin situs update berita komunitas, `owner_community_id` tetap).
+- [ ] **Step 1: Write failing tests** (`PostsTest`): `it('creates news with community origin linked only to that community')`; `it('ignores slug and community_ids sent by the client')`; `it('sanitizes news content')`; `it('creates events with the same rules')`; `it('updates and deletes only community-origin posts of that community')` — berita ber-`origin` `site` dan berita komunitas lain → 404; `it('unlinks site-admin news without deleting it')` (tetap tertaut ke komunitas B); `it('refuses to unlink own news')`; `it('shows drafts and future-dated posts only to the community admin')`; `it('keeps tab badge counts public-only')`; `it('forbids members, other communities admins and guests')`; `it('leaves the admin-panel news form unchanged')` (admin situs update berita komunitas lewat admin panel, `origin` kaitan tetap `community`).
 - [ ] **Step 2: Run** → FAIL.
 - [ ] **Step 3: Implement** controller (cover via `ImageUploadService` seperti `Admin\NewsController`), query tab untuk admin (`withoutGlobalScope` tidak ada; gunakan `when($canManage, … )` yang mengganti `published()` dengan "terkait ke komunitas"), kartu dengan menu `Sunting` / `Hapus` / `Lepas kaitan` (modal konfirmasi), halaman form (modal layar penuh di ponsel) memakai `rich-text-editor` situs bila ada; jika editor hanya ada di `components/admin`, buat pembungkus di `components/community` tanpa meng-import shadcn dari halaman situs (aturan oxlint `no-restricted-imports`).
 - [ ] **Step 4: Run** `php artisan test tests/Feature/Community tests/Feature/Content && npm run types && npm run lint` → PASS.

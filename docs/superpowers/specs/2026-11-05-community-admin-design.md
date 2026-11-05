@@ -1,6 +1,6 @@
 # Rancangan: Keanggotaan & Admin Komunitas
 
-Tanggal: 2026-11-05 · Status: menunggu persetujuan
+Tanggal: 2026-11-05 · Status: disetujui
 
 Keputusan pengguna ditulis biasa. Keputusan yang diambil perancang (belum disetujui pengguna) ditandai **[Keputusan saya]**.
 
@@ -74,18 +74,18 @@ Tab di halaman komunitas: **Profil**, **Berita**, **Acara** (tetap terpisah sepe
 - **[Keputusan saya]** Konten `draft` hanya terlihat oleh admin komunitas itu di daftar, dengan penanda "Draf"; pengunjung hanya melihat yang `published`.
 
 ### Tab Anggota
-- Hanya untuk melihat semua anggota `active` dalam satu daftar (lihat bagian 11), tanpa pembedaan admin dan tanpa aksi apa pun. **[Keputusan saya]** Urut menurut tanggal gabung terbaru.
+- Satu daftar semua anggota `active` (lihat bagian 11), tanpa pembedaan admin. **[Keputusan saya]** Urut menurut tanggal gabung terbaru.
+- Admin komunitas mengelola anggota di tab ini: setiap anggota punya tombol **Keluarkan** (dengan konfirmasi), hanya terlihat oleh admin komunitas itu.
 
 ### Tombol gabung
 **[Keputusan saya]** Di kepala halaman komunitas (dekat nama), bukan di tab Anggota. Alumni terverifikasi yang belum menjadi anggota melihat **Gabung** (mode `open`) atau **Ajukan gabung** (mode `approval`); anggota melihat **Keluar**; pengaju melihat "Menunggu persetujuan" dengan tombol batal. Pengguna yang belum login atau belum terverifikasi tidak melihat tombol ini.
 
 ### Tab Pengaturan
-Berisi lima bagian:
+Berisi empat bagian:
 - **Profil**: deskripsi singkat, konten profil, foto, sampul, email & telepon kontak, tautan media sosial. **[Keputusan saya]** Nama, slug, dan kategori tetap hanya untuk admin situs.
 - **Mode gabung**: `open` atau `approval`.
 - **Permintaan bergabung**: daftar pengaju dengan tombol setujui / tolak.
 - **Admin**: daftar admin saat ini dengan tombol **Cabut admin**, dan kolom pencarian untuk menambah admin. Pencarian hanya mencari di antara anggota `active` komunitas itu.
-- **Anggota** **[Keputusan saya]**: daftar anggota dengan pencarian nama dan tombol **Keluarkan**.
 
 **[Keputusan saya]** Admin panel: form komunitas mendapat bagian anggota (daftar dan pengubah peran `member`/`admin`) agar admin situs dapat menunjuk admin pertama.
 
@@ -94,11 +94,15 @@ Berisi lima bagian:
 - Admin komunitas membuat berita dan acara dari tab Berita dan Acara. Konten otomatis terkait ke komunitas itu lewat `community_posts` dan tidak dapat dikaitkan ke komunitas lain atau tanpa komunitas.
 - Konten **langsung terbit** (tanpa persetujuan); admin sudah dipercaya.
 - Konten komunitas **tampil di daftar umum** berita/acara dan beranda seperti konten lain; tidak ada tingkat tampil terpisah.
-- Admin komunitas hanya dapat **menyunting dan menghapus konten buatan komunitasnya**. Konten buatan admin situs (walau terkait ke komunitasnya) tidak dapat disunting atau dihapus admin komunitas.
+- Admin komunitas hanya dapat **menyunting dan menghapus konten yang dibuat di komunitasnya**. Konten buatan admin situs (walau terkait ke komunitasnya) tidak dapat disunting atau dihapus admin komunitas.
 - Untuk konten admin situs yang terkait ke komunitasnya, admin komunitas dapat **melepas kaitan** (baris `community_posts`), bukan menghapus kontennya.
-- **[Keputusan saya]** Penanda "buatan komunitas" disimpan sebagai kolom nullable `owner_community_id` di `news` dan `events` (FK, `nullOnDelete`), bukan lewat siapa penulisnya, agar tetap benar saat admin berganti. Konten lama bernilai `null` (milik admin situs). Admin situs tetap dapat mengubah semua konten.
+- Asal postingan disimpan di kolom baru **`community_posts.origin`** (enum `community` / `site`, default `site`):
+  - `community`: dibuat di komunitas itu → admin komunitas boleh menyunting, dan **Hapus** menghapus kontennya.
+  - `site`: konten situs yang dikaitkan ke komunitas → tidak boleh disunting, dan aksinya hanya **Lepas kaitan**.
+  - Kaitan lama otomatis `site`. Tabel `news` dan `events` tidak berubah. Admin situs tetap dapat mengubah dan menghapus semua konten lewat admin panel, apa pun nilai `origin`.
+  - Kaitan yang ditambahkan admin situs lewat admin panel selalu `site`; menyimpan form admin panel tidak mengubah `origin` kaitan yang sudah ada.
 - **[Keputusan saya]** Form berita/acara untuk admin komunitas lebih ringkas dari form admin panel: tanpa pilihan komunitas terkait. Kategori berita tetap bisa dipilih.
-- **[Keputusan saya]** Admin komunitas tidak dapat mengubah `owner_community_id`, dan konten komunitas tampil di daftar umum dengan tampilan kartu yang sama seperti sekarang.
+- **[Keputusan saya]** Admin komunitas tidak dapat mengubah `origin`, dan konten komunitas tampil di daftar umum dengan tampilan kartu yang sama seperti sekarang.
 
 ## 9. Ketentuan teknis
 
@@ -109,17 +113,17 @@ Berisi lima bagian:
 
 ## 10. Tahapan (usulan, dapat diubah pembangun)
 
-1. Keanggotaan: tabel, gabung/keluar, mode gabung, peran, tab Anggota, Pengaturan (permintaan, admin, anggota), bagian anggota di admin panel.
-2. Pengaturan → Profil, serta tombol buat/sunting/hapus di tab Berita dan Acara (termasuk `owner_community_id` dan lepas kaitan).
+1. Keanggotaan: tabel, gabung/keluar, mode gabung, peran, tab Anggota, Pengaturan (permintaan, admin), tombol Keluarkan di tab Anggota, bagian anggota di admin panel.
+2. Pengaturan → Profil, serta tombol buat/sunting/hapus di tab Berita dan Acara (termasuk `community_posts.origin` dan lepas kaitan).
 
 ## 11. Ketentuan tambahan
 
 Semuanya **[Keputusan saya]**.
 
-- **Daftar untuk admin komunitas:** admin komunitas melihat nama, foto, tanggal gabung, dan peran semua anggota dan pengaju, tanpa memperhatikan privasi profil, karena butuh untuk menyetujui atau mengeluarkan. Tidak ada data profil lain yang dikirim. Daftar anggota publik hanya menampilkan anggota `active` dengan profil yang boleh dilihat penonton; jumlah anggota menghitung semua anggota `active`.
+- **Daftar untuk admin komunitas:** di tab Anggota (untuk tombol Keluarkan) dan di Pengaturan (permintaan, admin), admin komunitas melihat nama, foto, dan tanggal gabung semua anggota dan pengaju, tanpa memperhatikan privasi profil, karena butuh untuk menyetujui atau mengeluarkan. Tidak ada data profil lain yang dikirim. Daftar anggota publik hanya menampilkan anggota `active` dengan profil yang boleh dilihat penonton; jumlah anggota menghitung semua anggota `active`.
 - **Alumni tidak lagi terverifikasi:** keanggotaan dan peran tidak diubah, dan `AlumniVerificationService` tidak menyentuh `community_members`. Verifikasi hanya diperiksa saat bergabung.
 - **Form berita/acara komunitas:** "langsung terbit" berarti tanpa persetujuan admin situs. Admin komunitas tetap memilih status `draft`/`published` seperti form admin panel, sehingga menurunkan terbitan cukup dengan mengubah ke `draft`. Slug dibuat otomatis dan tidak dapat diubah. Field lain mengikuti form admin panel, kecuali pilihan komunitas terkait.
-- **`owner_community_id`:** hanya terisi untuk konten yang dibuat lewat tab Berita dan Acara komunitas. Form admin panel tidak punya field ini; admin situs menyunting konten komunitas tanpa mengubah nilainya. Komunitas hanya soft delete, sehingga konten tetap milik komunitas itu.
+- **`origin`:** bernilai `community` hanya untuk kaitan yang dibuat lewat tab Berita dan Acara komunitas. Form admin panel tidak menampilkannya. Komunitas hanya soft delete, sehingga kaitan dan `origin` tetap ada.
 - **Profil:** daftar field yang dapat disunting admin komunitas persis seperti di bagian 7; tidak ada field lain.
 - **Pengguna bukan admin:** semua route aksi admin komunitas mengembalikan 404.
 - **Admin keluar atau menurunkan diri:** diizinkan, termasuk admin terakhir.
