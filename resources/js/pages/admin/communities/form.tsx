@@ -1,6 +1,10 @@
 import { Head, useForm } from '@inertiajs/react';
 import { ExternalLink, Save } from 'lucide-react';
 import type { FormEvent } from 'react';
+import {
+    CommunityMembersCard,
+    type CommunityMemberRow,
+} from '@/components/admin/community-members-card';
 import { ImageUpload } from '@/components/admin/image-upload';
 import { PageHeader } from '@/components/admin/page-header';
 import { RichTextEditor } from '@/components/admin/rich-text-editor';
@@ -40,6 +44,9 @@ type Props = {
     community: CommunityData | null;
     categories: Option[];
     socialNetworks: string[];
+    /** Edit only: active members (admins first) and the member name filter. */
+    members?: CommunityMemberRow[];
+    membersSearch?: string;
 };
 
 type FormData = {
@@ -75,6 +82,8 @@ export default function CommunityForm({
     community,
     categories,
     socialNetworks,
+    members,
+    membersSearch,
 }: Props) {
     const form = useForm<FormData>({
         name: community?.name ?? '',
@@ -406,6 +415,15 @@ export default function CommunityForm({
                     </Button>
                 </div>
             </form>
+            {community && members && (
+                <div className="mt-6 max-w-2xl">
+                    <CommunityMembersCard
+                        communityId={community.id}
+                        members={members}
+                        search={membersSearch ?? ''}
+                    />
+                </div>
+            )}
         </>
     );
 }

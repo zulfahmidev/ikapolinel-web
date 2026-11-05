@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\CommunityRequest;
 use App\Models\Community;
 use App\Models\CommunityCategory;
+use App\Models\CommunityMember;
 use App\Services\ImageUploadService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -84,8 +85,10 @@ class CommunityController extends Controller
         return to_route('admin.communities.edit', $community)->with('success', 'Komunitas berhasil dibuat.');
     }
 
-    public function edit(Community $community): Response
+    public function edit(Request $request, Community $community): Response
     {
+        $membersSearch = trim((string) $request->query('members_search', ''));
+
         return Inertia::render('admin/communities/form', [
             'community' => [
                 'id' => $community->id,
@@ -102,6 +105,22 @@ class CommunityController extends Controller
             ],
             'categories' => $this->categoryOptions(),
             'socialNetworks' => CommunityRequest::SOCIAL_NETWORKS,
+            // Active members, admins first, so a site admin can set roles.
+            'members' => $community->members()
+                ->active()
+                ->join('users', 'users.id', '=', 'community_members.user_id')
+                ->when($membersSearch !== '', fn ($q) => $q->where('users.name', 'like', '%'.addcslashes($membersSearch, '%_\\').'%'))
+                ->orderByRaw("community_members.role = 'admin' desc")
+                ->orderBy('users.name')
+                ->limit(200)
+                ->get(['community_members.*', 'users.name', 'users.username'])
+                ->map(fn (CommunityMember $m) => [
+                    'id' => $m->id,
+                    'name' => $m->getAttribute('name'),
+                    'username' => $m->getAttribute('username'),
+                    'role' => $m->role->value,
+                ]),
+            'membersSearch' => $membersSearch,
         ]);
     }
 
