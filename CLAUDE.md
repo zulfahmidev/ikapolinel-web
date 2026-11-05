@@ -42,6 +42,7 @@ Website **Ikatan Alumni Politeknik Negeri Lhokseumawe (IKAPNL)**: berita, acara,
 - Logika verifikasi alumni dipusatkan di `AlumniVerificationService` (transaksi + `lockForUpdate`).
 - HTML rich text **wajib disanitasi di server** (`App\Support\RichText`).
 - Kaitan berita/acara ↔ komunitas lewat `community_posts` (polimorfik, trait `HasCommunities`).
+- Peran komunitas (`member`/`admin`) di `community_members`, bukan `roles`; akses kelola komunitas lewat `CommunityPolicy` (gagal → 404). Asal kaitan postingan di `community_posts.origin` (`community` boleh disunting/dihapus admin komunitas, `site` hanya dilepas kaitannya).
 
 ### Migrasi database (data tidak boleh hilang)
 - Perubahan skema **selalu lewat migration baru**; jangan mengubah atau menghapus migration yang sudah pernah dijalankan.

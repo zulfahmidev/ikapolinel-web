@@ -18,7 +18,7 @@ it('searches news and filters events inside a community page', function () {
         ->assertQueryStringHas('news_search', 'Insinyur')
         ->assertSeeIn('#main-content', 'Lowongan Insinyur')
         ->assertDontSeeIn('#main-content', 'Kabar Reuni')
-        ->click('[role="tab"]:last-child')
+        ->click('[role="tab"] >> nth=2')
         ->assertSeeIn('#main-content', 'Temu Kangen')
         ->select('select[aria-label="Tipe lokasi"]', 'online')
         ->assertQueryStringHas('events_location', 'online')

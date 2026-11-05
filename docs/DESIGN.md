@@ -4,7 +4,7 @@
 
 Dokumen ini menggambarkan website IKAPNL **sebagaimana adanya saat ini**: fitur, alur, tampilan, data, dan aturan akses. Setiap perubahan fitur atau tampilan ikut memperbarui dokumen ini.
 
-Terakhir diperbarui: 5 November 2026
+Terakhir diperbarui: 6 November 2026
 
 ---
 
@@ -14,7 +14,7 @@ Website resmi IKAPNL sebagai pusat informasi dan jejaring alumni Politeknik Nege
 
 1. **Berita** — kabar alumni & kampus.
 2. **Acara** — agenda kegiatan alumni.
-3. **Komunitas** — profil komunitas alumni beserta berita & acaranya.
+3. **Komunitas** — profil komunitas alumni beserta berita, acara, dan anggotanya; dikelola admin situs dan admin komunitas.
 4. **Lowongan Kerja** — informasi lowongan untuk alumni.
 5. **Profil Pengguna** — profil ala LinkedIn untuk setiap pengguna terdaftar.
 6. **Verifikasi Alumni** — status alumni didapat lewat rekomendasi sesama alumni atau verifikasi admin.
@@ -24,8 +24,8 @@ Website resmi IKAPNL sebagai pusat informasi dan jejaring alumni Politeknik Nege
 ### Di luar cakupan
 
 - Pendaftaran/RSVP acara di dalam website (hanya tautan pendaftaran eksternal).
-- Komunitas yang dikelola anggota (forum, keanggotaan, admin komunitas).
-- Konten buatan pengguna: berita, acara, komunitas, dan lowongan **hanya dibuat admin**.
+- Forum atau postingan anggota di komunitas.
+- Konten buatan pengguna: berita & acara hanya dibuat admin situs dan admin komunitas (untuk komunitasnya); komunitas dan lowongan hanya dibuat admin situs.
 - Fitur sosial selain profil: koneksi/follow, feed, postingan, endorsement, chat.
 - Impor data alumni dan undangan registrasi ke alumni yang belum punya akun.
 - Notifikasi (lonceng di website maupun email pemberitahuan). Email yang ada hanya verifikasi email & reset password.
@@ -42,12 +42,14 @@ Website resmi IKAPNL sebagai pusat informasi dan jejaring alumni Politeknik Nege
 |---|---|---|
 | **Tamu** | Tidak login | Melihat beranda, berita, acara, komunitas, lowongan, halaman Tentang. |
 | **Pengguna** | Registrasi + verifikasi email | Kemampuan tamu + melengkapi profil, mengatur privasi, mengajukan verifikasi alumni. |
-| **Alumni terverifikasi** | Verifikasi alumni berhasil | Kemampuan pengguna + direktori & profil alumni lain, tampil di direktori, memberi rekomendasi. |
+| **Alumni terverifikasi** | Verifikasi alumni berhasil | Kemampuan pengguna + direktori & profil alumni lain, tampil di direktori, memberi rekomendasi, bergabung ke komunitas. |
+| **Admin komunitas** | Anggota komunitas yang perannya diubah menjadi `admin` oleh admin komunitas tersebut atau admin situs | Untuk komunitas itu saja: mengelola anggota, profil, berita, dan acara dari halaman komunitas (lihat 4.4). Tidak punya akses admin panel. |
 | **Admin** | Akun terdaftar yang ditambahkan superadmin | Admin panel: konten, pengguna, verifikasi alumni, master data, pengaturan. |
 | **Superadmin** | Dibuat dari seeder atau console command | Kemampuan admin + kelola admin. |
 
 - Role hanya `admin` dan `superadmin`, disimpan di tabel `roles` + pivot `role_user`. Pengguna biasa tidak punya baris role. Superadmin otomatis memiliki semua hak admin.
 - Status alumni **bukan role**: ditentukan oleh `alumni_profiles.status = verified`. Admin tidak harus alumni, tetapi boleh sekaligus alumni.
+- Peran komunitas (`member`, `admin`) disimpan per komunitas di `community_members`, bukan di `roles`. Seseorang bisa admin di satu komunitas dan anggota biasa di komunitas lain. Label perannya "Admin" ("Admin Komunitas" di admin panel). Komunitas boleh tidak punya admin; admin situs tetap mengelolanya lewat admin panel.
 
 ### 2.1 Pengelolaan admin
 
@@ -224,9 +226,35 @@ Website hanya bertampilan terang, tidak mengikuti mode gelap sistem operasi, dan
   - **Profil** (default) — konten profil + kartu kontak & media sosial.
   - **Berita** (dengan jumlah seluruh berita) — pencarian judul dan dropdown kategori (seperti halaman Berita), lalu berita terkait, terbaru di atas.
   - **Acara** (dengan jumlah seluruh acara) — pencarian judul, dropdown status (bawaan "Semua status": acara akan datang di atas, lalu yang sudah lewat; atau Akan datang / Sedang berlangsung / Sudah lewat) dan tipe lokasi, lalu kartu acara (grid 1/2/3 kolom).
+  - **Anggota** (dengan jumlah anggota aktif) — satu daftar anggota aktif (grid 1/2/3 kolom: foto, nama; tautan ke profil bila boleh dilihat), terbaru bergabung di atas, tanpa pembedaan admin. Daftar mengikuti hak lihat profil (5.4): tamu hanya melihat jumlah anggota dan ajakan masuk, alumni terverifikasi melihat anggota yang terverifikasi, admin situs melihat semua. Jumlah di tab selalu menghitung semua anggota aktif.
+  - **Pengaturan** — hanya tampil untuk admin komunitas itu (lihat di bawah).
   - Filter tiap tab tersimpan di URL dengan awalan (`news_search`, `news_category`, `events_search`, `events_status`, `events_location`) dan tetap berlaku saat berpindah tab; tombol "Hapus filter" muncul bila ada filter aktif, dan hasil kosong menampilkan `EmptyState` "Tidak ada berita/acara yang cocok…".
   - Tab kosong menampilkan `EmptyState`.
 - Komunitas yang dihapus disembunyikan; berita & acaranya tetap ada, hanya kaitannya tidak ditampilkan.
+
+#### Keanggotaan
+
+- Di kepala halaman (sebelah nama) alumni terverifikasi yang belum menjadi anggota melihat tombol **Gabung** (mode langsung) atau **Ajukan gabung** (mode persetujuan). Anggota melihat **Keluar**; pengaju melihat "Menunggu persetujuan" dan **Batalkan permintaan**. Keluar dan membatalkan memakai konfirmasi. Tamu dan pengguna yang belum terverifikasi tidak melihat tombol.
+- **Cara bergabung** diatur per komunitas: langsung jadi anggota (bawaan) atau dengan persetujuan admin komunitas. Mengganti cara bergabung tidak mengubah permintaan yang masih menunggu.
+- Anggota hanya bergabung sendiri; admin tidak bisa menambah anggota. Keluar, ditolak, atau dikeluarkan menghapus keanggotaan, dan orang tersebut boleh bergabung lagi.
+- Keanggotaan tetap berlaku walau status alumni seseorang kemudian berubah; status alumni hanya diperiksa saat bergabung.
+
+#### Admin komunitas
+
+Admin komunitas mengelola komunitasnya langsung di halaman komunitas; tombol dan menu kelola hanya terlihat olehnya, dan aksi kelola oleh orang lain menghasilkan 404. Admin boleh mencabut perannya sendiri atau keluar, termasuk admin terakhir.
+
+- **Tab Anggota**: setiap anggota punya tombol **Keluarkan** (dengan konfirmasi). Admin melihat semua anggota aktif tanpa memperhatikan privasi profil (hanya nama & foto).
+- **Tab Berita / Acara**: tombol **Buat berita** / **Buat acara** di atas daftar. Di bawah tiap kartu: penanda **Draf** untuk konten yang belum tampil ke publik (draf atau terjadwal) dan menu "⋯":
+  - konten yang dibuat di komunitas ini: **Sunting** dan **Hapus** (menghapus kontennya);
+  - konten situs yang dikaitkan ke komunitas: **Lepas kaitan** saja (konten tetap ada dan tetap tampil di komunitas lain).
+  Draf hanya terlihat oleh admin komunitas itu, dan hanya untuk konten yang dibuat di komunitasnya. Kartu draf membuka form sunting. Jumlah di tab hanya menghitung konten yang tampil ke publik.
+- **Form berita/acara** (halaman sendiri, `/communities/{slug}/news/create`, `…/news/{news}/edit`, dan padanannya untuk `events`): field sama dengan form admin panel kecuali slug (dibuat otomatis) dan komunitas terkait (selalu komunitas ini saja). Berita: judul, ringkasan, konten, status (Terbit/Draf), tanggal terbit (opsional), kategori, sampul. Acara: judul, deskripsi, mulai & selesai, tipe lokasi, nama tempat & alamat (luring/hibrida), tautan daring (daring/hibrida), tautan pendaftaran, status, sampul. Konten langsung terbit tanpa persetujuan admin situs dan tampil di daftar berita/acara umum seperti konten lain.
+- **Tab Pengaturan**, berisi empat kartu:
+  - **Profil komunitas** — deskripsi singkat, konten profil (editor rich text), foto profil, gambar sampul, email & telepon kontak, tautan media sosial. Nama, slug, dan kategori hanya dapat diubah admin situs.
+  - **Cara bergabung** — langsung atau dengan persetujuan admin.
+  - **Permintaan bergabung** — daftar pengaju (terlama di atas) dengan tanggal pengajuan, tombol **Setujui** dan **Tolak**.
+  - **Admin** — daftar admin dengan tombol **Cabut admin** (dengan konfirmasi; ia tetap menjadi anggota), dan pencarian nama anggota aktif untuk **Jadikan admin**.
+- Admin situs tetap dapat menyunting dan menghapus semua berita & acara lewat admin panel; menyimpan form admin panel tidak mengubah asal kaitan yang sudah ada.
 
 ### 4.5 Lowongan Kerja (`/jobs`, `/jobs/{slug}`)
 
@@ -436,7 +464,7 @@ Hanya untuk admin & superadmin. Layout: sidebar (Dashboard; **Konten**: Berita, 
 | Berita | Filter status & kategori; status Terbit/Draf/Terjadwal |
 | Kategori Berita | Nama & slug; menghapus kategori membuat beritanya tanpa kategori |
 | Acara | Filter waktu (akan datang/sudah lewat) & status |
-| Komunitas | Foto, nama, kategori, jumlah berita; filter kategori. Form: dropdown kategori wajib |
+| Komunitas | Foto, nama, kategori, jumlah berita; filter kategori. Form: dropdown kategori wajib. Saat mengubah: kartu **Anggota** berisi anggota aktif (admin di atas, maks. 200, pencarian nama) dengan tombol **Jadikan admin** / **Cabut admin** |
 | Kategori Komunitas | Nama & slug, jumlah komunitas; menghapus kategori membuat komunitasnya tanpa kategori |
 | Lowongan | Filter status (Draf/Terbit/Ditutup); penanda "Kedaluwarsa" bila lewat batas waktu |
 | Pengajuan | Pengajuan `pending` (terlama di atas): pemohon, prodi & angkatan, progres rekomendasi, tanggal pengajuan. Klik baris → panel detail: data Pendidikan di PNL, NIM + penanda NIM duplikat, perekomendasi beserta statusnya, tombol Verifikasi / Tolak |
@@ -447,7 +475,7 @@ Hanya untuk admin & superadmin. Layout: sidebar (Dashboard; **Konten**: Berita, 
 
 ### 8.3 Editor rich text
 
-Dipakai untuk konten berita, deskripsi acara, profil komunitas, dan deskripsi lowongan. Toolbar: judul H2–H4, tebal, miring, garis bawah, coret, daftar berbutir & bernomor, kutipan, garis pemisah, tautan (dengan opsi buka di tab baru), gambar (pilih file, crop dengan pilihan rasio **Asli** / 16:9 / 4:3 / 1:1, teks alternatif, unggah maks. 4 MB), undo/redo. Di ponsel hanya tombol utama yang tampil, sisanya di menu "⋯". HTML dibersihkan di server: hanya elemen format tersebut yang disimpan, tautan hanya `http`, `https`, dan `mailto`. Gambar di konten menyimpan lebar & tingginya dan dimuat lazy.
+Dipakai untuk konten berita, deskripsi acara, profil komunitas, dan deskripsi lowongan, baik di admin panel maupun di form admin komunitas (tampilan situs). Toolbar: judul H2–H4, tebal, miring, garis bawah, coret, daftar berbutir & bernomor, kutipan, garis pemisah, tautan (dengan opsi buka di tab baru), gambar (pilih file, crop dengan pilihan rasio **Asli** / 16:9 / 4:3 / 1:1, teks alternatif, unggah maks. 4 MB), undo/redo. Di ponsel hanya tombol utama yang tampil, sisanya di menu "⋯". HTML dibersihkan di server: hanya elemen format tersebut yang disimpan, tautan hanya `http`, `https`, dan `mailto`. Gambar di konten menyimpan lebar & tingginya dan dimuat lazy.
 
 ---
 
@@ -463,6 +491,7 @@ alumni_profiles *──1 majors, *──1 study_programs;  majors 1──* study
 news *──1 news_categories
 news, events *──* communities            (community_posts)
 communities *──1 community_categories
+communities *──* users                   (community_members)
 settings
 ```
 
@@ -480,8 +509,9 @@ settings
 | `news_categories` | name, slug |
 | `news` | title, slug, excerpt (300), content, cover_path, news_category_id, author_id, status, published_at, soft delete |
 | `community_categories` | name, slug |
-| `communities` | name, slug, community_category_id, profile_photo_path, cover_path, summary (300), content, contact_email, contact_phone, social_links, created_by, soft delete |
-| `community_posts` | community_id, post_type (`news`, `event`), post_id; unik per (komunitas, jenis, postingan) |
+| `communities` | name, slug, community_category_id, profile_photo_path, cover_path, summary (300), content, contact_email, contact_phone, social_links, join_mode (`open` bawaan, `approval`), created_by, soft delete |
+| `community_members` | community_id, user_id, role (`member`, `admin`), status (`pending`, `active`), created_at; unik per (komunitas, pengguna) |
+| `community_posts` | community_id, post_type (`news`, `event`), post_id, origin (`community`: dibuat di komunitas itu; `site`: dikaitkan dari situs, bawaan); unik per (komunitas, jenis, postingan) |
 | `events` | title, slug, description, cover_path, starts_at, ends_at, location_type, location_name, location_address, online_url, registration_url, status, created_by, soft delete |
 | `job_vacancies` | title, slug, company_name, company_logo_path, location, employment_type, work_arrangement, salary_min, salary_max, description, apply_url, apply_email, deadline, status, created_by, soft delete |
 
@@ -511,7 +541,8 @@ settings
 | `/` · `/about` | Beranda · Tentang | Publik |
 | `/news` · `/news/{slug}` | Berita | Publik |
 | `/events` · `/events/{slug}` | Acara | Publik |
-| `/communities` · `/communities/{slug}` | Komunitas | Publik |
+| `/communities` · `/communities/{slug}` | Komunitas | Publik (tab Pengaturan hanya admin komunitas) |
+| `/communities/{slug}/news/create` · `/news/{news}/edit` · `/events/create` · `/events/{event}/edit` | Form berita/acara komunitas | Admin komunitas |
 | `/jobs` · `/jobs/{slug}` | Lowongan | Publik |
 | `/login` · `/register` · `/forgot-password` | Autentikasi | Tamu |
 | `/alumni` | Direktori alumni / halaman ajakan | Publik (isi hanya untuk alumni terverifikasi) |
@@ -535,6 +566,15 @@ Endpoint aksi:
 | `POST /recommendations/{id}/approve` · `/skip` | Respons perekomendasi |
 | `POST /admin/users/{user}/verify` · `/reject` · `/revoke` | Aksi verifikasi admin |
 | `POST /admin/uploads/images` | Unggah gambar dari editor |
+| `POST /communities/{slug}/join` · `DELETE /communities/{slug}/membership` | Gabung / ajukan · keluar / batalkan permintaan |
+| `DELETE /communities/{slug}/members/{member}` | Keluarkan anggota (admin komunitas) |
+| `POST /communities/{slug}/members/{member}/approve` · `DELETE …/reject` | Setujui / tolak permintaan bergabung |
+| `GET /communities/{slug}/members/search?q=` | Cari anggota aktif non-admin |
+| `POST /communities/{slug}/admins` · `DELETE /communities/{slug}/admins/{member}` | Jadikan / cabut admin komunitas |
+| `PUT /communities/{slug}/settings/profile` · `/settings/join-mode` | Simpan profil · cara bergabung |
+| `POST /communities/{slug}/uploads/images` | Unggah gambar dari editor (admin komunitas) |
+| `POST/PUT/DELETE /communities/{slug}/news[/{news}]` · `DELETE …/news/{news}/link` | Berita komunitas · lepas kaitan (sama untuk `events`) |
+| `PUT /admin/communities/{community}/members/{member}` | Ubah peran anggota (admin situs) |
 | `GET /api/study-programs?major_id=` | Prodi aktif per jurusan |
 
 ---
@@ -543,7 +583,7 @@ Endpoint aksi:
 
 - HTML rich text dibersihkan di server sebelum disimpan.
 - Unggahan gambar hanya JPG/PNG/WebP dengan batas ukuran (lihat 9).
-- Data profil disaring di server sesuai hak akses pengunjung (lihat 5.4); data privat tidak pernah dikirim lalu disembunyikan di browser.
+- Data profil disaring di server sesuai hak akses pengunjung (lihat 5.4); data privat tidak pernah dikirim lalu disembunyikan di browser. Daftar anggota komunitas hanya mengirim nama, username, dan foto.
 - Pratinjau cek email perekomendasi hanya berisi foto, nama, email, jurusan, prodi, dan angkatan.
 - Pemohon tidak pernah tahu apakah perekomendasi memilih "Lewati" atau sekadar kedaluwarsa.
 - Direktori & profil alumni tidak diindeks mesin pencari.

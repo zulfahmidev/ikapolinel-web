@@ -1,0 +1,56 @@
+<?php
+
+use App\Enums\CommunityPostOrigin;
+use App\Models\Community;
+use App\Models\CommunityMember;
+use App\Models\News;
+use App\Models\User;
+
+it('lets a community admin create news from the community page', function (int $width, int $height) {
+    $community = Community::factory()->create(['name' => 'Alumni Teknik Sipil']);
+    $admin = CommunityMember::factory()->for($community)->for(User::factory()->verifiedAlumni())->admin()->create()->user;
+    $this->actingAs($admin);
+
+    visit("/communities/{$community->slug}?tab=news")
+        ->resize($width, $height)
+        ->click('Buat berita')
+        ->assertPathEndsWith('/news/create')
+        ->fill('#news-title', 'Reuni Sipil 2026')
+        ->fill('#news-excerpt', 'Reuni lintas angkatan.')
+        ->fill('#news-content', 'Reuni digelar di aula kampus.')
+        ->press('Simpan berita')
+        ->assertSee('Berita berhasil dibuat.')
+        ->assertSee('Reuni Sipil 2026')
+        ->assertNoJavaScriptErrors();
+
+    $news = News::query()->sole();
+    expect($news->originIn($community))->toBe(CommunityPostOrigin::Community)
+        ->and($news->content)->toContain('Reuni digelar di aula kampus.');
+})->with([[360, 740], [1280, 800]]);
+
+it('lets an alumnus apply to join a community', function () {
+    $community = Community::factory()->create(['join_mode' => 'approval']);
+    $alumnus = User::factory()->verifiedAlumni()->create();
+    $this->actingAs($alumnus);
+
+    visit("/communities/{$community->slug}")
+        ->resize(360, 740)
+        ->press('Ajukan gabung')
+        ->assertSee('Menunggu persetujuan')
+        ->assertNoJavaScriptErrors();
+
+    expect($community->membershipOf($alumnus))->not->toBeNull();
+});
+
+it('has no horizontal scroll on community admin pages', function (int $width, int $height) {
+    $community = Community::factory()->create();
+    $admin = CommunityMember::factory()->for($community)->for(User::factory()->verifiedAlumni())->admin()->create()->user;
+    CommunityMember::factory()->for($community)->for(User::factory()->verifiedAlumni())->pending()->create();
+    $own = News::factory()->published()->create();
+    $own->linkToCommunity($community, CommunityPostOrigin::Community);
+    $this->actingAs($admin);
+
+    foreach (['?tab=news', '?tab=events', '?tab=members', '?tab=settings', '/news/create', '/events/create', "/news/{$own->slug}/edit"] as $suffix) {
+        visit("/communities/{$community->slug}{$suffix}")->resize($width, $height)->assertScript(NO_HORIZONTAL_SCROLL)->assertNoJavaScriptErrors();
+    }
+})->with([[360, 740], [768, 1024], [1024, 768], [1280, 800]]);
