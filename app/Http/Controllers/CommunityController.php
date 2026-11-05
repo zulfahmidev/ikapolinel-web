@@ -11,9 +11,9 @@ use App\Models\Event;
 use App\Models\News;
 use App\Models\NewsCategory;
 use App\Models\User;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -127,7 +127,7 @@ class CommunityController extends Controller
      * expressed as a query: guests none, site admins all, verified alumni the
      * verified members, everyone else only themselves).
      *
-     * @return LengthAwarePaginator<int, array<string, mixed>>
+     * @return LengthAwarePaginator<int, array{id: int, name: string, username: string, profile_photo_url: string|null, can_view_profile: bool}>
      */
     private function members(Community $community, ?User $viewer, bool $canManage): LengthAwarePaginator
     {
