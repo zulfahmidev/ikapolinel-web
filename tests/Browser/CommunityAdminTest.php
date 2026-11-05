@@ -51,6 +51,6 @@ it('has no horizontal scroll on community admin pages', function (int $width, in
     $this->actingAs($admin);
 
     foreach (['?tab=news', '?tab=events', '?tab=members', '?tab=settings', '/news/create', '/events/create', "/news/{$own->slug}/edit"] as $suffix) {
-        visit("/communities/{$community->slug}{$suffix}")->resize($width, $height)->assertScript(NO_HORIZONTAL_SCROLL)->assertNoJavaScriptErrors();
+        visit("/communities/{$community->slug}{$suffix}")->resize($width, $height)->assertScript('document.documentElement.scrollWidth <= window.innerWidth')->assertNoJavaScriptErrors();
     }
 })->with([[360, 740], [768, 1024], [1024, 768], [1280, 800]]);

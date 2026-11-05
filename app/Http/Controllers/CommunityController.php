@@ -64,7 +64,8 @@ class CommunityController extends Controller
         $eventsStatus = in_array($request->query('events_status'), EventController::STATUSES, true) ? $request->query('events_status') : '';
         $eventsLocation = LocationType::tryFrom((string) $request->query('events_location', ''));
 
-        $news = $community->news()
+        // Lists are closures so tab-only partial reloads skip their queries.
+        $news = fn () => $community->news()
             // Admins also see the community's own drafts and scheduled posts.
             ->where(fn ($q) => $q->published()->when($canManage, fn ($q) => $q
                 ->orWhere('community_posts.origin', CommunityPostOrigin::Community->value)))
@@ -77,7 +78,7 @@ class CommunityController extends Controller
             ->withQueryString()
             ->through(fn (News $news) => [...$news->toCardArray(), ...$this->postFlags($news, ! $news->isPublished(), $canManage)]);
 
-        $events = $community->events()
+        $events = fn () => $community->events()
             // Admins also see the community's own drafts and scheduled posts.
             ->where(fn ($q) => $q->published()->when($canManage, fn ($q) => $q
                 ->orWhere('community_posts.origin', CommunityPostOrigin::Community->value)))
@@ -111,11 +112,11 @@ class CommunityController extends Controller
             'tab' => $tab,
             'news' => $news,
             'events' => $events,
-            'members' => $this->members($community, $request->user(), $canManage),
+            'members' => fn () => $this->members($community, $request->user(), $canManage),
             // Settings tab data; always sent (null for non-admins).
-            'manage' => $canManage ? $this->manageData($community) : null,
+            'manage' => fn () => $canManage ? $this->manageData($community) : null,
             // Tab badges count everything, regardless of the filters.
-            'counts' => [
+            'counts' => fn () => [
                 'news' => $community->news()->published()->count(),
                 'events' => $community->events()->published()->count(),
                 'members' => $community->members()->active()->count(),
@@ -177,13 +178,14 @@ class CommunityController extends Controller
             'name' => $m->user->name,
             'username' => $m->user->username,
             'profile_photo_url' => $m->user->profilePhotoUrl(),
+            'can_view_profile' => Gate::allows('view', $m->user),
             'since' => $m->created_at?->toIso8601String(),
         ];
 
         return [
             'join_mode' => $community->join_mode->value,
-            'requests' => $community->members()->pending()->with('user')->oldest()->oldest('id')->get()->map($person),
-            'admins' => $community->members()->admins()->with('user')->oldest()->oldest('id')->get()->map($person),
+            'requests' => $community->members()->pending()->with('user.alumniProfile')->oldest()->oldest('id')->get()->map($person),
+            'admins' => $community->members()->admins()->with('user.alumniProfile')->oldest()->oldest('id')->get()->map($person),
             'profile' => [
                 'summary' => $community->summary,
                 'content' => $community->content,

@@ -156,3 +156,17 @@ it('accepts editor image uploads from community admins', function () {
     $this->actingAs($admin)->post(route('communities.uploads.images', $c), ['image' => UploadedFile::fake()->image('a.png', 800, 600)])
         ->assertOk()->assertJsonStructure(['url', 'width', 'height']);
 });
+
+it('flags whether settings rows link to a viewable profile', function () {
+    [$c, $admin] = communityWithAdmin(['join_mode' => 'approval']);
+    $hidden = CommunityMember::factory()->for($c)->for(User::factory())->pending()->create();
+    $plain = CommunityMember::factory()->for($c)->for(User::factory()->state(['name' => 'Zulkifli Biasa']))->create();
+
+    $this->actingAs($admin)->get(route('communities.show', [$c, 'tab' => 'settings']))
+        ->assertInertia(fn ($p) => $p->where('manage.requests.0.id', $hidden->id)
+            ->where('manage.requests.0.can_view_profile', false)
+            ->where('manage.admins.0.can_view_profile', true));
+
+    $this->actingAs($admin)->getJson(route('communities.members.search', [$c, 'q' => 'zulkifli']))
+        ->assertJsonPath('0.id', $plain->id)->assertJsonPath('0.can_view_profile', false);
+});

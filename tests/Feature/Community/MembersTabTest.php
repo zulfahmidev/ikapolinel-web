@@ -1,8 +1,10 @@
 <?php
 
+use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\Community;
 use App\Models\CommunityMember;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 it('lists only active members newest first for verified alumni', function () {
     $c = Community::factory()->create();
@@ -103,4 +105,23 @@ it('404s removal for non-admins and for rows of another community', function () 
     $this->actingAs(User::factory()->admin()->create())->delete(route('communities.members.destroy', [$c1, $member]))->assertNotFound();
 
     expect(CommunityMember::count())->toBe(3);
+});
+
+it('skips posts, members and settings data on a tab-only partial reload', function () {
+    $c = Community::factory()->create();
+    $admin = CommunityMember::factory()->for($c)->for(User::factory()->verifiedAlumni())->admin()->create()->user;
+    $version = app(HandleInertiaRequests::class)->version(request());
+
+    DB::enableQueryLog();
+    $this->actingAs($admin)->withHeaders([
+        'X-Inertia' => 'true',
+        'X-Inertia-Version' => (string) $version,
+        'X-Inertia-Partial-Component' => 'public/communities/show',
+        'X-Inertia-Partial-Data' => 'tab',
+    ])->get(route('communities.show', [$c, 'tab' => 'members']))->assertOk()->assertJsonPath('props.tab', 'members');
+
+    $sql = collect(DB::getQueryLog())->pluck('query')->implode("\n");
+    expect($sql)->not->toContain('from `news`')
+        ->and($sql)->not->toContain('from `events`')
+        ->and($sql)->not->toContain('`community_members`.`status` = ? order by');
 });

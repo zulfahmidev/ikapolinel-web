@@ -25,6 +25,8 @@ export type ManagePerson = {
     name: string;
     username: string;
     profile_photo_url: string | null;
+    /** False when the viewer's profile link would 404 (e.g. alumni status revoked). */
+    can_view_profile: boolean;
     since: string | null;
 };
 
@@ -74,24 +76,35 @@ function PersonRow({
     meta?: string;
     children?: ReactNode;
 }) {
+    const identity = (
+        <>
+            <Avatar
+                src={person.profile_photo_url}
+                name={person.name}
+                size="sm"
+            />
+            <span className="flex min-w-0 flex-col">
+                <span className="truncate font-semibold text-ink">
+                    {person.name}
+                </span>
+                {meta && <span className="text-sm text-body">{meta}</span>}
+            </span>
+        </>
+    );
+    const rowClasses = 'flex min-h-11 min-w-0 flex-1 items-center gap-3';
+
     return (
         <li className="flex min-w-0 flex-col gap-3 py-3 sm:flex-row sm:items-center">
-            <Link
-                href={alumniShow(person.username)}
-                className="flex min-h-11 min-w-0 flex-1 items-center gap-3 hover:underline"
-            >
-                <Avatar
-                    src={person.profile_photo_url}
-                    name={person.name}
-                    size="sm"
-                />
-                <span className="flex min-w-0 flex-col">
-                    <span className="truncate font-semibold text-ink">
-                        {person.name}
-                    </span>
-                    {meta && <span className="text-sm text-body">{meta}</span>}
-                </span>
-            </Link>
+            {person.can_view_profile ? (
+                <Link
+                    href={alumniShow(person.username)}
+                    className={`${rowClasses} hover:underline`}
+                >
+                    {identity}
+                </Link>
+            ) : (
+                <div className={rowClasses}>{identity}</div>
+            )}
             {children && <div className="flex shrink-0 gap-2">{children}</div>}
         </li>
     );

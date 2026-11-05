@@ -129,7 +129,7 @@ class SettingsController extends Controller
         $members = $community->members()
             ->active()
             ->where('role', CommunityMemberRole::Member)
-            ->with('user')
+            ->with('user.alumniProfile')
             ->when($search !== '', fn ($q) => $q->whereHas('user', fn ($q) => $q
                 ->where('name', 'like', '%'.addcslashes($search, '%_\\').'%')))
             ->limit(10)
@@ -139,6 +139,7 @@ class SettingsController extends Controller
                 'name' => $m->user->name,
                 'username' => $m->user->username,
                 'profile_photo_url' => $m->user->profilePhotoUrl(),
+                'can_view_profile' => Gate::allows('view', $m->user),
             ]);
 
         return response()->json($members);
