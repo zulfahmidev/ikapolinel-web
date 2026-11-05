@@ -110,7 +110,7 @@ Prinsip:
 | Tautan dalam konten | — | `ink`, garis bawah kuning | Hover garis bawah `primary-dark` |
 | Kartu | Putih | Judul `ink`, meta `body` | Border `border`; hover border `primary-dark` + bayangan halus |
 | Label kategori / komunitas | `surface` | `ink` | Tidak memakai kuning |
-| Kotak tanggal acara | Hitam arang | Tanggal kuning, bulan putih | — |
+| Kotak tanggal acara (detail acara, widget Acara Terdekat) | Hitam arang | Tanggal kuning, bulan putih | — |
 | Badge Alumni Terverifikasi | Kuning | Ikon centang & teks `ink` | Hanya untuk badge ini |
 | Input form | Putih | `ink`, placeholder `body` | Fokus: border `ink` + ring kuning; error: `destructive` |
 | Chip email perekomendasi | `surface` | `ink` | Valid: ✓ `success`; tidak valid: border `destructive` |
@@ -208,11 +208,11 @@ Website hanya bertampilan terang, tidak mengikuti mode gelap sistem operasi, dan
 
 - Field: judul, slug, deskripsi rich text, gambar sampul (16:9), waktu mulai & selesai (selesai harus setelah mulai), tipe lokasi `offline`/`online`/`hybrid`, nama tempat, alamat, tautan acara daring, tautan pendaftaran eksternal (opsional), komunitas terkait, status `draft`/`published`.
 - Nama tempat & alamat hanya untuk luring/hibrida, tautan daring hanya untuk daring/hibrida; semuanya opsional.
-- Daftar: satu baris berisi pencarian judul dan dua dropdown (di ponsel bertumpuk), lalu grid 1/2 kolom:
+- Daftar: satu baris berisi pencarian judul dan dua dropdown (di ponsel bertumpuk), lalu grid 1/2/3 kolom:
   - **Status**: **Akan datang** (bawaan; belum selesai, termasuk yang sedang berlangsung; terdekat di atas), **Sedang berlangsung** (sudah mulai dan belum selesai), **Sudah lewat** (terbaru di atas).
   - **Tipe lokasi**: semua, Luring, Daring, Hibrida.
   - Filter tersimpan di URL (`?status=past&location=online&search=…`; status bawaan tidak ditulis); nilai yang tidak dikenal diabaikan. Tombol "Hapus filter" muncul bila ada filter aktif.
-- Kartu: kotak tanggal, judul, jam (WIB), lokasi (tanpa informasi komunitas).
+- Kartu: sampul 16:9 (ikon kalender di latar `surface` bila kosong), judul, lalu tiga baris teks berikon: tanggal ("Sabtu, 12 Desember 2026"; acara beberapa hari: "12 Desember 2026 – 14 Desember 2026"), jam ("09.00 – 12.00 WIB"), dan lokasi (tanpa informasi komunitas). Acara yang sudah selesai: kartu berlatar `surface` dan sampul memudar.
 - Detail: sampul (16:9 di semua ukuran layar), kotak tanggal, judul, penanda "Sedang berlangsung", deskripsi, label komunitas, dan kartu info (tanggal, jam, lokasi, tautan daring, tombol **Daftar**). Setelah acara selesai muncul keterangan "Acara ini sudah selesai" dan tombol daftar/tautan daring disembunyikan. Draf → 404.
 
 ### 4.4 Komunitas (`/communities`, `/communities/{slug}`)
@@ -224,7 +224,7 @@ Website hanya bertampilan terang, tidak mengikuti mode gelap sistem operasi, dan
 - Detail: sampul (3:1 di semua ukuran layar; di ponsel selebar layar, di tablet/desktop selebar konten dengan sudut bawah membulat di atas latar putih), foto profil bulat menumpuk di tepi sampul, label kategori (tautan ke daftar yang tersaring kategori itu), nama, deskripsi singkat, lalu `Tabs`:
   - **Profil** (default) — konten profil + kartu kontak & media sosial.
   - **Berita** (dengan jumlah seluruh berita) — pencarian judul dan dropdown kategori (seperti halaman Berita), lalu berita terkait, terbaru di atas.
-  - **Acara** (dengan jumlah seluruh acara) — pencarian judul, dropdown status (bawaan "Semua status": acara akan datang di atas, lalu yang sudah lewat; atau Akan datang / Sedang berlangsung / Sudah lewat) dan tipe lokasi, lalu daftar acara.
+  - **Acara** (dengan jumlah seluruh acara) — pencarian judul, dropdown status (bawaan "Semua status": acara akan datang di atas, lalu yang sudah lewat; atau Akan datang / Sedang berlangsung / Sudah lewat) dan tipe lokasi, lalu kartu acara (grid 1/2/3 kolom).
   - Filter tiap tab tersimpan di URL dengan awalan (`news_search`, `news_category`, `events_search`, `events_status`, `events_location`) dan tetap berlaku saat berpindah tab; tombol "Hapus filter" muncul bila ada filter aktif, dan hasil kosong menampilkan `EmptyState` "Tidak ada berita/acara yang cocok…".
   - Tab kosong menampilkan `EmptyState`.
 - Komunitas yang dihapus disembunyikan; berita & acaranya tetap ada, hanya kaitannya tidak ditampilkan.

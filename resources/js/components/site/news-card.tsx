@@ -22,7 +22,7 @@ export function NewsCard({ news, className }: NewsCardProps) {
                 className,
             )}
         >
-            <div className="aspect-video bg-surface">
+            <div className="aspect-video overflow-hidden bg-surface">
                 {news.cover_url ? (
                     <img
                         src={news.cover_url}

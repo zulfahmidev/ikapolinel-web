@@ -1,9 +1,15 @@
 import { Link } from '@inertiajs/react';
 import { useLaravelReactI18n } from 'laravel-react-i18n';
-import { Clock, MapPin, Video } from 'lucide-react';
+import { CalendarDays, Clock, MapPin, Video } from 'lucide-react';
 import { Card } from '@/components/site/card';
-import { DateBadge } from '@/components/site/date-badge';
-import { cn, formatDate, formatTime, isSameDay } from '@/lib/utils';
+import { presetSize } from '@/lib/image';
+import {
+    cn,
+    formatDate,
+    formatDayDate,
+    formatTime,
+    isSameDay,
+} from '@/lib/utils';
 import { show as eventShow } from '@/routes/events';
 import type { EventCardData } from '@/types';
 
@@ -25,7 +31,7 @@ export function useEventSchedule() {
               });
 }
 
-/** Event teaser: date box, title, time, place. The whole card is the link. */
+/** Event teaser: cover, title, date, time, place. The whole card is the link. */
 export function EventCard({
     event,
     className,
@@ -34,7 +40,19 @@ export function EventCard({
     className?: string;
 }) {
     const { t } = useLaravelReactI18n();
-    const schedule = useEventSchedule();
+    const sameDay = isSameDay(event.starts_at, event.ends_at);
+    const date = sameDay
+        ? formatDayDate(event.starts_at)
+        : t('events.time_range', {
+              start: formatDate(event.starts_at),
+              end: formatDate(event.ends_at),
+          });
+    const time = t('events.time_suffix', {
+        time: t('events.time_range', {
+            start: formatTime(event.starts_at),
+            end: formatTime(event.ends_at),
+        }),
+    });
     const place =
         event.location_type === 'online'
             ? t('events.online')
@@ -46,21 +64,47 @@ export function EventCard({
                   .join(' · ') ||
               t(`enums.location_type.${event.location_type}`);
     const PlaceIcon = event.location_type === 'online' ? Video : MapPin;
+    const details = [
+        { icon: CalendarDays, text: date },
+        { icon: Clock, text: time },
+        { icon: PlaceIcon, text: place },
+    ];
 
     return (
         <Card
             interactive
             className={cn(
-                'group relative flex min-w-0 gap-4 p-5 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-ink [&_a]:outline-none',
+                'group relative flex min-w-0 flex-col overflow-hidden has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-ink [&_a]:outline-none',
                 event.has_ended && 'bg-surface',
                 className,
             )}
         >
-            <DateBadge
-                date={event.starts_at}
-                className={cn('self-start', event.has_ended && 'opacity-70')}
-            />
-            <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <div
+                className={cn(
+                    'aspect-video overflow-hidden bg-surface',
+                    event.has_ended && 'opacity-70',
+                )}
+            >
+                {event.cover_url ? (
+                    <img
+                        src={event.cover_url}
+                        alt=""
+                        {...presetSize('event_cover')}
+                        loading="lazy"
+                        decoding="async"
+                        className="size-full object-cover"
+                    />
+                ) : (
+                    <div className="grid size-full place-items-center text-body">
+                        <CalendarDays
+                            className="size-10"
+                            strokeWidth={1.5}
+                            aria-hidden="true"
+                        />
+                    </div>
+                )}
+            </div>
+            <div className="flex flex-1 flex-col gap-3 p-5">
                 <h3 className="line-clamp-2 text-lg leading-snug font-bold text-ink">
                     <Link
                         href={eventShow(event.slug)}
@@ -69,22 +113,18 @@ export function EventCard({
                         {event.title}
                     </Link>
                 </h3>
-                <p className="flex items-start gap-2 text-sm text-body">
-                    <Clock
-                        className="mt-0.5 size-4 shrink-0"
-                        strokeWidth={1.75}
-                        aria-hidden="true"
-                    />
-                    <span>{schedule(event)}</span>
-                </p>
-                <p className="flex items-start gap-2 text-sm text-body">
-                    <PlaceIcon
-                        className="mt-0.5 size-4 shrink-0"
-                        strokeWidth={1.75}
-                        aria-hidden="true"
-                    />
-                    <span className="line-clamp-1">{place}</span>
-                </p>
+                <ul className="flex flex-col gap-2 text-sm text-body">
+                    {details.map(({ icon: Icon, text }) => (
+                        <li key={text} className="flex items-start gap-2">
+                            <Icon
+                                className="mt-0.5 size-4 shrink-0"
+                                strokeWidth={1.75}
+                                aria-hidden="true"
+                            />
+                            <span className="line-clamp-1">{text}</span>
+                        </li>
+                    ))}
+                </ul>
             </div>
         </Card>
     );

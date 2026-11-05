@@ -27,7 +27,7 @@ export function CommunityCard({
                 className,
             )}
         >
-            <div className="aspect-[3/1] bg-ink">
+            <div className="aspect-[3/1] overflow-hidden bg-ink">
                 {community.cover_url && (
                     <img
                         src={community.cover_url}

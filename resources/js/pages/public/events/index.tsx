@@ -120,7 +120,7 @@ export default function EventsIndex({ events, filters, locationTypes }: Props) {
 
                 {events.data.length > 0 ? (
                     <div className="flex flex-col gap-8">
-                        <div className="grid gap-4 md:grid-cols-2">
+                        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                             {events.data.map((item) => (
                                 <EventCard key={item.id} event={item} />
                             ))}
