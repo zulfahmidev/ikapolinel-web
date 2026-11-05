@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\AuditLog;
 use App\Models\Community;
 use App\Models\CommunityCategory;
 use App\Models\User;
@@ -14,7 +13,7 @@ it('seeds the default community categories once', function () {
     expect(CommunityCategory::orderBy('name')->pluck('slug')->all())->toBe(['jurusan', 'profesional', 'regional']);
 });
 
-it('crud community categories with audit', function () {
+it('crud community categories', function () {
     $admin = User::factory()->admin()->create();
 
     $this->actingAs($admin)->post(route('admin.community-categories.store'), ['name' => 'Regional'])->assertRedirect();
@@ -25,9 +24,7 @@ it('crud community categories with audit', function () {
     expect($category->fresh()->name)->toBe('Daerah');
 
     $this->actingAs($admin)->delete(route('admin.community-categories.destroy', $category))->assertRedirect();
-    expect(CommunityCategory::count())->toBe(0)
-        ->and(AuditLog::orderBy('id')->pluck('action')->all())
-        ->toBe(['community_category.created', 'community_category.updated', 'community_category.deleted']);
+    expect(CommunityCategory::count())->toBe(0);
 });
 
 it('rejects a duplicate category name', function () {
@@ -63,7 +60,7 @@ it('requires an existing category when saving a community', function (mixed $cat
         ->assertSessionHasErrors('community_category_id');
 })->with([null, 999]);
 
-it('audits a changed community category as a field', function () {
+it('changes the category of a community', function () {
     $community = Community::factory()->for(CommunityCategory::factory(), 'category')->create();
     $other = CommunityCategory::factory()->create();
 
@@ -71,8 +68,7 @@ it('audits a changed community category as a field', function () {
         ->put(route('admin.communities.update', $community), [...$community->only('name', 'summary', 'content'), 'community_category_id' => $other->id])
         ->assertRedirect();
 
-    expect($community->fresh()->community_category_id)->toBe($other->id)
-        ->and(AuditLog::where('action', 'community.updated')->first()->properties)->toBe(['fields' => ['community_category_id']]);
+    expect($community->fresh()->community_category_id)->toBe($other->id);
 });
 
 it('filters the admin community list by category', function () {

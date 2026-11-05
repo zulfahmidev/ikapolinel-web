@@ -32,7 +32,7 @@ Website **Ikatan Alumni Politeknik Negeri Lhokseumawe (IKAPNL)**: berita, acara,
 ### Gambar
 - **Setiap input gambar wajib punya crop sesuai rasio kebutuhannya**: situs/pengguna memakai `ImagePicker` (`components/site`), admin memakai `ImageUpload` (`components/admin`), keduanya di atas `ImageCropArea`; editor rich text punya crop dengan pilihan rasio. Jangan membuat `<input type="file">` gambar tanpa crop.
 - **Gambar wajib dioptimalkan di tiga titik**: (1) unggah — hasil crop diperkecil & di-encode WebP di browser (`cropImage` di `resources/js/lib/image.ts`); (2) simpan — lewat `ImageUploadService::store($file, ImagePreset::…)` (crop tengah ke rasio, hanya memperkecil, WebP tanpa metadata); (3) tampil — `width`/`height` (`presetSize()`), `decoding="async"`, `loading="lazy"` kecuali gambar utama di atas halaman (`fetchPriority="high"`).
-- Jenis gambar baru = tambah case di enum `App\Enums\ImagePreset` **dan** `IMAGE_PRESETS` di `resources/js/lib/image.ts` (rasio & ukuran harus sama), lalu tabel gambar di DESIGN.md 10. Rasio crop harus sama dengan rasio tampilannya.
+- Jenis gambar baru = tambah case di enum `App\Enums\ImagePreset` **dan** `IMAGE_PRESETS` di `resources/js/lib/image.ts` (rasio & ukuran harus sama), lalu tabel gambar di DESIGN.md 9. Rasio crop harus sama dengan rasio tampilannya.
 
 ### Akses & data
 - Tabel `users` **tidak punya kolom role**; role di `roles` + `role_user` (enum `RoleName`, `isAdmin()` mencakup superadmin). Status alumni dari `alumni_profiles.status = verified`, bukan role.
@@ -50,9 +50,9 @@ Website **Ikatan Alumni Politeknik Negeri Lhokseumawe (IKAPNL)**: berita, acara,
 - Jangan jalankan `migrate:fresh`, `migrate:reset`, `migrate:rollback`, atau `db:wipe` di database `ikapnl` tanpa izin pengguna; test memakai `ikapnl_testing`. Sebelum migration yang mengubah/menghapus data di database berisi, buat backup (`mysqldump`).
 - Migration yang memindah atau mengubah data diuji dulu di salinan database berisi data (mis. hasil `mysqldump` dimuat ke database sementara): jalankan `migrate`, periksa jumlah baris & isinya tetap, lalu baru jalankan di `ikapnl`.
 
-### Notifikasi & audit
+### Notifikasi
 - **Tidak ada fitur notifikasi**; email hanya verifikasi email & reset password. Satu-satunya penanda adalah bulatan merah permintaan rekomendasi (`auth.user.has_pending_recommendations`).
-- Audit trail: satu tabel `audit_logs`, ditulis **eksplisit** lewat `AuditLogger` + enum `AuditAction` di titik aksi penting. Jangan pakai observer otomatis atau paket activitylog. Jangan simpan isi data (hanya nama field yang berubah; `from`/`to` untuk nilai pendek).
+- **Tidak ada audit trail / log aktivitas** (dihapus agar database tidak membengkak). Jangan menambah tabel log atau paket activitylog tanpa persetujuan pengguna.
 
 ## Perintah
 
@@ -72,7 +72,7 @@ Sebelum menyatakan perubahan selesai: `php artisan test && npm run lint && npm r
 ## Deploy
 
 - **Queue worker wajib berjalan** (`php artisan queue:work`) — evaluasi ulang pengajuan saat ambang batas rekomendasi diubah.
-- **Scheduler wajib berjalan** (cron `* * * * * php artisan schedule:run`) — `recommendations:expire` (per jam), `jobs:close-expired` (00:05), `model:prune` (harian).
+- **Scheduler wajib berjalan** (cron `* * * * * php artisan schedule:run`) — `recommendations:expire` (per jam), `jobs:close-expired` (00:05).
 - `php artisan storage:link`; isi `MAIL_FROM_ADDRESS` dengan alamat kontak asli (dipakai tombol "Hubungi Admin").
 - Superadmin dibuat oleh seeder dari `SUPERADMIN_EMAIL` / `SUPERADMIN_PASSWORD`.
 

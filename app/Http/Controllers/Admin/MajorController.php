@@ -2,10 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\AuditAction;
 use App\Http\Controllers\Controller;
 use App\Models\Major;
-use App\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -13,8 +11,6 @@ use Inertia\Response;
 
 class MajorController extends Controller
 {
-    public function __construct(private AuditLogger $audit) {}
-
     public function index(Request $request): Response
     {
         $search = trim((string) $request->query('search', ''));
@@ -42,9 +38,7 @@ class MajorController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $major = Major::query()->create($this->validated($request));
-
-        $this->audit->log(AuditAction::MajorCreated, $major);
+        Major::query()->create($this->validated($request));
 
         return back()->with('success', __('admin.majors.created'));
     }
@@ -52,10 +46,6 @@ class MajorController extends Controller
     public function update(Request $request, Major $major): RedirectResponse
     {
         $major->update($this->validated($request, $major));
-
-        if ($fields = $this->audit->changedFields($major)) {
-            $this->audit->log(AuditAction::MajorUpdated, $major, ['fields' => $fields]);
-        }
 
         return back()->with('success', __('admin.majors.updated'));
     }
@@ -67,7 +57,6 @@ class MajorController extends Controller
         }
 
         $major->delete();
-        $this->audit->log(AuditAction::MajorDeleted, $major);
 
         return back()->with('success', __('admin.majors.deleted'));
     }

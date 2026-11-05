@@ -1,7 +1,6 @@
 <?php
 
 use App\Enums\JobStatus;
-use App\Models\AuditLog;
 use App\Models\JobVacancy;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
@@ -35,9 +34,9 @@ it('leaves open, draft and future-deadline jobs alone when closing', function ()
         ->and($draft->fresh()->status)->toBe(JobStatus::Draft);
 });
 
-it('schedules the daily job closing and pruning', function () {
+it('schedules the daily job closing', function () {
     Artisan::call('schedule:list');
-    expect(Artisan::output())->toContain('jobs:close-expired', 'model:prune');
+    expect(Artisan::output())->toContain('jobs:close-expired')->not->toContain('model:prune');
 });
 
 it('filters jobs by type, arrangement, location and search', function () {
@@ -59,7 +58,7 @@ it('shows open and closed jobs but 404s for drafts', function () {
     $this->get(route('jobs.show', JobVacancy::factory()->create()))->assertNotFound();
 });
 
-it('creates a job with logo, sanitized description and audit', function () {
+it('creates a job with logo and sanitized description', function () {
     Storage::fake('public');
     $this->actingAs(User::factory()->admin()->create())->post(route('admin.jobs.store'), [
         'title' => 'Dev', 'company_name' => 'PT X', 'location' => 'Lhokseumawe', 'employment_type' => 'full_time', 'work_arrangement' => 'hybrid',
@@ -67,8 +66,7 @@ it('creates a job with logo, sanitized description and audit', function () {
         'deadline' => today()->addMonth()->toDateString(), 'status' => 'published', 'company_logo' => UploadedFile::fake()->image('l.png', 400, 400),
     ])->assertRedirect();
     $job = JobVacancy::first();
-    expect($job->description)->not->toContain('onerror')->and($job->salary_max)->toBe(8000000)
-        ->and(AuditLog::where('action', 'job.created')->exists())->toBeTrue();
+    expect($job->description)->not->toContain('onerror')->and($job->salary_max)->toBe(8000000);
     Storage::disk('public')->assertExists($job->company_logo_path);
 });
 
@@ -76,24 +74,25 @@ it('rejects a salary maximum below the minimum', fn () => $this->actingAs(User::
     ->post(route('admin.jobs.store'), ['salary_min' => 9000000, 'salary_max' => 5000000])
     ->assertSessionHasErrors('salary_max'));
 
-it('audits closing and publishing a job', function () {
+it('closes and republishes a job', function () {
     $job = JobVacancy::factory()->published()->create();
     $admin = User::factory()->admin()->create();
     $payload = fn (string $status) => [...$job->only('title', 'company_name', 'location', 'description', 'apply_url'),
         'employment_type' => $job->employment_type->value, 'work_arrangement' => $job->work_arrangement->value, 'deadline' => $job->deadline->toDateString(), 'status' => $status];
     $this->actingAs($admin)->put(route('admin.jobs.update', $job), $payload('closed'))->assertRedirect();
+    expect($job->fresh()->status->value)->toBe('closed');
     $this->actingAs($admin)->put(route('admin.jobs.update', $job), $payload('published'))->assertRedirect();
-    expect(AuditLog::orderBy('id')->pluck('action')->all())->toBe(['job.unpublished', 'job.published']);
+    expect($job->fresh()->status->value)->toBe('published');
 });
 
-it('renders the admin job pages and deletes with audit', function () {
+it('renders the admin job pages and deletes', function () {
     $job = JobVacancy::factory()->create();
     $this->actingAs(User::factory()->admin()->create());
     $this->get(route('admin.jobs.index', ['search' => 'a', 'status' => 'closed']))->assertOk()->assertInertia(fn ($p) => $p->component('admin/jobs/index'));
     $this->get(route('admin.jobs.create'))->assertOk()->assertInertia(fn ($p) => $p->component('admin/jobs/form'));
     $this->get(route('admin.jobs.edit', $job))->assertOk()->assertInertia(fn ($p) => $p->component('admin/jobs/form')->where('job.id', $job->id));
     $this->delete(route('admin.jobs.destroy', $job))->assertRedirect();
-    expect(JobVacancy::count())->toBe(0)->and(AuditLog::where('action', 'job.deleted')->exists())->toBeTrue();
+    expect(JobVacancy::count())->toBe(0);
 });
 
 it('shows open events and jobs counts on the dashboard', function () {

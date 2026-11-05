@@ -3,7 +3,7 @@
 namespace App\Enums;
 
 /**
- * Stored size of each kind of uploaded image (docs/DESIGN.md 10). Presets with
+ * Stored size of each kind of uploaded image (docs/DESIGN.md 9). Presets with
  * a height are centre-cropped to that ratio; the editor image keeps its own
  * ratio. Images are only ever scaled down. Mirrored in `resources/js/lib/image.ts`.
  */

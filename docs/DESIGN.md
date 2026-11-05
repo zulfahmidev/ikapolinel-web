@@ -19,7 +19,7 @@ Website resmi IKAPNL sebagai pusat informasi dan jejaring alumni Politeknik Nege
 5. **Profil Pengguna** — profil ala LinkedIn untuk setiap pengguna terdaftar.
 6. **Verifikasi Alumni** — status alumni didapat lewat rekomendasi sesama alumni atau verifikasi admin.
 7. **Direktori Alumni** — daftar alumni terverifikasi, hanya untuk sesama alumni terverifikasi.
-8. **Admin Panel** — pengelolaan konten, pengguna, verifikasi, master data, pengaturan, dan audit trail.
+8. **Admin Panel** — pengelolaan konten, pengguna, verifikasi, master data, dan pengaturan.
 
 ### Di luar cakupan
 
@@ -44,7 +44,7 @@ Website resmi IKAPNL sebagai pusat informasi dan jejaring alumni Politeknik Nege
 | **Pengguna** | Registrasi + verifikasi email | Kemampuan tamu + melengkapi profil, mengatur privasi, mengajukan verifikasi alumni. |
 | **Alumni terverifikasi** | Verifikasi alumni berhasil | Kemampuan pengguna + direktori & profil alumni lain, tampil di direktori, memberi rekomendasi. |
 | **Admin** | Akun terdaftar yang ditambahkan superadmin | Admin panel: konten, pengguna, verifikasi alumni, master data, pengaturan. |
-| **Superadmin** | Dibuat dari seeder atau console command | Kemampuan admin + kelola admin + audit trail. |
+| **Superadmin** | Dibuat dari seeder atau console command | Kemampuan admin + kelola admin. |
 
 - Role hanya `admin` dan `superadmin`, disimpan di tabel `roles` + pivot `role_user`. Pengguna biasa tidak punya baris role. Superadmin otomatis memiliki semua hak admin.
 - Status alumni **bukan role**: ditentukan oleh `alumni_profiles.status = verified`. Admin tidak harus alumni, tetapi boleh sekaligus alumni.
@@ -56,7 +56,6 @@ Website resmi IKAPNL sebagai pusat informasi dan jejaring alumni Politeknik Nege
 3. Di **Kelola Admin** (`/admin/admins`), superadmin memasukkan email akun tersebut. Ditolak bila email belum terdaftar, belum diverifikasi, atau sudah admin.
 4. Superadmin dapat **mencabut** admin; akun kembali menjadi pengguna biasa tanpa mengubah profil maupun status alumninya.
 5. Role superadmin tidak bisa diberikan atau dicabut lewat UI, hanya lewat `php artisan app:make-superadmin {email}`.
-6. Penambahan & pencabutan admin tercatat di audit trail.
 
 ---
 
@@ -272,7 +271,7 @@ Kolom samping (di ponsel di bawah kolom utama): Kelengkapan profil, Privasi (rin
 
 | Bagian | Isi | Aturan |
 |---|---|---|
-| Header | Nama, headline, kota & provinsi domisili, jenis kelamin, tanggal lahir, foto profil, sampul | Headline maks. 150. Foto (1:1) maks. 2 MB; sampul (4:1) maks. 4 MB; keduanya di-crop saat dipilih (lihat 10). Jenis kelamin & tanggal lahir hanya terlihat pemilik & admin |
+| Header | Nama, headline, kota & provinsi domisili, jenis kelamin, tanggal lahir, foto profil, sampul | Headline maks. 150. Foto (1:1) maks. 2 MB; sampul (4:1) maks. 4 MB; keduanya di-crop saat dipilih (lihat 9). Jenis kelamin & tanggal lahir hanya terlihat pemilik & admin |
 | Tentang | Teks biasa | Maks. 2.000 karakter |
 | Pendidikan di PNL | Jurusan, program studi (beserta jenjang), tahun masuk, tahun lulus, NIM | Wajib sebelum mengajukan verifikasi. Prodi harus milik jurusan yang dipilih. Tahun lulus ≥ tahun masuk dan ≤ tahun berjalan. NIM opsional, tidak harus unik. **Tidak bisa diubah selama pengajuan verifikasi berjalan** |
 | Pengalaman Kerja | Posisi, perusahaan, tipe pekerjaan (termasuk wiraswasta), lokasi, bulan & tahun mulai/selesai, "masih bekerja di sini", deskripsi | Tanggal selesai wajib kecuali masih bekerja. Urutan: yang masih berjalan, lalu terbaru |
@@ -282,7 +281,6 @@ Kolom samping (di ponsel di bawah kolom utama): Kelengkapan profil, Privasi (rin
 
 - **Kelengkapan profil**: 7 item berbobot sama — foto, headline, kota, tentang, pendidikan di PNL, pengalaman kerja, keahlian.
 - **Lihat sebagai alumni lain** (`/profile?view_as=alumni`): menampilkan profil persis seperti dilihat alumni lain, tanpa tombol edit, dengan banner pratinjau dan tombol kembali.
-- Edit profil tidak dicatat di audit trail.
 
 ### 5.4 Profil alumni lain (`/alumni/{username}`)
 
@@ -397,12 +395,12 @@ Status permintaan rekomendasi: `pending` → `approved` (Rekomendasikan) | `skip
 
 - **Verifikasi manual** dari detail pengguna atau halaman Pengajuan, untuk status `unverified`, `pending`, atau `rejected` yang Pendidikan di PNL-nya lengkap. Dipakai untuk alumni pertama dan alumni yang tidak mengenal cukup banyak alumni lain.
 - **Tolak** pengajuan `pending` dan **cabut** status alumni `verified`.
-- Setiap aksi bisa diberi catatan singkat yang tersimpan di audit trail.
+- Setiap aksi dikonfirmasi lewat dialog.
 - Admin melihat riwayat rekomendasi tiap pengajuan dengan status sebenarnya (merekomendasikan, melewati, kedaluwarsa, dibatalkan) dan penanda bila NIM sama dengan NIM alumni lain.
 
 ### 6.7 Pencegahan penyalahgunaan
 
-- Cek email hanya untuk pengguna yang memenuhi syarat, dibatasi **20 cek per jam** per pengguna. Cek biasa tidak dicatat; mencapai batas dicatat sekali di audit trail.
+- Cek email hanya untuk pengguna yang memenuhi syarat, dibatasi **20 cek per jam** per pengguna.
 - Pengiriman pengajuan dan penambahan perekomendasi dibatasi **5 kali per jam** per pengguna.
 - Maksimal 10 permintaan per pengajuan.
 
@@ -421,12 +419,12 @@ Status permintaan rekomendasi: `pending` → `approved` (Rekomendasikan) | `skip
 
 ## 8. Admin Panel (`/admin`)
 
-Hanya untuk admin & superadmin. Layout: sidebar (Dashboard; **Konten**: Berita, Kategori Berita, Acara, Komunitas, Kategori Komunitas, Lowongan; **Alumni**: Pengajuan (dengan badge jumlah yang menunggu), Pengguna; **Master**: Jurusan, Prodi; **Sistem**: Pengaturan, Kelola Admin*, Audit Trail*; "Ke situs"), header dengan breadcrumb & menu akun. `*` khusus superadmin.
+Hanya untuk admin & superadmin. Layout: sidebar (Dashboard; **Konten**: Berita, Kategori Berita, Acara, Komunitas, Kategori Komunitas, Lowongan; **Alumni**: Pengajuan (dengan badge jumlah yang menunggu), Pengguna; **Master**: Jurusan, Prodi; **Sistem**: Pengaturan, Kelola Admin*; "Ke situs"), header dengan breadcrumb & menu akun. `*` khusus superadmin.
 
 ### 8.1 Pola halaman
 
 - **Index**: judul + tombol "Tambah …", tabel dengan pencarian, filter, paginasi, dan menu aksi per baris (Ubah, Lihat di situs, Hapus).
-- **Form** (berita, acara, komunitas, lowongan): konten utama di kiri (judul, slug, editor rich text), kartu pengaturan di kanan (status, jadwal, kategori, komunitas, gambar). Gambar yang dipilih langsung dibuka di dialog crop sesuai rasionya (lihat 10). Tombol Simpan di header (dan di bawah form di ponsel).
+- **Form** (berita, acara, komunitas, lowongan): konten utama di kiri (judul, slug, editor rich text), kartu pengaturan di kanan (status, jadwal, kategori, komunitas, gambar). Gambar yang dipilih langsung dibuka di dialog crop sesuai rasionya (lihat 9). Tombol Simpan di header (dan di bawah form di ponsel).
 - Data master (kategori, jurusan, prodi) diubah lewat dialog di halaman index.
 - Hapus selalu lewat dialog konfirmasi. Hasil aksi tampil sebagai toast.
 
@@ -441,12 +439,11 @@ Hanya untuk admin & superadmin. Layout: sidebar (Dashboard; **Konten**: Berita, 
 | Komunitas | Foto, nama, kategori, jumlah berita; filter kategori. Form: dropdown kategori wajib |
 | Kategori Komunitas | Nama & slug, jumlah komunitas; menghapus kategori membuat komunitasnya tanpa kategori |
 | Lowongan | Filter status (Draf/Terbit/Ditutup); penanda "Kedaluwarsa" bila lewat batas waktu |
-| Pengajuan | Pengajuan `pending` (terlama di atas): pemohon, prodi & angkatan, progres rekomendasi, tanggal pengajuan. Klik baris → panel detail: data Pendidikan di PNL, NIM + penanda NIM duplikat, perekomendasi beserta statusnya, riwayat, tombol Verifikasi / Tolak |
-| Pengguna | Pencarian nama/email/username, filter status alumni (belum terverifikasi juga mencakup yang belum mengisi Pendidikan di PNL). Detail: profil lengkap, Pendidikan di PNL, perekomendasi pengajuan saat ini, pengalaman kerja, **Riwayat** (audit pengguna & profil alumninya), tombol Verifikasi / Tolak / Cabut sesuai status |
+| Pengajuan | Pengajuan `pending` (terlama di atas): pemohon, prodi & angkatan, progres rekomendasi, tanggal pengajuan. Klik baris → panel detail: data Pendidikan di PNL, NIM + penanda NIM duplikat, perekomendasi beserta statusnya, tombol Verifikasi / Tolak |
+| Pengguna | Pencarian nama/email/username, filter status alumni (belum terverifikasi juga mencakup yang belum mengisi Pendidikan di PNL). Detail: profil lengkap, Pendidikan di PNL, perekomendasi pengajuan saat ini, pengalaman kerja, tombol Verifikasi / Tolak / Cabut sesuai status |
 | Jurusan / Prodi | Prodi punya jenjang (D3, D4/Sarjana Terapan, Magister Terapan) dan status aktif; prodi nonaktif tetap ada untuk alumni lama. Jurusan yang masih punya prodi tidak bisa dihapus |
 | Pengaturan | Jumlah rekomendasi yang dibutuhkan (1–5) |
 | Kelola Admin* | Daftar admin, tambah lewat email, cabut |
-| Audit Trail* | Hanya-baca; filter tanggal, pelaku, area/aksi, jenis subjek; klik baris untuk detail |
 
 ### 8.3 Editor rich text
 
@@ -454,28 +451,7 @@ Dipakai untuk konten berita, deskripsi acara, profil komunitas, dan deskripsi lo
 
 ---
 
-## 9. Audit Trail
-
-Catatan sederhana siapa melakukan apa, terhadap data apa, dan kapan — hanya untuk aksi penting.
-
-- Satu tabel `audit_logs`; ditulis eksplisit di titik aksi.
-- **Tidak menyimpan isi data**: perubahan hanya mencatat nama field yang berubah; `from`/`to` hanya untuk nilai pendek (status, pengaturan); isi rich text tidak pernah disimpan.
-- Log lebih dari **365 hari** dihapus otomatis setiap hari.
-
-| Area | Aksi | Keterangan |
-|---|---|---|
-| Berita, acara, lowongan | `created`, `updated`, `deleted`, `published`, `unpublished` | `updated`: daftar field yang berubah |
-| Komunitas, kategori berita, kategori komunitas, jurusan, prodi | `created`, `updated`, `deleted` | `updated`: daftar field yang berubah |
-| Pengguna & role | `admin_granted`, `admin_revoked` | — |
-| Verifikasi alumni | `application_submitted`, `auto_verified`, `admin_verified`, `admin_rejected`, `revoked` | Catatan admin (opsional) |
-| Pengaturan | `setting.updated` | Key, nilai lama → baru |
-| Keamanan | `email_check_throttled` | Pengguna mencapai batas cek email |
-
-**Tidak dicatat**: kunjungan halaman, login, edit profil pengguna, cek email biasa, pencarian, penutupan lowongan otomatis.
-
----
-
-## 10. Data
+## 9. Data
 
 ```
 users *──* roles                         (role_user)
@@ -487,7 +463,7 @@ alumni_profiles *──1 majors, *──1 study_programs;  majors 1──* study
 news *──1 news_categories
 news, events *──* communities            (community_posts)
 communities *──1 community_categories
-settings, audit_logs
+settings
 ```
 
 | Tabel | Kolom utama |
@@ -501,7 +477,6 @@ settings, audit_logs
 | `alumni_profiles` | user_id (unik), nim (opsional, tidak unik), major_id, study_program_id, entry_year, graduation_year, status (`unverified`, `pending`, `verified`, `rejected`, `revoked`), submitted_at, verified_at, verified_via (`recommendation`, `admin`) |
 | `recommendation_requests` | alumni_profile_id, recommender_id, recommender_email, status, responded_at, expires_at; unik per (pengajuan, perekomendasi) |
 | `settings` | key (`alumni.required_recommendations`), value, updated_by |
-| `audit_logs` | actor_id, action, subject_type, subject_id, properties (json kecil), ip_address, created_at |
 | `news_categories` | name, slug |
 | `news` | title, slug, excerpt (300), content, cover_path, news_category_id, author_id, status, published_at, soft delete |
 | `community_categories` | name, slug |
@@ -529,7 +504,7 @@ settings, audit_logs
 
 ---
 
-## 11. Halaman & Route
+## 10. Halaman & Route
 
 | URL | Halaman | Akses |
 |---|---|---|
@@ -545,7 +520,7 @@ settings, audit_logs
 | `/recommendations` | Permintaan Rekomendasi | Login + email terverifikasi |
 | `/settings/account` · `/settings/password` · `/settings/privacy` | Pengaturan | Login |
 | `/admin/*` | Admin panel | Admin |
-| `/admin/admins` · `/admin/audit-logs` | Kelola admin · Audit trail | Superadmin |
+| `/admin/admins` | Kelola admin | Superadmin |
 
 Endpoint aksi:
 
@@ -564,24 +539,22 @@ Endpoint aksi:
 
 ---
 
-## 12. Keamanan & Privasi
+## 11. Keamanan & Privasi
 
 - HTML rich text dibersihkan di server sebelum disimpan.
-- Unggahan gambar hanya JPG/PNG/WebP dengan batas ukuran (lihat 10).
+- Unggahan gambar hanya JPG/PNG/WebP dengan batas ukuran (lihat 9).
 - Data profil disaring di server sesuai hak akses pengunjung (lihat 5.4); data privat tidak pernah dikirim lalu disembunyikan di browser.
 - Pratinjau cek email perekomendasi hanya berisi foto, nama, email, jurusan, prodi, dan angkatan.
 - Pemohon tidak pernah tahu apakah perekomendasi memilih "Lewati" atau sekadar kedaluwarsa.
 - Direktori & profil alumni tidak diindeks mesin pencari.
 - Pembatasan percobaan: login 5 kali per menit, ganti password 6 kali per menit, cek email & pengajuan verifikasi (lihat 6.7). Perlindungan CSRF bawaan.
-- Audit trail tidak menyimpan isi konten maupun data pribadi selain id pelaku/subjek dan alamat IP pelaku.
 
 ---
 
-## 13. Proses Terjadwal
+## 12. Proses Terjadwal
 
 | Jadwal | Proses |
 |---|---|
 | Setiap jam | Permintaan rekomendasi yang lewat 14 hari ditandai kedaluwarsa |
 | Setiap hari 00:05 | Lowongan terbit yang lewat batas waktu ditutup |
-| Setiap hari 00:00 | Audit log lebih dari 365 hari dihapus |
 | Saat ambang batas diubah | Evaluasi ulang pengajuan `pending` (lewat antrean) |

@@ -6,7 +6,6 @@ use App\Enums\AlumniStatus;
 use App\Enums\RecommendationStatus;
 use App\Http\Controllers\Controller;
 use App\Models\AlumniProfile;
-use App\Models\AuditLog;
 use App\Models\RecommendationRequest;
 use App\Services\AlumniVerificationService;
 use Illuminate\Database\Eloquent\Builder;
@@ -73,21 +72,6 @@ class AlumniApplicationController extends Controller
             'approved_count' => $verification->approvedCount($profile),
             'required' => $required,
             'requests' => $requests->map(fn (RecommendationRequest $r) => self::request($r))->values()->all(),
-            'history' => AuditLog::query()
-                ->with('actor:id,name')
-                ->where('subject_type', 'alumni_profile')
-                ->where('subject_id', $profile->id)
-                ->latest('created_at')
-                ->latest('id')
-                ->limit(20)
-                ->get()
-                ->map(fn (AuditLog $log) => [
-                    'id' => $log->id,
-                    'action' => $log->action,
-                    'actor' => $log->actor?->name,
-                    'properties' => $log->properties,
-                    'created_at' => $log->created_at?->toIso8601String(),
-                ])->all(),
         ];
     }
 

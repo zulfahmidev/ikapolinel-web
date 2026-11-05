@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\AuditLog;
 use App\Models\Community;
 use App\Models\Event;
 use App\Models\News;
@@ -100,7 +99,7 @@ it('shows a published event and 404s for drafts', function () {
     $this->get(route('events.show', Event::factory()->create()))->assertNotFound();
 });
 
-it('sanitizes the description and audits create, update and publish', function () {
+it('sanitizes the description and publishes on update', function () {
     $admin = User::factory()->admin()->create();
     $this->actingAs($admin)->post(route('admin.events.store'), [
         'title' => 'Acara', 'description' => '<p>Isi</p><script>x</script>', 'location_type' => 'online', 'online_url' => 'https://meet.example/abc',
@@ -112,8 +111,7 @@ it('sanitizes the description and audits create, update and publish', function (
         'title' => 'Acara Baru', 'description' => '<p>Isi</p>', 'location_type' => 'online', 'online_url' => 'https://meet.example/abc',
         'status' => 'published', 'starts_at' => '2026-12-01T10:00', 'ends_at' => '2026-12-01T12:00',
     ])->assertRedirect();
-    expect(AuditLog::orderBy('id')->pluck('action')->all())->toBe(['event.created', 'event.published', 'event.updated'])
-        ->and(AuditLog::where('action', 'event.updated')->first()->properties)->toBe(['fields' => ['title']]);
+    expect($event->fresh()->title)->toBe('Acara Baru')->and($event->fresh()->status->value)->toBe('published');
 });
 
 it('soft deletes events and cleans links on force delete', function () {
@@ -121,7 +119,7 @@ it('soft deletes events and cleans links on force delete', function () {
     $event = Event::factory()->published()->create();
     $event->syncCommunities([$c->id]);
     $this->actingAs(User::factory()->admin()->create())->delete(route('admin.events.destroy', $event))->assertRedirect();
-    expect(AuditLog::where('action', 'event.deleted')->exists())->toBeTrue();
+    expect(Event::count())->toBe(0);
     Event::withTrashed()->find($event->id)->forceDelete();
     expect(DB::table('community_posts')->where('post_type', 'event')->exists())->toBeFalse();
 });

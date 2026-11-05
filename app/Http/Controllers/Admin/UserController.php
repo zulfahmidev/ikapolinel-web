@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\AlumniStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ProfileResource;
-use App\Models\AuditLog;
 use App\Models\RecommendationRequest;
 use App\Models\Role;
 use App\Models\User;
@@ -75,25 +74,6 @@ class UserController extends Controller
         $user->load(['roles', 'alumniProfile']);
         $alumni = $user->alumniProfile;
 
-        // "Riwayat": audit entries about this account or its alumni profile.
-        $history = AuditLog::query()
-            ->with('actor:id,name')
-            ->where(fn (Builder $q) => $q
-                ->where(fn (Builder $q) => $q->where('subject_type', 'user')->where('subject_id', $user->id))
-                ->when($alumni, fn (Builder $q) => $q->orWhere(fn (Builder $q) => $q
-                    ->where('subject_type', 'alumni_profile')->where('subject_id', $alumni?->id))))
-            ->latest('created_at')
-            ->latest('id')
-            ->limit(50)
-            ->get()
-            ->map(fn (AuditLog $log) => [
-                'id' => $log->id,
-                'action' => $log->action,
-                'actor' => $log->actor?->name,
-                'properties' => $log->properties,
-                'created_at' => $log->created_at?->toIso8601String(),
-            ]);
-
         return Inertia::render('admin/users/show', [
             'profile' => ProfileResource::for($user, $request->user()),
             'account' => [
@@ -105,7 +85,6 @@ class UserController extends Controller
                 'verified_at' => $alumni?->verified_at?->toIso8601String(),
                 'verified_via' => $alumni?->verified_via,
             ],
-            'history' => $history,
             'requests' => $alumni
                 ? $alumni->currentRequests()->with('recommender')->get()
                     ->map(fn (RecommendationRequest $r) => AlumniApplicationController::request($r))->values()->all()
@@ -119,39 +98,37 @@ class UserController extends Controller
         ]);
     }
 
-    public function verify(Request $request, User $user, AlumniVerificationService $verification): RedirectResponse
+    public function verify(User $user, AlumniVerificationService $verification): RedirectResponse
     {
-        return $this->act($request, fn (?string $note) => $verification->adminVerify($user, $note), 'alumni.admin.verified');
+        return $this->act(fn () => $verification->adminVerify($user), 'alumni.admin.verified');
     }
 
-    public function reject(Request $request, User $user, AlumniVerificationService $verification): RedirectResponse
+    public function reject(User $user, AlumniVerificationService $verification): RedirectResponse
     {
-        return $this->act($request, function (?string $note) use ($user, $verification) {
+        return $this->act(function () use ($user, $verification) {
             $user->alumniProfile ?? throw new DomainException(__('alumni.admin_errors.cannot_reject'));
-            $verification->adminReject($user->alumniProfile, $note);
+            $verification->adminReject($user->alumniProfile);
         }, 'alumni.admin.rejected');
     }
 
-    public function revoke(Request $request, User $user, AlumniVerificationService $verification): RedirectResponse
+    public function revoke(User $user, AlumniVerificationService $verification): RedirectResponse
     {
-        return $this->act($request, function (?string $note) use ($user, $verification) {
+        return $this->act(function () use ($user, $verification) {
             $user->alumniProfile ?? throw new DomainException(__('alumni.admin_errors.cannot_revoke'));
-            $verification->revoke($user->alumniProfile, $note);
+            $verification->revoke($user->alumniProfile);
         }, 'alumni.admin.revoked');
     }
 
     /**
-     * Runs an admin verification action with an optional note; rule
-     * violations come back as an error flash.
+     * Runs an admin verification action; rule violations come back as an
+     * error flash.
      *
-     * @param  callable(?string): void  $action
+     * @param  callable(): void  $action
      */
-    private function act(Request $request, callable $action, string $successKey): RedirectResponse
+    private function act(callable $action, string $successKey): RedirectResponse
     {
-        $data = $request->validate(['note' => ['nullable', 'string', 'max:500']]);
-
         try {
-            $action($data['note'] ?? null);
+            $action();
         } catch (DomainException $e) {
             return back()->with('error', $e->getMessage());
         }

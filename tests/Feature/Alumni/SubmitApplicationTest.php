@@ -2,7 +2,6 @@
 
 use App\Enums\AlumniStatus;
 use App\Enums\RecommendationStatus;
-use App\Models\AuditLog;
 use App\Models\RecommendationRequest;
 use App\Models\StudyProgram;
 use App\Models\User;
@@ -47,8 +46,7 @@ it('creates pending application with expiring requests', function () {
     expect($profile->status)->toBe(AlumniStatus::Pending)->and($profile->submitted_at)->not->toBeNull()
         ->and(RecommendationRequest::count())->toBe(3)
         ->and(RecommendationRequest::first()->expires_at->toDateString())->toBe(now()->addDays(14)->toDateString())
-        ->and(RecommendationRequest::first()->recommender_email)->toBe($alumni->first()->email)
-        ->and(AuditLog::where('action', 'alumni.application_submitted')->count())->toBe(1);
+        ->and(RecommendationRequest::first()->recommender_email)->toBe($alumni->first()->email);
 });
 
 it('allows only one active application', function () {

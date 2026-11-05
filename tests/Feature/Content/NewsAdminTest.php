@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\AuditLog;
 use App\Models\Community;
 use App\Models\News;
 use App\Models\NewsCategory;
@@ -16,7 +15,7 @@ function newsPayload(News $news): array
     return [...$news->only('title', 'excerpt', 'content'), 'status' => $news->status->value];
 }
 
-it('creates news linked to several communities and audits it', function () {
+it('creates news linked to several communities', function () {
     [$c1, $c2] = Community::factory()->count(2)->create();
     $this->actingAs(User::factory()->admin()->create())->post(route('admin.news.store'), [
         'title' => 'Berita', 'excerpt' => 'Ringkas', 'content' => '<p>Isi</p><script>x</script>',
@@ -25,35 +24,26 @@ it('creates news linked to several communities and audits it', function () {
     $news = News::first();
     expect($news->content)->not->toContain('<script')->and($news->published_at)->not->toBeNull()
         ->and($news->communities->pluck('id')->all())->toEqualCanonicalizing([$c1->id, $c2->id])
-        ->and(DB::table('community_posts')->where('post_type', 'news')->count())->toBe(2)
-        ->and(AuditLog::where('action', 'news.created')->exists())->toBeTrue();
-});
-
-it('records only changed field names on update', function () {
-    $news = News::factory()->create();
-    $this->actingAs(User::factory()->admin()->create())->put(route('admin.news.update', $news), [...newsPayload($news), 'title' => 'Baru'])->assertRedirect();
-    expect(AuditLog::where('action', 'news.updated')->first()->properties)->toBe(['fields' => ['title']]);
+        ->and(DB::table('community_posts')->where('post_type', 'news')->count())->toBe(2);
 });
 
 it('rejects duplicate community link', fn () => expect(fn () => DB::table('community_posts')->insert(array_fill(0, 2, ['community_id' => Community::factory()->create()->id, 'post_id' => 1, 'post_type' => 'news'])))->toThrow(QueryException::class));
 
-it('audits publish and unpublish when the status changes', function () {
+it('publishes and unpublishes when the status changes', function () {
     $news = News::factory()->create(['status' => 'draft']);
     $admin = User::factory()->admin()->create();
     $this->actingAs($admin)->put(route('admin.news.update', $news), [...$news->only('title', 'excerpt', 'content'), 'status' => 'published'])->assertRedirect();
-    expect($news->fresh()->published_at)->not->toBeNull()
-        ->and(AuditLog::where('action', 'news.published')->count())->toBe(1);
+    expect($news->fresh()->published_at)->not->toBeNull();
     $this->actingAs($admin)->put(route('admin.news.update', $news), [...$news->only('title', 'excerpt', 'content'), 'status' => 'draft'])->assertRedirect();
-    expect(AuditLog::where('action', 'news.unpublished')->count())->toBe(1);
+    expect($news->fresh()->status->value)->toBe('draft');
 });
 
-it('syncs communities on update and records the change', function () {
+it('syncs communities on update', function () {
     [$c1, $c2] = Community::factory()->count(2)->create();
     $news = News::factory()->create();
     $news->syncCommunities([$c1->id]);
     $this->actingAs(User::factory()->admin()->create())->put(route('admin.news.update', $news), [...newsPayload($news), 'community_ids' => [$c2->id]])->assertRedirect();
-    expect($news->fresh()->communities->pluck('id')->all())->toBe([$c2->id])
-        ->and(AuditLog::where('action', 'news.updated')->first()->properties)->toBe(['fields' => ['communities']]);
+    expect($news->fresh()->communities->pluck('id')->all())->toBe([$c2->id]);
 });
 
 it('stores a cover image and a category', function () {
@@ -74,11 +64,10 @@ it('validates required fields in Indonesian', function () {
     expect(session('errors')->first('title'))->toContain('wajib');
 });
 
-it('soft deletes news and audits it', function () {
+it('soft deletes news', function () {
     $news = News::factory()->create();
     $this->actingAs(User::factory()->admin()->create())->delete(route('admin.news.destroy', $news))->assertRedirect();
-    expect(News::find($news->id))->toBeNull()->and(News::withTrashed()->find($news->id))->not->toBeNull()
-        ->and(AuditLog::where('action', 'news.deleted')->exists())->toBeTrue();
+    expect(News::find($news->id))->toBeNull()->and(News::withTrashed()->find($news->id))->not->toBeNull();
 });
 
 it('forbids non-admins from managing news', function () {
@@ -94,15 +83,14 @@ it('renders the admin news pages', function () {
     $this->get(route('admin.news.edit', $news))->assertOk()->assertInertia(fn ($p) => $p->component('admin/news/form')->where('news.id', $news->id));
 });
 
-it('crud news categories with audit', function () {
+it('crud news categories', function () {
     $admin = User::factory()->admin()->create();
     $this->actingAs($admin)->post(route('admin.news-categories.store'), ['name' => 'Kabar Kampus'])->assertRedirect();
     $category = NewsCategory::first();
     expect($category->slug)->toBe('kabar-kampus');
     $this->actingAs($admin)->put(route('admin.news-categories.update', $category), ['name' => 'Kabar Alumni'])->assertRedirect();
     $this->actingAs($admin)->delete(route('admin.news-categories.destroy', $category))->assertRedirect();
-    expect(NewsCategory::count())->toBe(0)
-        ->and(AuditLog::orderBy('id')->pluck('action')->all())->toBe(['news_category.created', 'news_category.updated', 'news_category.deleted']);
+    expect(NewsCategory::count())->toBe(0);
     $this->actingAs($admin)->get(route('admin.news-categories.index'))->assertInertia(fn ($p) => $p->component('admin/news-categories/index'));
 });
 
@@ -119,9 +107,8 @@ it('shows news counts on the admin dashboard', function () {
         ->assertInertia(fn ($p) => $p->where('stats.news', 3)->where('stats.news_published', 2));
 });
 
-it('does not record published_at when the form sends the same minute back', function () {
+it('keeps the stored published_at when the form sends the same minute back', function () {
     $news = News::factory()->published()->create(['published_at' => '2026-10-18 18:27:43']);
     $this->actingAs(User::factory()->admin()->create())->put(route('admin.news.update', $news), [...newsPayload($news), 'title' => 'Baru', 'published_at' => '2026-10-18T18:27'])->assertRedirect();
-    expect(AuditLog::where('action', 'news.updated')->first()->properties)->toBe(['fields' => ['title']])
-        ->and($news->fresh()->published_at->format('s'))->toBe('43');
+    expect($news->fresh()->published_at->format('s'))->toBe('43');
 });

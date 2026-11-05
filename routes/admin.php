@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\AlumniApplicationController;
-use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\CommunityCategoryController;
 use App\Http\Controllers\Admin\CommunityController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -44,6 +43,5 @@ Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.'
     Route::middleware('superadmin')->group(function () {
         Route::resource('admins', AdminController::class)->only(['index', 'store', 'destroy'])
             ->parameters(['admins' => 'user']);
-        Route::get('audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
     });
 });

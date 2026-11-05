@@ -18,7 +18,6 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Saves one profile section at a time (`PUT /profile/{section}`).
- * Profile edits are not audit-logged (docs/DESIGN.md 4.9).
  */
 class ProfileSectionController extends Controller
 {

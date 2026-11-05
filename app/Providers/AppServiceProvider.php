@@ -2,7 +2,6 @@
 
 namespace App\Providers;
 
-use App\Enums\AuditAction;
 use App\Models\AlumniProfile;
 use App\Models\Community;
 use App\Models\CommunityCategory;
@@ -15,12 +14,10 @@ use App\Models\RecommendationRequest;
 use App\Models\StudyProgram;
 use App\Models\User;
 use App\Policies\ProfilePolicy;
-use App\Services\AuditLogger;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -51,22 +48,14 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Alumni verification limits (docs/DESIGN.md 4.7). Ordinary email checks
-     * are not audited; hitting the limit is, once per window.
+     * Alumni verification limits (docs/DESIGN.md 4.7).
      */
     protected function configureRateLimiting(): void
     {
         RateLimiter::for('alumni-email-check', fn (Request $request) => Limit::perHour(20)
             ->by('email-check:'.$request->user()->id)
-            ->response(function (Request $request, array $headers) {
-                $user = $request->user();
-
-                if ($user && Cache::add('email-check-throttled:'.$user->id, true, now()->addHour())) {
-                    app(AuditLogger::class)->log(AuditAction::SecurityEmailCheckThrottled, $user);
-                }
-
-                return response()->json(['message' => __('alumni.errors.throttled')], 429, $headers);
-            }));
+            ->response(fn (Request $request, array $headers) => response()
+                ->json(['message' => __('alumni.errors.throttled')], 429, $headers)));
 
         RateLimiter::for('alumni-submit', fn (Request $request) => Limit::perHour(5)
             ->by('alumni-submit:'.$request->user()->id)
@@ -76,8 +65,8 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Short aliases stored in polymorphic columns (audit_logs.subject_type,
-     * community_posts.post_type). Later tasks add their models here.
+     * Short aliases stored in polymorphic columns (community_posts.post_type).
+     * Later tasks add their models here.
      */
     protected function configureMorphMap(): void
     {

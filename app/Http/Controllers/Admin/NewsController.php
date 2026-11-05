@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\AuditAction;
 use App\Enums\ImagePreset;
 use App\Enums\PublishStatus;
 use App\Http\Controllers\Controller;
@@ -10,7 +9,6 @@ use App\Http\Requests\Admin\NewsRequest;
 use App\Models\Community;
 use App\Models\News;
 use App\Models\NewsCategory;
-use App\Services\AuditLogger;
 use App\Services\ImageUploadService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -23,7 +21,7 @@ use Inertia\Response;
 
 class NewsController extends Controller
 {
-    public function __construct(private AuditLogger $audit, private ImageUploadService $images) {}
+    public function __construct(private ImageUploadService $images) {}
 
     public function index(Request $request): Response
     {
@@ -89,7 +87,6 @@ class NewsController extends Controller
 
             $news->save();
             $news->syncCommunities($request->communityIds());
-            $this->audit->log(AuditAction::NewsCreated, $news);
 
             return $news;
         });
@@ -122,10 +119,8 @@ class NewsController extends Controller
     public function update(NewsRequest $request, News $news): RedirectResponse
     {
         $oldCover = $news->cover_path;
-        $previousStatus = $news->status;
-        $previousCommunities = $news->communities()->pluck('communities.id')->sort()->values()->all();
 
-        DB::transaction(function () use ($request, $news, $previousStatus, $previousCommunities) {
+        DB::transaction(function () use ($request, $news) {
             $news->fill($request->newsData($news));
 
             if ($cover = $request->file('cover')) {
@@ -135,24 +130,7 @@ class NewsController extends Controller
             }
 
             $news->save();
-            $news->syncCommunities($ids = $request->communityIds());
-
-            $fields = $this->audit->changedFields($news);
-
-            if ($news->status !== $previousStatus) {
-                // Publishing/unpublishing gets its own action; the date it
-                // fills or keeps is part of that.
-                $fields = array_values(array_diff($fields, ['status', 'published_at']));
-                $this->audit->log($news->status === PublishStatus::Published ? AuditAction::NewsPublished : AuditAction::NewsUnpublished, $news);
-            }
-
-            if (collect($ids)->unique()->sort()->values()->all() !== $previousCommunities) {
-                $fields[] = 'communities';
-            }
-
-            if ($fields !== []) {
-                $this->audit->log(AuditAction::NewsUpdated, $news, ['fields' => $fields]);
-            }
+            $news->syncCommunities($request->communityIds());
         });
 
         if ($oldCover !== $news->cover_path) {
@@ -165,7 +143,6 @@ class NewsController extends Controller
     public function destroy(News $news): RedirectResponse
     {
         $news->delete();
-        $this->audit->log(AuditAction::NewsDeleted, $news);
 
         return to_route('admin.news.index')->with('success', __('admin.news.deleted'));
     }

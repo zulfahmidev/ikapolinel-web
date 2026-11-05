@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\AuditAction;
 use App\Enums\ImagePreset;
 use App\Enums\LocationType;
 use App\Enums\PublishStatus;
@@ -10,7 +9,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\EventRequest;
 use App\Models\Community;
 use App\Models\Event;
-use App\Services\AuditLogger;
 use App\Services\ImageUploadService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -22,7 +20,7 @@ use Inertia\Response;
 
 class EventController extends Controller
 {
-    public function __construct(private AuditLogger $audit, private ImageUploadService $images) {}
+    public function __construct(private ImageUploadService $images) {}
 
     public function index(Request $request): Response
     {
@@ -83,7 +81,6 @@ class EventController extends Controller
 
             $event->save();
             $event->syncCommunities($request->communityIds());
-            $this->audit->log(AuditAction::EventCreated, $event);
 
             return $event;
         });
@@ -120,10 +117,8 @@ class EventController extends Controller
     public function update(EventRequest $request, Event $event): RedirectResponse
     {
         $oldCover = $event->cover_path;
-        $previousStatus = $event->status;
-        $previousCommunities = $event->communities()->pluck('communities.id')->sort()->values()->all();
 
-        DB::transaction(function () use ($request, $event, $previousStatus, $previousCommunities) {
+        DB::transaction(function () use ($request, $event) {
             $event->fill($request->eventData($event));
 
             if ($cover = $request->file('cover')) {
@@ -133,22 +128,7 @@ class EventController extends Controller
             }
 
             $event->save();
-            $event->syncCommunities($ids = $request->communityIds());
-
-            $fields = $this->audit->changedFields($event);
-
-            if ($event->status !== $previousStatus) {
-                $fields = array_values(array_diff($fields, ['status']));
-                $this->audit->log($event->status === PublishStatus::Published ? AuditAction::EventPublished : AuditAction::EventUnpublished, $event);
-            }
-
-            if (collect($ids)->unique()->sort()->values()->all() !== $previousCommunities) {
-                $fields[] = 'communities';
-            }
-
-            if ($fields !== []) {
-                $this->audit->log(AuditAction::EventUpdated, $event, ['fields' => $fields]);
-            }
+            $event->syncCommunities($request->communityIds());
         });
 
         if ($oldCover !== $event->cover_path) {
@@ -161,7 +141,6 @@ class EventController extends Controller
     public function destroy(Event $event): RedirectResponse
     {
         $event->delete();
-        $this->audit->log(AuditAction::EventDeleted, $event);
 
         return to_route('admin.events.index')->with('success', __('admin.events.deleted'));
     }

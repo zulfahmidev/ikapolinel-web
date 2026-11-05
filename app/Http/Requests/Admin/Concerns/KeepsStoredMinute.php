@@ -8,7 +8,7 @@ use Illuminate\Support\Carbon;
 /**
  * Admin date-time pickers work in minutes while the database keeps seconds.
  * When the form sends back the same minute, keep the stored value so an
- * untouched date is not counted as a change (audit "fields").
+ * untouched date is not counted as a change.
  */
 trait KeepsStoredMinute
 {

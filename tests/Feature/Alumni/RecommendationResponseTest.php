@@ -2,7 +2,6 @@
 
 use App\Enums\AlumniStatus;
 use App\Enums\RecommendationStatus;
-use App\Models\AuditLog;
 use App\Models\User;
 use App\Services\AlumniVerificationService;
 
@@ -10,8 +9,7 @@ it('verifies automatically when approvals reach threshold, once', function () {
     [$profile, $requests] = pendingApplicationWith(3);
     $requests->each(fn ($r) => app(AlumniVerificationService::class)->approve($r, $r->recommender));
     app(AlumniVerificationService::class)->evaluate($profile->fresh());
-    expect($profile->fresh())->status->toBe(AlumniStatus::Verified)->verified_via->toBe('recommendation')
-        ->and(AuditLog::where('action', 'alumni.auto_verified')->count())->toBe(1);
+    expect($profile->fresh())->status->toBe(AlumniStatus::Verified)->verified_via->toBe('recommendation');
 });
 
 it('approves and skips through the routes with the addressed recommender only', function () {

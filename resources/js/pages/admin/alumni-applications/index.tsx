@@ -43,12 +43,6 @@ type Application = {
     approved_count: number;
     required: number;
     requests: AdminRecommendationRequest[];
-    history: {
-        id: number;
-        action: string;
-        actor: string | null;
-        created_at: string | null;
-    }[];
 };
 
 type Props = {
@@ -241,37 +235,6 @@ export default function AlumniApplicationsIndex({
                                         requests={selected.requests}
                                     />
                                 </section>
-                                {selected.history.length > 0 && (
-                                    <section className="flex flex-col gap-2">
-                                        <h3 className="font-semibold text-ink">
-                                            {t('admin.users.history')}
-                                        </h3>
-                                        <ol className="flex flex-col gap-2 text-sm">
-                                            {selected.history.map((log) => (
-                                                <li
-                                                    key={log.id}
-                                                    className="border-l-2 border-border pl-3"
-                                                >
-                                                    <p className="font-medium text-ink">
-                                                        {t(
-                                                            `audit.action.${log.action}`,
-                                                        )}
-                                                    </p>
-                                                    <p className="text-muted-foreground">
-                                                        {formatDate(
-                                                            log.created_at,
-                                                        )}{' '}
-                                                        ·{' '}
-                                                        {log.actor ??
-                                                            t(
-                                                                'admin.common.system',
-                                                            )}
-                                                    </p>
-                                                </li>
-                                            ))}
-                                        </ol>
-                                    </section>
-                                )}
                                 <Link
                                     href={admin.users.show.url(
                                         selected.user.id,

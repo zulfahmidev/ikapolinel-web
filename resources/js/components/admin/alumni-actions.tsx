@@ -1,11 +1,9 @@
 import { router } from '@inertiajs/react';
 import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { BadgeCheck, Ban, XCircle } from 'lucide-react';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { ConfirmDialog } from '@/components/admin/confirm-dialog';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import admin from '@/routes/admin';
 
 export type AlumniActionFlags = {
@@ -18,7 +16,7 @@ type Action = 'verify' | 'reject' | 'revoke';
 
 /**
  * Manual verification buttons (Verifikasi / Tolak / Cabut), each confirmed
- * in a dialog with an optional note kept in the audit trail.
+ * in a dialog.
  */
 export function AlumniActions({
     userId,
@@ -32,9 +30,7 @@ export function AlumniActions({
     onDone?: () => void;
 }) {
     const { t } = useLaravelReactI18n();
-    const noteId = useId();
     const [action, setAction] = useState<Action | null>(null);
-    const [note, setNote] = useState('');
     const [processing, setProcessing] = useState(false);
 
     const urls: Record<Action, string> = {
@@ -51,14 +47,13 @@ export function AlumniActions({
         setProcessing(true);
         router.post(
             urls[action],
-            { note },
+            {},
             {
                 preserveScroll: true,
                 onSuccess: () => onDone?.(),
                 onFinish: () => {
                     setProcessing(false);
                     setAction(null);
-                    setNote('');
                 },
             },
         );
@@ -114,19 +109,7 @@ export function AlumniActions({
                 destructive={action === 'revoke' || action === 'reject'}
                 processing={processing}
                 onConfirm={run}
-            >
-                <div className="grid gap-2">
-                    <Label htmlFor={noteId}>{t('admin.alumni.note')}</Label>
-                    <Textarea
-                        id={noteId}
-                        value={note}
-                        maxLength={500}
-                        rows={3}
-                        onChange={(event) => setNote(event.target.value)}
-                        placeholder={t('admin.alumni.note_placeholder')}
-                    />
-                </div>
-            </ConfirmDialog>
+            />
         </div>
     );
 }

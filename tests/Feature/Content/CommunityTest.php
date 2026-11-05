@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\AuditLog;
 use App\Models\Community;
 use App\Models\CommunityCategory;
 use App\Models\Event;
@@ -53,18 +52,17 @@ it('creates a community with profile photo, cover and sanitized content', functi
     ])->assertRedirect();
     $c = Community::first();
     expect($c->slug)->toBe('alumni-teknik-sipil')->and($c->community_category_id)->toBe($category->id)->and($c->content)->toBe('<h2>Profil</h2>')
-        ->and($c->social_links)->toBe(['instagram' => 'https://instagram.com/sipil'])
-        ->and(AuditLog::where('action', 'community.created')->exists())->toBeTrue();
+        ->and($c->social_links)->toBe(['instagram' => 'https://instagram.com/sipil']);
     Storage::disk('public')->assertExists([$c->profile_photo_path, $c->cover_path]);
 });
 
-it('updates and deletes communities with audit', function () {
+it('updates and deletes communities', function () {
     $c = Community::factory()->for(CommunityCategory::factory(), 'category')->create();
     $admin = User::factory()->admin()->create();
     $this->actingAs($admin)->put(route('admin.communities.update', $c), [...$c->only('name', 'community_category_id', 'summary', 'content'), 'summary' => 'Baru'])->assertRedirect();
-    expect(AuditLog::where('action', 'community.updated')->first()->properties)->toBe(['fields' => ['summary']]);
+    expect($c->fresh()->summary)->toBe('Baru');
     $this->actingAs($admin)->delete(route('admin.communities.destroy', $c))->assertRedirect();
-    expect(Community::count())->toBe(0)->and(AuditLog::where('action', 'community.deleted')->exists())->toBeTrue();
+    expect(Community::count())->toBe(0);
 });
 
 it('renders the admin community pages', function () {

@@ -26,7 +26,6 @@ return [
         'study_programs' => 'Prodi',
         'settings' => 'Pengaturan',
         'admins' => 'Kelola Admin',
-        'audit_logs' => 'Audit Trail',
     ],
 
     'common' => [
@@ -65,7 +64,6 @@ return [
         'confirm' => 'Konfirmasi',
         'delete_confirm_title' => 'Hapus data ini?',
         'delete_confirm_description' => 'Data yang dihapus tidak dapat dikembalikan.',
-        'system' => 'Sistem',
         'yes' => 'Ya',
         'no' => 'Tidak',
     ],
@@ -125,25 +123,6 @@ return [
         'revoked' => 'Akses admin berhasil dicabut.',
     ],
 
-    'audit' => [
-        'title' => 'Audit Trail',
-        'description' => 'Catatan aksi penting. Hanya-baca; log lebih dari :days hari dihapus otomatis.',
-        'time' => 'Waktu',
-        'actor' => 'Pelaku',
-        'action' => 'Aksi',
-        'subject' => 'Subjek',
-        'summary' => 'Keterangan',
-        'ip_address' => 'Alamat IP',
-        'properties' => 'Detail',
-        'detail_title' => 'Detail log',
-        'from' => 'Dari tanggal',
-        'to' => 'Sampai tanggal',
-        'all_actors' => 'Semua pelaku',
-        'all_areas' => 'Semua area',
-        'all_subjects' => 'Semua subjek',
-        'subject_deleted' => 'data sudah dihapus',
-    ],
-
     'settings' => [
         'title' => 'Pengaturan',
         'description' => 'Nilai yang bisa diubah tanpa deploy ulang.',
@@ -164,8 +143,6 @@ return [
         'expires_on' => 's.d. :date',
         'nim_duplicate' => 'NIM sama dengan :count alumni lain',
         'open_user' => 'Buka detail pengguna',
-        'note' => 'Catatan (opsional)',
-        'note_placeholder' => 'Alasan singkat, tersimpan di audit trail.',
         'verify' => 'Verifikasi',
         'reject' => 'Tolak',
         'revoke' => 'Cabut status alumni',
@@ -205,8 +182,6 @@ return [
             'recommendation' => 'lewat rekomendasi',
             'admin' => 'oleh admin',
         ],
-        'history' => 'Riwayat',
-        'no_history' => 'Belum ada riwayat.',
     ],
 
     'majors' => [

@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Enums\AuditAction;
 use App\Enums\RoleName;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -15,8 +14,6 @@ use Illuminate\Validation\ValidationException;
  */
 class AdminManagementService
 {
-    public function __construct(private AuditLogger $audit) {}
-
     /**
      * @throws ValidationException
      */
@@ -39,7 +36,6 @@ class AdminManagementService
         DB::transaction(function () use ($user) {
             $actor = auth()->user();
             $user->assignRole(RoleName::Admin, $actor instanceof User ? $actor : null);
-            $this->audit->log(AuditAction::UserAdminGranted, $user);
         });
 
         return $user;
@@ -60,7 +56,6 @@ class AdminManagementService
 
         DB::transaction(function () use ($user) {
             $user->removeRole(RoleName::Admin);
-            $this->audit->log(AuditAction::UserAdminRevoked, $user);
         });
     }
 }

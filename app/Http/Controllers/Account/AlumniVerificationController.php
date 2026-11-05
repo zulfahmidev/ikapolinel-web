@@ -17,7 +17,7 @@ class AlumniVerificationController extends Controller
     public function __construct(private AlumniVerificationService $verification) {}
 
     /**
-     * Rate limited (`alumni-email-check`); ordinary checks are not audited.
+     * Rate limited (`alumni-email-check`).
      */
     public function checkEmail(Request $request): JsonResponse
     {

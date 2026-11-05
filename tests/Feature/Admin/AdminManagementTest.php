@@ -1,14 +1,12 @@
 <?php
 
-use App\Models\AuditLog;
 use App\Models\User;
 
-it('grants admin by email and audits it', function () {
+it('grants admin by email', function () {
     $target = User::factory()->create();
     $this->actingAs(User::factory()->superAdmin()->create())
         ->post(route('admin.admins.store'), ['email' => $target->email])->assertRedirect();
-    expect($target->fresh()->isAdmin())->toBeTrue()
-        ->and(AuditLog::where('action', 'user.admin_granted')->where('subject_id', $target->id)->exists())->toBeTrue();
+    expect($target->fresh()->isAdmin())->toBeTrue();
 });
 
 it('rejects unknown, unverified, or existing admin emails', function (Closure $make, string $msgKey) {

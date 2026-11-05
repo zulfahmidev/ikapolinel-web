@@ -2,10 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\AuditAction;
 use App\Http\Controllers\Controller;
 use App\Models\NewsCategory;
-use App\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -14,8 +12,6 @@ use Inertia\Response;
 
 class NewsCategoryController extends Controller
 {
-    public function __construct(private AuditLogger $audit) {}
-
     public function index(Request $request): Response
     {
         $search = trim((string) $request->query('search', ''));
@@ -41,9 +37,7 @@ class NewsCategoryController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $category = NewsCategory::query()->create($this->validated($request));
-
-        $this->audit->log(AuditAction::NewsCategoryCreated, $category);
+        NewsCategory::query()->create($this->validated($request));
 
         return back()->with('success', __('admin.news_categories.created'));
     }
@@ -51,10 +45,6 @@ class NewsCategoryController extends Controller
     public function update(Request $request, NewsCategory $newsCategory): RedirectResponse
     {
         $newsCategory->update($this->validated($request, $newsCategory));
-
-        if ($fields = $this->audit->changedFields($newsCategory)) {
-            $this->audit->log(AuditAction::NewsCategoryUpdated, $newsCategory, ['fields' => $fields]);
-        }
 
         return back()->with('success', __('admin.news_categories.updated'));
     }
@@ -65,7 +55,6 @@ class NewsCategoryController extends Controller
     public function destroy(NewsCategory $newsCategory): RedirectResponse
     {
         $newsCategory->delete();
-        $this->audit->log(AuditAction::NewsCategoryDeleted, $newsCategory);
 
         return back()->with('success', __('admin.news_categories.deleted'));
     }

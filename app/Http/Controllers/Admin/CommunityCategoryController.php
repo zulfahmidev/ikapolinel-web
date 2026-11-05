@@ -2,10 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\AuditAction;
 use App\Http\Controllers\Controller;
 use App\Models\CommunityCategory;
-use App\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -14,8 +12,6 @@ use Inertia\Response;
 
 class CommunityCategoryController extends Controller
 {
-    public function __construct(private AuditLogger $audit) {}
-
     public function index(Request $request): Response
     {
         $search = trim((string) $request->query('search', ''));
@@ -41,9 +37,7 @@ class CommunityCategoryController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $category = CommunityCategory::query()->create($this->validated($request));
-
-        $this->audit->log(AuditAction::CommunityCategoryCreated, $category);
+        CommunityCategory::query()->create($this->validated($request));
 
         return back()->with('success', __('admin.community_categories.created'));
     }
@@ -51,10 +45,6 @@ class CommunityCategoryController extends Controller
     public function update(Request $request, CommunityCategory $communityCategory): RedirectResponse
     {
         $communityCategory->update($this->validated($request, $communityCategory));
-
-        if ($fields = $this->audit->changedFields($communityCategory)) {
-            $this->audit->log(AuditAction::CommunityCategoryUpdated, $communityCategory, ['fields' => $fields]);
-        }
 
         return back()->with('success', __('admin.community_categories.updated'));
     }
@@ -65,7 +55,6 @@ class CommunityCategoryController extends Controller
     public function destroy(CommunityCategory $communityCategory): RedirectResponse
     {
         $communityCategory->delete();
-        $this->audit->log(AuditAction::CommunityCategoryDeleted, $communityCategory);
 
         return back()->with('success', __('admin.community_categories.deleted'));
     }

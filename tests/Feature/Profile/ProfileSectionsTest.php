@@ -1,7 +1,6 @@
 <?php
 
 use App\Enums\AlumniStatus;
-use App\Models\AuditLog;
 use App\Models\Event;
 use App\Models\JobVacancy;
 use App\Models\StudyProgram;
@@ -83,11 +82,9 @@ it('saves contact links and validates urls', function () {
     expect($u->fresh()->profile)->phone->toBe('0812 3456 789')->social_links->toBe(['instagram' => 'https://instagram.com/rina']);
 });
 
-it('404s for an unknown section and never writes audit logs for profile edits', function () {
+it('404s for an unknown section', function () {
     $u = User::factory()->create();
     $this->actingAs($u)->put(route('profile.sections.update', 'nope'), [])->assertNotFound();
-    $this->actingAs($u)->put(route('profile.sections.update', 'about'), ['about' => 'Halo'])->assertRedirect();
-    expect(AuditLog::count())->toBe(0);
 });
 
 it('shares username, avatar and alumni status with every page', function () {

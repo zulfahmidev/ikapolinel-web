@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\AuditAction;
 use App\Enums\EmploymentType;
 use App\Enums\ImagePreset;
 use App\Enums\JobStatus;
@@ -10,7 +9,6 @@ use App\Enums\WorkArrangement;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\JobVacancyRequest;
 use App\Models\JobVacancy;
-use App\Services\AuditLogger;
 use App\Services\ImageUploadService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -21,7 +19,7 @@ use Inertia\Response;
 
 class JobVacancyController extends Controller
 {
-    public function __construct(private AuditLogger $audit, private ImageUploadService $images) {}
+    public function __construct(private ImageUploadService $images) {}
 
     public function index(Request $request): Response
     {
@@ -77,7 +75,6 @@ class JobVacancyController extends Controller
         }
 
         $job->save();
-        $this->audit->log(AuditAction::JobCreated, $job);
 
         return to_route('admin.jobs.edit', $job)->with('success', __('admin.jobs.created'));
     }
@@ -113,7 +110,6 @@ class JobVacancyController extends Controller
     {
         $job = $jobVacancy;
         $oldLogo = $job->company_logo_path;
-        $previousStatus = $job->status;
 
         $job->fill($request->jobData($job));
 
@@ -125,20 +121,6 @@ class JobVacancyController extends Controller
 
         $job->save();
 
-        $fields = $this->audit->changedFields($job);
-        $published = JobStatus::Published;
-
-        // Moving into or out of "published" gets its own action; draft <-> closed
-        // stays a plain status change.
-        if (($job->status === $published) !== ($previousStatus === $published)) {
-            $fields = array_values(array_diff($fields, ['status']));
-            $this->audit->log($job->status === $published ? AuditAction::JobPublished : AuditAction::JobUnpublished, $job);
-        }
-
-        if ($fields !== []) {
-            $this->audit->log(AuditAction::JobUpdated, $job, ['fields' => $fields]);
-        }
-
         if ($oldLogo !== $job->company_logo_path) {
             $this->images->delete($oldLogo);
         }
@@ -149,7 +131,6 @@ class JobVacancyController extends Controller
     public function destroy(JobVacancy $jobVacancy): RedirectResponse
     {
         $jobVacancy->delete();
-        $this->audit->log(AuditAction::JobDeleted, $jobVacancy);
 
         return to_route('admin.jobs.index')->with('success', __('admin.jobs.deleted'));
     }

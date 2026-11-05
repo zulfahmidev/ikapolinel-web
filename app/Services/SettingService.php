@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Enums\AuditAction;
 use App\Events\SettingUpdated;
 use App\Models\Setting;
 use Illuminate\Support\Facades\Cache;
@@ -18,8 +17,6 @@ class SettingService
     ];
 
     private const CACHE_PREFIX = 'settings.';
-
-    public function __construct(private AuditLogger $audit) {}
 
     public function get(string $key): mixed
     {
@@ -48,8 +45,6 @@ class SettingService
         if ($old === $value) {
             return;
         }
-
-        $this->audit->log(AuditAction::SettingUpdated, null, ['key' => $key, 'from' => $old, 'to' => $value]);
 
         SettingUpdated::dispatch($key, $old, $value);
     }

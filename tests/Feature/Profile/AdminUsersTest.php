@@ -1,9 +1,7 @@
 <?php
 
-use App\Enums\AuditAction;
 use App\Models\AlumniProfile;
 use App\Models\User;
-use App\Services\AuditLogger;
 
 it('lists users and shows profile detail for admins', function () {
     $u = User::factory()->create(['name' => 'Rina Qwertyna']);
@@ -18,12 +16,5 @@ it('lists users and shows profile detail for admins', function () {
     // Unverified covers users without PNL education: "Tanpa Profil", the admin and the non-admin from the 403 check.
     $this->actingAs($admin)->get(route('admin.users.index', ['status' => 'unverified']))->assertInertia(fn ($p) => $p->has('users.data', 3));
     $this->actingAs($admin)->get(route('admin.users.show', $u))->assertOk()->assertInertia(fn ($p) => $p->component('admin/users/show')
-        ->where('profile.nim', '1234')->where('profile.alumni_status', 'pending')->has('history'));
-});
-
-it('shows audit history for the user on the detail page', function () {
-    $u = User::factory()->create();
-    $this->actingAs($admin = User::factory()->superAdmin()->create());
-    app(AuditLogger::class)->log(AuditAction::UserAdminGranted, $u);
-    $this->get(route('admin.users.show', $u))->assertInertia(fn ($p) => $p->has('history', 1)->where('history.0.action', 'user.admin_granted'));
+        ->where('profile.nim', '1234')->where('profile.alumni_status', 'pending'));
 });

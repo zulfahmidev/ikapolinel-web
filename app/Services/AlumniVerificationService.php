@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Enums\AlumniStatus;
-use App\Enums\AuditAction;
 use App\Enums\RecommendationStatus;
 use App\Models\AlumniProfile;
 use App\Models\RecommendationRequest;
@@ -33,8 +32,6 @@ class AlumniVerificationService
     public const EXPIRY_DAYS = 14;
 
     private const FIELD = 'recommender_emails';
-
-    public function __construct(private AuditLogger $audit) {}
 
     public function requiredRecommendations(): int
     {
@@ -136,7 +133,6 @@ class AlumniVerificationService
 
             $locked->forceFill(['status' => AlumniStatus::Pending, 'submitted_at' => now()])->save();
             $this->ask($locked, $recommenders);
-            $this->audit->log(AuditAction::AlumniApplicationSubmitted, $locked);
             $profile->setRawAttributes($locked->getAttributes(), true);
         });
 
@@ -249,7 +245,6 @@ class AlumniVerificationService
                 'verified_via' => 'recommendation',
             ])->save();
             $this->cancelWaiting($locked);
-            $this->audit->log(AuditAction::AlumniAutoVerified, $locked);
 
             return true;
         });
@@ -277,7 +272,7 @@ class AlumniVerificationService
      * Manual verification (bootstrap and special cases) for unverified,
      * pending or rejected users with complete PNL education.
      */
-    public function adminVerify(User $user, ?string $note = null): void
+    public function adminVerify(User $user): void
     {
         $profile = $user->alumniProfile;
 
@@ -285,7 +280,7 @@ class AlumniVerificationService
             throw new DomainException(__('alumni.admin_errors.no_pnl'));
         }
 
-        DB::transaction(function () use ($profile, $note) {
+        DB::transaction(function () use ($profile) {
             /** @var AlumniProfile $locked */
             $locked = AlumniProfile::query()->lockForUpdate()->findOrFail($profile->id);
 
@@ -299,13 +294,12 @@ class AlumniVerificationService
                 'verified_via' => 'admin',
             ])->save();
             $this->cancelWaiting($locked);
-            $this->audit->log(AuditAction::AlumniAdminVerified, $locked, $this->note($note));
         });
     }
 
-    public function adminReject(AlumniProfile $profile, ?string $note = null): void
+    public function adminReject(AlumniProfile $profile): void
     {
-        DB::transaction(function () use ($profile, $note) {
+        DB::transaction(function () use ($profile) {
             /** @var AlumniProfile $locked */
             $locked = AlumniProfile::query()->lockForUpdate()->findOrFail($profile->id);
 
@@ -315,7 +309,6 @@ class AlumniVerificationService
 
             $locked->forceFill(['status' => AlumniStatus::Rejected])->save();
             $this->cancelWaiting($locked);
-            $this->audit->log(AuditAction::AlumniAdminRejected, $locked, $this->note($note));
         });
     }
 
@@ -324,9 +317,9 @@ class AlumniVerificationService
      * cancelled, so applicants see "Tidak dapat merekomendasikan" and can
      * replace them. Recommendations they already gave stay on record.
      */
-    public function revoke(AlumniProfile $profile, ?string $note = null): void
+    public function revoke(AlumniProfile $profile): void
     {
-        DB::transaction(function () use ($profile, $note) {
+        DB::transaction(function () use ($profile) {
             /** @var AlumniProfile $locked */
             $locked = AlumniProfile::query()->lockForUpdate()->findOrFail($profile->id);
 
@@ -339,7 +332,6 @@ class AlumniVerificationService
                 ->where('recommender_id', $locked->user_id)
                 ->where('status', RecommendationStatus::Pending)
                 ->update(['status' => RecommendationStatus::Cancelled, 'updated_at' => now()]);
-            $this->audit->log(AuditAction::AlumniRevoked, $locked, $this->note($note));
         });
 
         $profile->refresh();
@@ -448,16 +440,6 @@ class AlumniVerificationService
         }
 
         return $locked;
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    private function note(?string $note): array
-    {
-        $note = trim((string) $note);
-
-        return $note === '' ? [] : ['note' => mb_substr($note, 0, 500)];
     }
 
     private function invalid(string $message): ValidationException

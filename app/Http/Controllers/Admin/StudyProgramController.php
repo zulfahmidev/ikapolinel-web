@@ -2,12 +2,10 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\AuditAction;
 use App\Enums\StudyLevel;
 use App\Http\Controllers\Controller;
 use App\Models\Major;
 use App\Models\StudyProgram;
-use App\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -16,8 +14,6 @@ use Inertia\Response;
 
 class StudyProgramController extends Controller
 {
-    public function __construct(private AuditLogger $audit) {}
-
     public function index(Request $request): Response
     {
         $search = trim((string) $request->query('search', ''));
@@ -53,9 +49,7 @@ class StudyProgramController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $program = StudyProgram::query()->create($this->validated($request));
-
-        $this->audit->log(AuditAction::StudyProgramCreated, $program);
+        StudyProgram::query()->create($this->validated($request));
 
         return back()->with('success', __('admin.study_programs.created'));
     }
@@ -64,17 +58,12 @@ class StudyProgramController extends Controller
     {
         $studyProgram->update($this->validated($request));
 
-        if ($fields = $this->audit->changedFields($studyProgram)) {
-            $this->audit->log(AuditAction::StudyProgramUpdated, $studyProgram, ['fields' => $fields]);
-        }
-
         return back()->with('success', __('admin.study_programs.updated'));
     }
 
     public function destroy(StudyProgram $studyProgram): RedirectResponse
     {
         $studyProgram->delete();
-        $this->audit->log(AuditAction::StudyProgramDeleted, $studyProgram);
 
         return back()->with('success', __('admin.study_programs.deleted'));
     }

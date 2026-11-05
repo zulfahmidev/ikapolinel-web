@@ -2,13 +2,11 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\AuditAction;
 use App\Enums\ImagePreset;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\CommunityRequest;
 use App\Models\Community;
 use App\Models\CommunityCategory;
-use App\Services\AuditLogger;
 use App\Services\ImageUploadService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,7 +16,7 @@ use Inertia\Response;
 
 class CommunityController extends Controller
 {
-    public function __construct(private AuditLogger $audit, private ImageUploadService $images) {}
+    public function __construct(private ImageUploadService $images) {}
 
     public function index(Request $request): Response
     {
@@ -82,7 +80,6 @@ class CommunityController extends Controller
         }
 
         $community->save();
-        $this->audit->log(AuditAction::CommunityCreated, $community);
 
         return to_route('admin.communities.edit', $community)->with('success', __('admin.communities.created'));
     }
@@ -128,10 +125,6 @@ class CommunityController extends Controller
 
         $community->save();
 
-        if ($fields = $this->audit->changedFields($community)) {
-            $this->audit->log(AuditAction::CommunityUpdated, $community, ['fields' => $fields]);
-        }
-
         foreach ($old as $column => $path) {
             if ($path !== $community->{$column}) {
                 $this->images->delete($path);
@@ -147,7 +140,6 @@ class CommunityController extends Controller
     public function destroy(Community $community): RedirectResponse
     {
         $community->delete();
-        $this->audit->log(AuditAction::CommunityDeleted, $community);
 
         return to_route('admin.communities.index')->with('success', __('admin.communities.deleted'));
     }
