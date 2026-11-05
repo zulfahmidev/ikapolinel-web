@@ -9,6 +9,10 @@ import {
     X,
 } from 'lucide-react';
 import { useState } from 'react';
+import {
+    JoinButton,
+    type Membership,
+} from '@/components/community/join-button';
 import { Avatar } from '@/components/site/avatar';
 import { Button } from '@/components/site/button';
 import { Card } from '@/components/site/card';
@@ -72,7 +76,11 @@ type Props = {
         contact_email: string | null;
         contact_phone: string | null;
         social_links: Record<string, string>;
+        join_mode: 'open' | 'approval';
     };
+    /** The viewer's own membership row; null for guests and non-members. */
+    membership: Membership;
+    can: { join: boolean; manage: boolean };
     tab: Tab;
     news: Paginated<NewsCardData>;
     /** Without a status filter: upcoming events (soonest first), then past ones (latest first). */
@@ -86,6 +94,8 @@ type Props = {
 
 export default function CommunityShow({
     community,
+    membership,
+    can,
     tab,
     news,
     events,
@@ -392,7 +402,7 @@ export default function CommunityShow({
                         size="xl"
                         className="-mt-12 ring-4 ring-background md:-mt-16 md:size-32 md:text-4xl"
                     />
-                    <div className="flex min-w-0 flex-col items-start gap-2 md:pt-4">
+                    <div className="flex min-w-0 flex-1 flex-col items-start gap-2 md:pt-4">
                         {community.category && (
                             <Tag
                                 href={communitiesIndex({
@@ -410,6 +420,14 @@ export default function CommunityShow({
                         <p className="max-w-3xl text-body">
                             {community.summary}
                         </p>
+                    </div>
+                    <div className="md:shrink-0 md:pt-4">
+                        <JoinButton
+                            slug={community.slug}
+                            joinMode={community.join_mode}
+                            membership={membership}
+                            canJoin={can.join}
+                        />
                     </div>
                 </div>
                 <Tabs

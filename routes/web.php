@@ -11,6 +11,7 @@ use App\Http\Controllers\AlumniDirectoryController;
 use App\Http\Controllers\AlumniProfileController;
 use App\Http\Controllers\Api\StudyProgramController;
 use App\Http\Controllers\CommunityController;
+use App\Http\Controllers\CommunityMembershipController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\JobVacancyController;
@@ -55,6 +56,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('recommendations', [RecommendationController::class, 'index'])->name('recommendations.index');
     Route::post('recommendations/{recommendationRequest}/approve', [RecommendationController::class, 'approve'])->name('recommendations.approve');
     Route::post('recommendations/{recommendationRequest}/skip', [RecommendationController::class, 'skip'])->name('recommendations.skip');
+
+    // Community membership (docs/DESIGN.md 4.4).
+    Route::post('communities/{community:slug}/join', [CommunityMembershipController::class, 'store'])->name('communities.join');
+    Route::delete('communities/{community:slug}/membership', [CommunityMembershipController::class, 'destroy'])->name('communities.leave');
 
     // Another user's profile; access via ProfilePolicy (404 when denied).
     Route::get('alumni/{user:username}', [AlumniProfileController::class, 'show'])->name('alumni.show');

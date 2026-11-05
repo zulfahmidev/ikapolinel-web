@@ -10,6 +10,7 @@ use App\Models\News;
 use App\Models\NewsCategory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -75,6 +76,8 @@ class CommunityController extends Controller
             ->withQueryString()
             ->through(fn (Event $event) => $event->toCardArray());
 
+        $membership = $community->membershipOf($request->user());
+
         return Inertia::render('public/communities/show', [
             'community' => [
                 ...$community->toCardArray(),
@@ -85,6 +88,12 @@ class CommunityController extends Controller
                 'contact_email' => $community->contact_email,
                 'contact_phone' => $community->contact_phone,
                 'social_links' => (object) ($community->social_links ?? []),
+                'join_mode' => $community->join_mode->value,
+            ],
+            'membership' => $membership ? ['status' => $membership->status->value, 'role' => $membership->role->value] : null,
+            'can' => [
+                'join' => Gate::allows('join', $community),
+                'manage' => Gate::allows('manage', $community),
             ],
             'tab' => $tab,
             'news' => $news,
