@@ -13,6 +13,7 @@ use App\Models\NewsCategory;
 use App\Models\RecommendationRequest;
 use App\Models\StudyProgram;
 use App\Models\User;
+use App\Policies\CommunityPolicy;
 use App\Policies\ProfilePolicy;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -44,6 +45,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureMorphMap();
 
         Gate::policy(User::class, ProfilePolicy::class);
+        Gate::policy(Community::class, CommunityPolicy::class);
         $this->configureRateLimiting();
     }
 

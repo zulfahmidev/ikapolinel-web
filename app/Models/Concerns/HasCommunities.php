@@ -2,6 +2,7 @@
 
 namespace App\Models\Concerns;
 
+use App\Enums\CommunityPostOrigin;
 use App\Models\Community;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
@@ -30,11 +31,32 @@ trait HasCommunities
      */
     public function communities(): MorphToMany
     {
-        return $this->morphToMany(Community::class, 'post', 'community_posts');
+        return $this->morphToMany(Community::class, 'post', 'community_posts')->withPivot('origin');
     }
 
     /**
-     * Replace the linked communities with the given ids.
+     * Link the post to one community with the given origin (kept when the
+     * link already exists).
+     */
+    public function linkToCommunity(Community $community, CommunityPostOrigin $origin): void
+    {
+        $this->communities()->syncWithoutDetaching([$community->id => ['origin' => $origin->value]]);
+        $this->unsetRelation('communities');
+    }
+
+    /**
+     * Origin of the link to the community, or null when not linked.
+     */
+    public function originIn(Community $community): ?CommunityPostOrigin
+    {
+        $origin = $this->communities()->whereKey($community->id)->value('community_posts.origin');
+
+        return $origin === null ? null : CommunityPostOrigin::from($origin);
+    }
+
+    /**
+     * Replace the linked communities with the given ids. New links get the
+     * `site` origin (column default); existing links keep theirs.
      *
      * @param  array<int, int|string>  $communityIds
      */

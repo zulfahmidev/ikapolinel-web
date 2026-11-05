@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\CommunityJoinMode;
 use App\Models\Concerns\HasSlug;
 use App\Services\ImageUploadService;
 use Carbon\CarbonImmutable;
@@ -10,6 +11,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -28,22 +30,28 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $contact_email
  * @property string|null $contact_phone
  * @property array<string, string>|null $social_links
+ * @property CommunityJoinMode $join_mode
  * @property int $created_by
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property CarbonImmutable|null $deleted_at
  * @property-read CommunityCategory|null $category
  */
-#[Fillable(['name', 'slug', 'community_category_id', 'profile_photo_path', 'cover_path', 'summary', 'content', 'contact_email', 'contact_phone', 'social_links', 'created_by'])]
+#[Fillable(['name', 'slug', 'community_category_id', 'profile_photo_path', 'cover_path', 'summary', 'content', 'contact_email', 'contact_phone', 'social_links', 'join_mode', 'created_by'])]
 class Community extends Model
 {
     /** @use HasFactory<CommunityFactory> */
     use HasFactory, HasSlug, SoftDeletes;
 
+    protected $attributes = [
+        'join_mode' => 'open',
+    ];
+
     protected function casts(): array
     {
         return [
             'social_links' => 'array',
+            'join_mode' => CommunityJoinMode::class,
         ];
     }
 
@@ -66,6 +74,29 @@ class Community extends Model
     public function events(): MorphToMany
     {
         return $this->morphedByMany(Event::class, 'post', 'community_posts');
+    }
+
+    /**
+     * Membership rows, pending ones included.
+     *
+     * @return HasMany<CommunityMember, $this>
+     */
+    public function members(): HasMany
+    {
+        return $this->hasMany(CommunityMember::class);
+    }
+
+    public function membershipOf(?User $user): ?CommunityMember
+    {
+        return $user === null ? null : $this->members()->where('user_id', $user->id)->first();
+    }
+
+    /**
+     * Only an active row with the admin role counts.
+     */
+    public function isAdminedBy(?User $user): bool
+    {
+        return $user !== null && $this->members()->admins()->where('user_id', $user->id)->exists();
     }
 
     /**
