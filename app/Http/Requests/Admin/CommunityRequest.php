@@ -41,6 +41,7 @@ class CommunityRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['nullable', 'string', 'max:190', 'alpha_dash:ascii', Rule::unique('communities', 'slug')->ignore($community?->id)],
+            'community_category_id' => ['required', 'integer', Rule::exists('community_categories', 'id')],
             'summary' => ['required', 'string', 'max:300'],
             'content' => ['present', 'string'],
             'contact_email' => ['nullable', 'email', 'max:255'],
@@ -62,6 +63,7 @@ class CommunityRequest extends FormRequest
         return [
             'name' => __('admin.communities.fields.name'),
             'slug' => __('admin.communities.fields.slug'),
+            'community_category_id' => __('admin.communities.fields.category'),
             'summary' => __('admin.communities.fields.summary'),
             'content' => __('admin.communities.fields.content'),
             'contact_email' => __('admin.communities.fields.contact_email'),
@@ -85,6 +87,7 @@ class CommunityRequest extends FormRequest
         return [
             'name' => $this->validated('name'),
             'slug' => $this->validated('slug') ?? $community?->slug,
+            'community_category_id' => (int) $this->validated('community_category_id'),
             'summary' => $this->validated('summary'),
             'content' => RichText::isEmpty($this->validated('content')) ? '' : $this->validated('content'),
             'contact_email' => $this->validated('contact_email'),

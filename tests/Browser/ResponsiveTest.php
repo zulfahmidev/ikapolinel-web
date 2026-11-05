@@ -20,7 +20,7 @@ it('has no horizontal scroll on public pages', function (int $width, int $height
     foreach (['/', '/news', '/events', '/jobs', '/communities', '/alumni', '/about'] as $path) {
         visit($path)->resize($width, $height)->assertScript(NO_HORIZONTAL_SCROLL)->assertNoJavaScriptErrors();
     }
-})->with([[360, 740], [1280, 800]]);
+})->with([[360, 740], [1024, 768], [1280, 800]]);
 
 it('has no horizontal scroll on user and admin pages', function (int $width, int $height) {
     $this->actingAs(User::factory()->verifiedAlumni()->admin()->create());
@@ -28,4 +28,4 @@ it('has no horizontal scroll on user and admin pages', function (int $width, int
     foreach (['/profile', '/alumni', '/recommendations', '/admin', '/admin/news/create'] as $path) {
         visit($path)->resize($width, $height)->assertScript(NO_HORIZONTAL_SCROLL)->assertNoJavaScriptErrors();
     }
-})->with([[360, 740], [1280, 800]]);
+})->with([[360, 740], [1024, 768], [1280, 800]]);

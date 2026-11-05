@@ -96,6 +96,12 @@ const menu: MenuGroup[] = [
                 available: true,
             },
             {
+                title: 'admin.nav.community_categories',
+                href: admin.communityCategories.index.url(),
+                icon: Tags,
+                available: true,
+            },
+            {
                 title: 'admin.nav.jobs',
                 href: admin.jobs.index.url(),
                 icon: Briefcase,

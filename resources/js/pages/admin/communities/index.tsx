@@ -5,14 +5,22 @@ import { ExternalLink, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { ConfirmDialog } from '@/components/admin/confirm-dialog';
 import { DataTable } from '@/components/admin/data-table';
+import { visitTableQuery } from '@/components/admin/data-table-query';
 import { DataTableRowActions } from '@/components/admin/data-table-row-actions';
 import { PageHeader } from '@/components/admin/page-header';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { useInitials } from '@/hooks/use-initials';
 import admin from '@/routes/admin';
 import { show as communityShow } from '@/routes/communities';
-import type { Paginated } from '@/types';
+import type { Option, Paginated } from '@/types';
 
 type CommunityRow = {
     id: number;
@@ -20,16 +28,24 @@ type CommunityRow = {
     slug: string;
     summary: string;
     profile_photo_url: string | null;
+    category: string | null;
     news_count: number;
     updated_at: string | null;
 };
 
 type Props = {
     communities: Paginated<CommunityRow>;
-    filters: { search: string };
+    filters: { search: string; category: number | null };
+    categories: Option[];
 };
 
-export default function CommunitiesIndex({ communities, filters }: Props) {
+const ALL = 'all';
+
+export default function CommunitiesIndex({
+    communities,
+    filters,
+    categories,
+}: Props) {
     const { t } = useLaravelReactI18n();
     const getInitials = useInitials();
     const [deleting, setDeleting] = useState<CommunityRow | null>(null);
@@ -66,6 +82,13 @@ export default function CommunitiesIndex({ communities, filters }: Props) {
                     </div>
                 </div>
             ),
+        },
+        {
+            accessorKey: 'category',
+            header: t('admin.communities.fields.category'),
+            meta: { className: 'hidden sm:table-cell' },
+            cell: ({ row }) =>
+                row.original.category ?? t('admin.communities.no_category'),
         },
         {
             accessorKey: 'news_count',
@@ -143,6 +166,38 @@ export default function CommunitiesIndex({ communities, filters }: Props) {
                 data={communities}
                 filters={filters}
                 searchPlaceholder={t('admin.communities.search')}
+                toolbar={
+                    <Select
+                        value={
+                            filters.category ? String(filters.category) : ALL
+                        }
+                        onValueChange={(value) =>
+                            visitTableQuery(filters, {
+                                category: value === ALL ? null : value,
+                            })
+                        }
+                    >
+                        <SelectTrigger
+                            className="h-11 w-full md:h-9 md:w-52"
+                            aria-label={t('admin.communities.fields.category')}
+                        >
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value={ALL}>
+                                {t('admin.communities.all_categories')}
+                            </SelectItem>
+                            {categories.map((category) => (
+                                <SelectItem
+                                    key={category.value}
+                                    value={String(category.value)}
+                                >
+                                    {category.label}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                }
             />
 
             <ConfirmDialog

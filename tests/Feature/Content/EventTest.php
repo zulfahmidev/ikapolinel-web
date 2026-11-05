@@ -12,7 +12,35 @@ it('keeps an in-progress event in upcoming', function () {
     Event::factory()->published()->create(['starts_at' => now()->subHour(), 'ends_at' => now()->addHour()]);
     Event::factory()->published()->create(['starts_at' => now()->subDays(2), 'ends_at' => now()->subDay()]);
     $this->get(route('events.index'))->assertInertia(fn ($p) => $p->component('public/events/index')->has('events.data', 1));
-    $this->get(route('events.index', ['tab' => 'past']))->assertInertia(fn ($p) => $p->has('events.data', 1));
+    $this->get(route('events.index', ['status' => 'past']))->assertInertia(fn ($p) => $p->has('events.data', 1));
+});
+
+it('filters events by status', function () {
+    $ongoing = Event::factory()->published()->create(['starts_at' => now()->subHour(), 'ends_at' => now()->addHour()]);
+    $upcoming = Event::factory()->published()->create(['starts_at' => now()->addDay(), 'ends_at' => now()->addDay()->addHour()]);
+    $past = Event::factory()->published()->create(['starts_at' => now()->subDays(2), 'ends_at' => now()->subDay()]);
+
+    $this->get(route('events.index'))->assertInertia(fn ($p) => $p->has('events.data', 2)
+        ->where('events.data.0.id', $ongoing->id)->where('events.data.1.id', $upcoming->id)->where('filters.status', 'upcoming'));
+    $this->get(route('events.index', ['status' => 'ongoing']))->assertInertia(fn ($p) => $p->has('events.data', 1)
+        ->where('events.data.0.id', $ongoing->id));
+    $this->get(route('events.index', ['status' => 'past']))->assertInertia(fn ($p) => $p->has('events.data', 1)
+        ->where('events.data.0.id', $past->id));
+    // Unknown values fall back to the default.
+    $this->get(route('events.index', ['status' => 'x']))->assertInertia(fn ($p) => $p->has('events.data', 2)->where('filters.status', 'upcoming'));
+    $this->get(route('events.index', ['status' => 'ongoing']))->assertInertia(fn ($p) => $p->where('filters.status', 'ongoing'));
+});
+
+it('filters events by location type', function () {
+    $online = Event::factory()->published()->create(['location_type' => 'online', 'starts_at' => now()->addDay(), 'ends_at' => now()->addDay()->addHour()]);
+    Event::factory()->published()->create(['location_type' => 'offline', 'starts_at' => now()->addDay(), 'ends_at' => now()->addDay()->addHour()]);
+
+    $this->get(route('events.index', ['location' => 'online']))->assertInertia(fn ($p) => $p
+        ->has('events.data', 1)
+        ->where('events.data.0.id', $online->id)
+        ->where('filters.location', 'online')
+        ->where('locationTypes.1', ['value' => 'online', 'label' => 'Daring']));
+    $this->get(route('events.index', ['location' => 'x']))->assertInertia(fn ($p) => $p->has('events.data', 2)->where('filters.location', ''));
 });
 
 it('links events to communities and shows them on the events tab', function () {
@@ -52,13 +80,16 @@ it('orders the community events tab upcoming first then past', function () {
         ->where('events.data.2.id', $recent->id)->where('events.data.3.id', $old->id));
 });
 
-it('orders upcoming ascending and past descending and filters by community and search', function () {
+it('orders upcoming ascending and searches, without community filter or labels', function () {
     $c = Community::factory()->create();
     $b = Event::factory()->published()->create(['title' => 'Bakti Sosial', 'starts_at' => now()->addDays(3), 'ends_at' => now()->addDays(3)->addHour()]);
     $a = Event::factory()->published()->create(['title' => 'Reuni Akbar', 'starts_at' => now()->addDay(), 'ends_at' => now()->addDay()->addHour()]);
     $a->syncCommunities([$c->id]);
-    $this->get(route('events.index'))->assertInertia(fn ($p) => $p->where('events.data.0.id', $a->id)->where('events.data.1.id', $b->id)->where('tab', 'upcoming'));
-    $this->get(route('events.index', ['community' => $c->slug]))->assertInertia(fn ($p) => $p->has('events.data', 1));
+    $this->get(route('events.index'))->assertInertia(fn ($p) => $p->where('events.data.0.id', $a->id)->where('events.data.1.id', $b->id)->where('filters.status', 'upcoming'));
+    $this->get(route('events.index'))->assertInertia(fn ($p) => $p->missing('communities')->missing('filters.community')->missing('events.data.0.communities'));
+    // The old ?community= parameter is ignored.
+    $this->get(route('events.index', ['community' => $c->slug]))->assertInertia(fn ($p) => $p->has('events.data', 2));
+    $this->get(route('communities.show', [$c, 'tab' => 'events']))->assertInertia(fn ($p) => $p->has('events.data', 1)->missing('events.data.0.communities'));
     $this->get(route('events.index', ['search' => 'bakti']))->assertInertia(fn ($p) => $p->has('events.data', 1)->where('events.data.0.id', $b->id));
 });
 

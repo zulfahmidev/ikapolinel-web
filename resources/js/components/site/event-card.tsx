@@ -25,7 +25,7 @@ export function useEventSchedule() {
               });
 }
 
-/** Event teaser: date box, title, time, place, community labels. The whole card is the link. */
+/** Event teaser: date box, title, time, place. The whole card is the link. */
 export function EventCard({
     event,
     className,
@@ -85,13 +85,6 @@ export function EventCard({
                     />
                     <span className="line-clamp-1">{place}</span>
                 </p>
-                {event.communities.length > 0 && (
-                    <p className="line-clamp-1 text-sm font-medium text-ink">
-                        {event.communities
-                            .map((community) => community.name)
-                            .join(' · ')}
-                    </p>
-                )}
             </div>
         </Card>
     );

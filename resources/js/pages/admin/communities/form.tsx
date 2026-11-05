@@ -10,14 +10,23 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import admin from '@/routes/admin';
 import { show as communityShow } from '@/routes/communities';
+import type { Option } from '@/types';
 
 type CommunityData = {
     id: number;
     name: string;
     slug: string;
+    community_category_id: number | null;
     summary: string;
     content: string;
     contact_email: string | null;
@@ -29,12 +38,14 @@ type CommunityData = {
 
 type Props = {
     community: CommunityData | null;
+    categories: Option[];
     socialNetworks: string[];
 };
 
 type FormData = {
     name: string;
     slug: string;
+    community_category_id: number | null;
     summary: string;
     content: string;
     contact_email: string;
@@ -48,11 +59,16 @@ type FormData = {
 
 const SUMMARY_MAX = 300;
 
-export default function CommunityForm({ community, socialNetworks }: Props) {
+export default function CommunityForm({
+    community,
+    categories,
+    socialNetworks,
+}: Props) {
     const { t } = useLaravelReactI18n();
     const form = useForm<FormData>({
         name: community?.name ?? '',
         slug: community?.slug ?? '',
+        community_category_id: community?.community_category_id ?? null,
         summary: community?.summary ?? '',
         content: community?.content ?? '',
         contact_email: community?.contact_email ?? '',
@@ -170,6 +186,54 @@ export default function CommunityForm({ community, socialNetworks }: Props) {
                                 help: t('admin.communities.slug_help'),
                                 className: 'h-11 font-mono text-sm md:h-9',
                             })}
+                            <div className="grid gap-2">
+                                <Label htmlFor="community_category_id">
+                                    {t('admin.communities.fields.category')}
+                                </Label>
+                                <Select
+                                    value={
+                                        form.data.community_category_id
+                                            ? String(
+                                                  form.data
+                                                      .community_category_id,
+                                              )
+                                            : ''
+                                    }
+                                    onValueChange={(value) =>
+                                        form.setData(
+                                            'community_category_id',
+                                            Number(value),
+                                        )
+                                    }
+                                >
+                                    <SelectTrigger
+                                        id="community_category_id"
+                                        className="h-11 w-full md:h-9"
+                                        aria-invalid={
+                                            !!errors.community_category_id
+                                        }
+                                    >
+                                        <SelectValue
+                                            placeholder={t(
+                                                'admin.communities.choose_category',
+                                            )}
+                                        />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {categories.map((category) => (
+                                            <SelectItem
+                                                key={category.value}
+                                                value={String(category.value)}
+                                            >
+                                                {category.label}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                                <InputError
+                                    message={errors.community_category_id}
+                                />
+                            </div>
                             <div className="grid gap-2">
                                 <div className="flex items-center justify-between gap-2">
                                     <Label htmlFor="summary">

@@ -7,7 +7,6 @@ export type NewsCardData = {
     cover_url: string | null;
     published_at: string | null;
     category: { name: string; slug: string } | null;
-    communities: { name: string; slug: string }[];
 };
 
 /** Public card shape of a community (Community::toCardArray). */
@@ -17,6 +16,8 @@ export type CommunityCardData = {
     slug: string;
     summary: string;
     profile_photo_url: string | null;
+    cover_url: string | null;
+    category: { name: string; slug: string } | null;
 };
 
 /** Public card shape of an event (Event::toCardArray). */
@@ -30,7 +31,6 @@ export type EventCardData = {
     has_ended: boolean;
     location_type: 'offline' | 'online' | 'hybrid';
     location_name: string | null;
-    communities: { name: string; slug: string }[];
 };
 
 /** Public card shape of a job vacancy (JobVacancy::toCardArray). */

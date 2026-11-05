@@ -4,14 +4,24 @@ use App\Models\Community;
 use App\Models\News;
 use App\Models\NewsCategory;
 
-it('lists only published news and filters by community', function () {
+it('lists only published news without any community filter or labels', function () {
     $c = Community::factory()->create();
     News::factory()->published()->create()->syncCommunities([$c->id]);
     News::factory()->published()->create();
     News::factory()->create(['status' => 'draft']);
     News::factory()->published()->create(['published_at' => now()->addDay()]);
-    $this->get(route('news.index'))->assertInertia(fn ($p) => $p->component('public/news/index')->has('news.data', 2));
-    $this->get(route('news.index', ['community' => $c->slug]))->assertInertia(fn ($p) => $p->has('news.data', 1));
+    $this->get(route('news.index'))->assertInertia(fn ($p) => $p->component('public/news/index')->has('news.data', 2)
+        ->missing('communities')->missing('filters.community')->missing('news.data.0.communities'));
+    // The old ?community= parameter is ignored.
+    $this->get(route('news.index', ['community' => $c->slug]))->assertInertia(fn ($p) => $p->has('news.data', 2));
+});
+
+it('keeps community labels off cards in related news and on the home page', function () {
+    $c = Community::factory()->create();
+    $news = News::factory()->published()->create();
+    News::factory()->published()->create()->syncCommunities([$c->id]);
+    $this->get(route('news.show', $news))->assertInertia(fn ($p) => $p->missing('related.0.communities'));
+    $this->get(route('home'))->assertInertia(fn ($p) => $p->missing('latestNews.0.communities'));
 });
 
 it('404s for draft news detail', fn () => $this->get(route('news.show', News::factory()->create(['status' => 'draft'])))->assertNotFound());

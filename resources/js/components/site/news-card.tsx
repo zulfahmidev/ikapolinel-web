@@ -8,17 +8,11 @@ import type { NewsCardData } from '@/types';
 
 type NewsCardProps = {
     news: NewsCardData;
-    /** Hide community labels (e.g. on that community's own page). */
-    showCommunities?: boolean;
     className?: string;
 };
 
-/** News teaser: cover, category, date, title, excerpt, community labels. The whole card is the link. */
-export function NewsCard({
-    news,
-    showCommunities = true,
-    className,
-}: NewsCardProps) {
+/** News teaser: cover, category, date, title, excerpt. The whole card is the link. */
+export function NewsCard({ news, className }: NewsCardProps) {
     return (
         <Card
             interactive
@@ -63,13 +57,6 @@ export function NewsCard({
                     </Link>
                 </h3>
                 <p className="line-clamp-3 text-body">{news.excerpt}</p>
-                {showCommunities && news.communities.length > 0 && (
-                    <p className="mt-auto line-clamp-1 pt-1 text-sm font-medium text-ink">
-                        {news.communities
-                            .map((community) => community.name)
-                            .join(' · ')}
-                    </p>
-                )}
             </div>
         </Card>
     );

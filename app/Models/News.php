@@ -99,8 +99,7 @@ class News extends Model
     }
 
     /**
-     * Public card shape used by <NewsCard>; needs `category` and
-     * `communities` loaded.
+     * Public card shape used by <NewsCard>; needs `category` loaded.
      *
      * @return array<string, mixed>
      */
@@ -114,7 +113,16 @@ class News extends Model
             'cover_url' => $this->coverUrl(),
             'published_at' => $this->published_at?->toIso8601String(),
             'category' => $this->category ? ['name' => $this->category->name, 'slug' => $this->category->slug] : null,
-            'communities' => $this->communities->map(fn (Community $c) => ['name' => $c->name, 'slug' => $c->slug])->values()->all(),
         ];
+    }
+
+    /**
+     * Linked communities as {name, slug} links (detail page only).
+     *
+     * @return list<array{name: string, slug: string}>
+     */
+    public function communityLinks(): array
+    {
+        return array_values($this->communities->map(fn (Community $c) => ['name' => $c->name, 'slug' => $c->slug])->all());
     }
 }

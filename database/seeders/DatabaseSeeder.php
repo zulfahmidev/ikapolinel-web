@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             SettingSeeder::class,
             MajorSeeder::class,
             StudyProgramSeeder::class,
+            CommunityCategorySeeder::class,
         ]);
     }
 }

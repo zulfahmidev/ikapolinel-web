@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\AlumniApplicationController;
 use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\CommunityCategoryController;
 use App\Http\Controllers\Admin\CommunityController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EventController;
@@ -25,6 +26,7 @@ Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.'
     Route::resource('news', NewsController::class)->except('show');
     Route::resource('news-categories', NewsCategoryController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::resource('communities', CommunityController::class)->except('show');
+    Route::resource('community-categories', CommunityCategoryController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::resource('events', EventController::class)->except('show');
     Route::resource('jobs', JobVacancyController::class)->except('show')->parameters(['jobs' => 'jobVacancy']);
     Route::post('uploads/images', [UploadController::class, 'storeImage'])->name('uploads.images.store');

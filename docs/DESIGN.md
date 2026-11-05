@@ -70,7 +70,7 @@ Website resmi IKAPNL sebagai pusat informasi dan jejaring alumni Politeknik Nege
 
 ### 3.2 Identitas
 
-- **Logo**: lambang Politeknik Negeri Lhokseumawe (perisai kuning) diikuti nama dua baris — **IKATAN ALUMNI** (besar, tebal) dan **POLITEKNIK NEGERI LHOKSEUMAWE** (kecil) — dengan huruf kapital. Tampil di navbar, menu ponsel, halaman autentikasi, dan footer (teks putih di atas hitam arang). Logo menautkan ke beranda.
+- **Logo**: lambang Politeknik Negeri Lhokseumawe (perisai kuning) diikuti nama dua baris — **IKATAN ALUMNI** (besar, tebal) dan **POLITEKNIK NEGERI LHOKSEUMAWE** (kecil) — dengan huruf kapital. Tampil di navbar, menu ponsel, bagian atas kartu halaman autentikasi, dan footer (teks putih di atas hitam arang). Logo menautkan ke beranda.
 - Sidebar admin memakai lambang yang sama dengan teks "IKAPNL / Admin Panel".
 - **Favicon** dan ikon layar utama (Apple touch icon, berlatar putih) memakai lambang yang sama.
 
@@ -101,8 +101,8 @@ Prinsip:
 | Navbar | Putih, border bawah | Menu `ink` | Menu aktif: garis bawah kuning 2px |
 | Hero beranda | Foto kampus dengan lapisan hitam arang ±70% | Judul putih, subjudul `surface` | Kata kunci kuning; satu tombol kuning; angka statistik dengan garis kiri kuning |
 | Section halaman | Bergantian putih dan `surface` | Judul `ink`, paragraf `body` | Garis aksen kuning 40×4px di atas judul |
-| Section ajakan (CTA) | Kuning | `ink` | Tombol hitam arang |
-| Footer | Hitam arang | Teks `surface`, judul kolom kuning; di bawah logo tertulis "Mari tumbuh dengan terhubung sesama Alumni Politeknik Negeri Lhokseumawe" | Hover tautan: kuning |
+| Section ajakan (CTA) | Kuning | `ink` | Tombol hitam arang dan tombol bergaris hitam |
+| Footer | Hitam arang | Teks `surface`, judul kolom kuning. Kolom logo: tagline "Mari tumbuh dengan terhubung sesama Alumni Politeknik Negeri Lhokseumawe" dan empat ikon media sosial bulat (Instagram, Facebook, X, LinkedIn) yang membuka akun IKAPNL di tab baru. Lalu tiga kolom: **Navigasi** (menu utama), **Komunitas** (5 komunitas terbaru + "Lihat semua"), **Kontak** (email admin + "Lhokseumawe, Aceh") | Hover tautan: kuning |
 | Tombol utama | Kuning | `ink` | Hover `primary-dark`; disabled `surface` + teks `body` |
 | Tombol sekunder | Hitam arang | Putih | Hover `body` |
 | Tombol outline | Transparan, border `ink` | `ink` | Hover latar `surface` |
@@ -160,7 +160,7 @@ Kombinasi yang dilarang karena kontras rendah: teks putih di atas kuning (±1,6:
 | Bagian | Ponsel | Tablet (`md`) | Desktop (`lg`+) |
 |---|---|---|---|
 | Navbar situs | Logo + ☰ membuka `Drawer` | Sama dengan ponsel | Menu lengkap + avatar |
-| Beranda | Hero setinggi layar, statistik 2×2; 1 kolom; berita & acara berupa carousel geser | Grid 2 kolom | Statistik 4 kolom; grid 3–4 kolom |
+| Beranda | Hero setinggi layar, statistik 2×2; 1 kolom; berita & acara berupa carousel geser | Grid 2 kolom | Statistik 4 kolom; berita, acara & komunitas 3 kolom; lowongan 2 kolom |
 | Daftar berita & komunitas | 1 kolom | 2 kolom | 3 kolom |
 | Daftar acara | 1 kolom | 2 kolom | 2 kolom |
 | Daftar lowongan | 1 kolom; filter di `Drawer` | 2 kolom; filter di `Drawer` | Filter di kiri + 2 kolom |
@@ -190,14 +190,17 @@ Website hanya bertampilan terang, tidak mengikuti mode gelap sistem operasi, dan
    - **Lowongan Aktif** — lowongan yang sedang dibuka.
    - **Acara Tahunan** — acara terbit yang dimulai pada tahun berjalan.
    - **Komunitas** — jumlah komunitas.
-2. **Berita Terbaru** (3), **Acara Terdekat** (3), **Lowongan Terbaru** (4), **Komunitas Alumni** (6) — masing-masing dengan tautan "Lihat semua"; section tanpa isi tidak ditampilkan. Latar bergantian putih/`surface`.
-3. **Section ajakan** kuning dengan tombol hitam: ke registrasi (tamu), Profil Saya (pengguna), atau Direktori Alumni (alumni terverifikasi).
+2. **Berita Terbaru** (3), **Acara Terdekat** (3), **Lowongan Terbaru** (4, dalam 2 kolom × 2 baris), **Komunitas Alumni** (6) — masing-masing dengan tautan "Lihat semua"; section tanpa isi tidak ditampilkan. Latar bergantian putih/`surface`.
+3. **Section ajakan** kuning, tersusun dari atas ke bawah di tengah: judul ajakan "Bergabunglah dengan Jejaring Alumni PNL", subjudul tentang manfaat bergabung, tiga poin manfaat berikon (Direktori alumni terverifikasi, Info lowongan kerja, Acara & komunitas alumni), lalu dua tombol:
+   - Tombol hitam: **Bergabung Sekarang** ke registrasi (tamu) atau **Verifikasi Status Alumni** ke Profil Saya (pengguna belum terverifikasi); tidak tampil untuk alumni terverifikasi.
+   - Tombol bergaris hitam **Lihat Alumni** ke `/alumni` (menjadi tombol hitam bagi alumni terverifikasi).
 
 ### 4.2 Berita (`/news`, `/news/{slug}`)
 
 - Field: judul, slug, ringkasan (maks. 300), konten rich text, gambar sampul, kategori (opsional), komunitas terkait (opsional, bisa lebih dari satu), status `draft`/`published`, tanggal terbit.
 - Berita tampil di publik bila `published` dan tanggal terbitnya sudah lewat. Terbit tanpa tanggal → tanggal terbit = saat itu. Tanggal di masa depan → berita terjadwal.
-- Daftar: filter kategori & komunitas, pencarian judul, grid 1/2/3 kolom, 12 per halaman, terbaru di atas.
+- Daftar: filter kategori, pencarian judul, grid 1/2/3 kolom, 12 per halaman, terbaru di atas.
+- Kartu: sampul, kategori, tanggal terbit, judul, ringkasan (tanpa informasi komunitas).
 - Detail: kategori, tanggal terbit, judul, ringkasan, sampul, konten, label komunitas (tautan ke komunitasnya), dan 3 berita terkait dari kategori yang sama (atau berita terbaru bila tanpa kategori). Draf → 404.
 - Berita yang terkait komunitas juga tampil di halaman setiap komunitas tersebut.
 
@@ -205,19 +208,24 @@ Website hanya bertampilan terang, tidak mengikuti mode gelap sistem operasi, dan
 
 - Field: judul, slug, deskripsi rich text, gambar sampul, waktu mulai & selesai (selesai harus setelah mulai), tipe lokasi `offline`/`online`/`hybrid`, nama tempat, alamat, tautan acara daring, tautan pendaftaran eksternal (opsional), komunitas terkait, status `draft`/`published`.
 - Nama tempat & alamat hanya untuk luring/hibrida, tautan daring hanya untuk daring/hibrida; semuanya opsional.
-- Daftar: tab **Akan Datang** (belum selesai, termasuk yang sedang berlangsung; terdekat di atas) dan **Sudah Lewat** (terbaru di atas), filter komunitas, pencarian judul.
-- Kartu: kotak tanggal, judul, jam (WIB), lokasi, label komunitas.
+- Daftar: satu baris berisi pencarian judul dan dua dropdown (di ponsel bertumpuk), lalu grid 1/2 kolom:
+  - **Status**: **Akan datang** (bawaan; belum selesai, termasuk yang sedang berlangsung; terdekat di atas), **Sedang berlangsung** (sudah mulai dan belum selesai), **Sudah lewat** (terbaru di atas).
+  - **Tipe lokasi**: semua, Luring, Daring, Hibrida.
+  - Filter tersimpan di URL (`?status=past&location=online&search=…`; status bawaan tidak ditulis); nilai yang tidak dikenal diabaikan. Tombol "Hapus filter" muncul bila ada filter aktif.
+- Kartu: kotak tanggal, judul, jam (WIB), lokasi (tanpa informasi komunitas).
 - Detail: sampul, kotak tanggal, judul, penanda "Sedang berlangsung", deskripsi, label komunitas, dan kartu info (tanggal, jam, lokasi, tautan daring, tombol **Daftar**). Setelah acara selesai muncul keterangan "Acara ini sudah selesai" dan tombol daftar/tautan daring disembunyikan. Draf → 404.
 
 ### 4.4 Komunitas (`/communities`, `/communities/{slug}`)
 
-- Field: nama, slug, foto profil (1:1), gambar sampul (3:1), deskripsi singkat (maks. 300), konten profil rich text (opsional), email & telepon kontak, tautan media sosial (website, Instagram, Facebook, X, LinkedIn, YouTube, TikTok).
+- Field: nama, slug, kategori (wajib, satu per komunitas), foto profil (1:1), gambar sampul (3:1), deskripsi singkat (maks. 300), konten profil rich text (opsional), email & telepon kontak, tautan media sosial (website, Instagram, Facebook, X, LinkedIn, YouTube, TikTok).
 - Tidak ada status draft: komunitas langsung tampil setelah disimpan.
-- Daftar: kartu foto profil + nama + deskripsi singkat (grid 1/2/3 kolom).
-- Detail: sampul, foto profil bulat menumpuk di tepi sampul, nama, deskripsi singkat, lalu `Tabs`:
+- Kategori dikelola admin (bawaan: Jurusan, Regional, Profesional). Komunitas tanpa kategori (dibuat sebelum ada kategori, atau kategorinya dihapus) tetap tampil.
+- Daftar: satu baris berisi pencarian nama komunitas dan dropdown **Kategori** ("Semua kategori" lalu setiap kategori urut abjad; di ponsel bertumpuk). Filter tersimpan di URL (`?category=regional&search=…`); slug yang tidak dikenal diabaikan. Tombol "Hapus filter" muncul bila ada filter aktif; tanpa hasil menampilkan `EmptyState` "Tidak ada komunitas yang cocok". Di bawahnya kartu komunitas (grid 1/2/3 kolom): sampul 3:1 (hitam arang bila kosong), foto profil bulat menumpuk di tepi bawah sampul, nama, deskripsi singkat (maks. 2 baris), lalu label kategori. Kartu yang sama dipakai di beranda.
+- Detail: sampul, foto profil bulat menumpuk di tepi sampul, label kategori (tautan ke daftar yang tersaring kategori itu), nama, deskripsi singkat, lalu `Tabs`:
   - **Profil** (default) — konten profil + kartu kontak & media sosial.
-  - **Berita** (dengan jumlah) — berita terkait, terbaru di atas.
-  - **Acara** (dengan jumlah) — acara akan datang di atas, lalu yang sudah lewat.
+  - **Berita** (dengan jumlah seluruh berita) — pencarian judul dan dropdown kategori (seperti halaman Berita), lalu berita terkait, terbaru di atas.
+  - **Acara** (dengan jumlah seluruh acara) — pencarian judul, dropdown status (bawaan "Semua status": acara akan datang di atas, lalu yang sudah lewat; atau Akan datang / Sedang berlangsung / Sudah lewat) dan tipe lokasi, lalu daftar acara.
+  - Filter tiap tab tersimpan di URL dengan awalan (`news_search`, `news_category`, `events_search`, `events_status`, `events_location`) dan tetap berlaku saat berpindah tab; tombol "Hapus filter" muncul bila ada filter aktif, dan hasil kosong menampilkan `EmptyState` "Tidak ada berita/acara yang cocok…".
   - Tab kosong menampilkan `EmptyState`.
 - Komunitas yang dihapus disembunyikan; berita & acaranya tetap ada, hanya kaitannya tidak ditampilkan.
 
@@ -231,7 +239,7 @@ Website hanya bertampilan terang, tidak mengikuti mode gelap sistem operasi, dan
 
 ### 4.6 Tentang (`/about`)
 
-Halaman statis: pengenalan IKAPNL, empat poin (jejaring alumni, verifikasi sesama alumni, acara & komunitas, kabar & lowongan), dan tombol bergabung. Ditautkan dari footer.
+Halaman statis: pengenalan IKAPNL, empat poin (jejaring alumni, verifikasi sesama alumni, acara & komunitas, kabar & lowongan), dan tombol bergabung. Ditautkan dari menu utama (navbar, menu ponsel, footer).
 
 ---
 
@@ -242,10 +250,11 @@ Halaman statis: pengenalan IKAPNL, empat poin (jejaring alumni, verifikasi sesam
 - Registrasi dengan nama, email, dan password, lalu verifikasi email.
 - Setelah login, registrasi, atau verifikasi email, pengguna diarahkan ke **Profil Saya** (`/profile`). Tidak ada halaman dashboard pengguna.
 - Lupa password lewat email reset.
+- Halaman autentikasi (login, registrasi, lupa/reset password, verifikasi email, konfirmasi password) tanpa navbar: satu kartu di tengah latar `surface` berisi logo (menautkan ke beranda) dipisah garis tipis, garis aksen kuning, judul, deskripsi, lalu form; teks hak cipta di bawah kartu.
 
 ### 5.2 Navigasi saat login
 
-- Menu utama: Berita, Acara, Komunitas, Lowongan, Alumni. Menu Alumni membuka direktori untuk alumni terverifikasi dan halaman ajakan untuk lainnya.
+- Menu utama: Berita, Acara, Komunitas, Lowongan, Alumni, Tentang. Menu Alumni membuka direktori untuk alumni terverifikasi dan halaman ajakan untuk lainnya.
 - Menu akun (dropdown avatar di desktop, `Drawer` di ponsel): Profil Saya, Permintaan Rekomendasi (untuk alumni terverifikasi atau siapa pun yang punya permintaan menunggu), Pengaturan, Admin Panel (admin), Keluar.
 - **Bulatan merah** (`destructive`, 10px, cincin putih, tanpa angka) muncul di avatar navbar, menu "Permintaan Rekomendasi", dan tombol ☰ bila pengguna memiliki permintaan rekomendasi yang menunggu dan belum kedaluwarsa. Hilang otomatis setelah semuanya direspons atau kedaluwarsa. Teks untuk pembaca layar: "Ada permintaan rekomendasi yang menunggu tanggapan Anda". Tidak realtime — diperbarui saat berpindah halaman.
 
@@ -412,7 +421,7 @@ Status permintaan rekomendasi: `pending` → `approved` (Rekomendasikan) | `skip
 
 ## 8. Admin Panel (`/admin`)
 
-Hanya untuk admin & superadmin. Layout: sidebar (Dashboard; **Konten**: Berita, Kategori, Acara, Komunitas, Lowongan; **Alumni**: Pengajuan (dengan badge jumlah yang menunggu), Pengguna; **Master**: Jurusan, Prodi; **Sistem**: Pengaturan, Kelola Admin*, Audit Trail*; "Ke situs"), header dengan breadcrumb & menu akun. `*` khusus superadmin.
+Hanya untuk admin & superadmin. Layout: sidebar (Dashboard; **Konten**: Berita, Kategori Berita, Acara, Komunitas, Kategori Komunitas, Lowongan; **Alumni**: Pengajuan (dengan badge jumlah yang menunggu), Pengguna; **Master**: Jurusan, Prodi; **Sistem**: Pengaturan, Kelola Admin*, Audit Trail*; "Ke situs"), header dengan breadcrumb & menu akun. `*` khusus superadmin.
 
 ### 8.1 Pola halaman
 
@@ -427,9 +436,10 @@ Hanya untuk admin & superadmin. Layout: sidebar (Dashboard; **Konten**: Berita, 
 |---|---|
 | Dashboard | Kartu: alumni terverifikasi, pengajuan menunggu, pengguna terdaftar (+ jumlah admin), berita (+ yang terbit), acara akan datang, lowongan dibuka. Dua grafik batang: pendaftaran akun per bulan dan verifikasi alumni per bulan (6 bulan terakhir; nilai bulan terakhir ditampilkan, tooltip saat hover/ketuk) |
 | Berita | Filter status & kategori; status Terbit/Draf/Terjadwal |
-| Kategori | Nama & slug; menghapus kategori membuat beritanya tanpa kategori |
+| Kategori Berita | Nama & slug; menghapus kategori membuat beritanya tanpa kategori |
 | Acara | Filter waktu (akan datang/sudah lewat) & status |
-| Komunitas | Foto, nama, jumlah berita |
+| Komunitas | Foto, nama, kategori, jumlah berita; filter kategori. Form: dropdown kategori wajib |
+| Kategori Komunitas | Nama & slug, jumlah komunitas; menghapus kategori membuat komunitasnya tanpa kategori |
 | Lowongan | Filter status (Draf/Terbit/Ditutup); penanda "Kedaluwarsa" bila lewat batas waktu |
 | Pengajuan | Pengajuan `pending` (terlama di atas): pemohon, prodi & angkatan, progres rekomendasi, tanggal pengajuan. Klik baris → panel detail: data Pendidikan di PNL, NIM + penanda NIM duplikat, perekomendasi beserta statusnya, riwayat, tombol Verifikasi / Tolak |
 | Pengguna | Pencarian nama/email/username, filter status alumni (belum terverifikasi juga mencakup yang belum mengisi Pendidikan di PNL). Detail: profil lengkap, Pendidikan di PNL, perekomendasi pengajuan saat ini, pengalaman kerja, **Riwayat** (audit pengguna & profil alumninya), tombol Verifikasi / Tolak / Cabut sesuai status |
@@ -455,7 +465,7 @@ Catatan sederhana siapa melakukan apa, terhadap data apa, dan kapan — hanya un
 | Area | Aksi | Keterangan |
 |---|---|---|
 | Berita, acara, lowongan | `created`, `updated`, `deleted`, `published`, `unpublished` | `updated`: daftar field yang berubah |
-| Komunitas, kategori berita, jurusan, prodi | `created`, `updated`, `deleted` | `updated`: daftar field yang berubah |
+| Komunitas, kategori berita, kategori komunitas, jurusan, prodi | `created`, `updated`, `deleted` | `updated`: daftar field yang berubah |
 | Pengguna & role | `admin_granted`, `admin_revoked` | — |
 | Verifikasi alumni | `application_submitted`, `auto_verified`, `admin_verified`, `admin_rejected`, `revoked` | Catatan admin (opsional) |
 | Pengaturan | `setting.updated` | Key, nilai lama → baru |
@@ -476,6 +486,7 @@ users 1──1 alumni_profiles ──* recommendation_requests *──1 users (p
 alumni_profiles *──1 majors, *──1 study_programs;  majors 1──* study_programs
 news *──1 news_categories
 news, events *──* communities            (community_posts)
+communities *──1 community_categories
 settings, audit_logs
 ```
 
@@ -493,7 +504,8 @@ settings, audit_logs
 | `audit_logs` | actor_id, action, subject_type, subject_id, properties (json kecil), ip_address, created_at |
 | `news_categories` | name, slug |
 | `news` | title, slug, excerpt (300), content, cover_path, news_category_id, author_id, status, published_at, soft delete |
-| `communities` | name, slug, profile_photo_path, cover_path, summary (300), content, contact_email, contact_phone, social_links, created_by, soft delete |
+| `community_categories` | name, slug |
+| `communities` | name, slug, community_category_id, profile_photo_path, cover_path, summary (300), content, contact_email, contact_phone, social_links, created_by, soft delete |
 | `community_posts` | community_id, post_type (`news`, `event`), post_id; unik per (komunitas, jenis, postingan) |
 | `events` | title, slug, description, cover_path, starts_at, ends_at, location_type, location_name, location_address, online_url, registration_url, status, created_by, soft delete |
 | `job_vacancies` | title, slug, company_name, company_logo_path, location, employment_type, work_arrangement, salary_min, salary_max, description, apply_url, apply_email, deadline, status, created_by, soft delete |

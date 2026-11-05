@@ -25,6 +25,7 @@ import type { EventCardData } from '@/types';
 type Props = {
     event: EventCardData & {
         description: string;
+        communities: { name: string; slug: string }[];
         location_address: string | null;
         online_url: string | null;
         registration_url: string | null;

@@ -2,9 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\LocationType;
 use App\Models\Community;
+use App\Models\CommunityCategory;
 use App\Models\Event;
 use App\Models\News;
+use App\Models\NewsCategory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -14,9 +18,16 @@ class CommunityController extends Controller
     /** Tabs on the community page. */
     public const TABS = ['profile', 'news', 'events'];
 
-    public function index(): Response
+    public function index(Request $request): Response
     {
+        $categories = CommunityCategory::query()->orderBy('name')->get(['id', 'name', 'slug']);
+        $category = $categories->firstWhere('slug', $request->query('category'));
+        $search = trim((string) $request->query('search', ''));
+
         $communities = Community::query()
+            ->with('category:id,name,slug')
+            ->when($category, fn ($q, CommunityCategory $category) => $q->where('community_category_id', $category->id))
+            ->when($search !== '', fn ($q) => $q->where('name', 'like', '%'.addcslashes($search, '%_\\').'%'))
             ->orderBy('name')
             ->paginate(12)
             ->withQueryString()
@@ -24,16 +35,28 @@ class CommunityController extends Controller
 
         return Inertia::render('public/communities/index', [
             'communities' => $communities,
+            'categories' => $categories->map(fn (CommunityCategory $c) => ['value' => $c->slug, 'label' => $c->name]),
+            'filters' => ['category' => $category->slug ?? '', 'search' => $search],
         ]);
     }
 
     public function show(Request $request, Community $community): Response
     {
+        $community->load('category:id,name,slug');
         $tab = in_array($request->query('tab'), self::TABS, true) ? $request->query('tab') : 'profile';
+
+        // Each tab has its own prefixed filters so both lists can live on one page.
+        $newsSearch = trim((string) $request->query('news_search', ''));
+        $newsCategory = trim((string) $request->query('news_category', ''));
+        $eventsSearch = trim((string) $request->query('events_search', ''));
+        $eventsStatus = in_array($request->query('events_status'), EventController::STATUSES, true) ? $request->query('events_status') : '';
+        $eventsLocation = LocationType::tryFrom((string) $request->query('events_location', ''));
 
         $news = $community->news()
             ->published()
-            ->with(['category:id,name,slug', 'communities:id,name,slug'])
+            ->with('category:id,name,slug')
+            ->when($newsCategory !== '', fn ($q) => $q->whereHas('category', fn (Builder $q) => $q->where('slug', $newsCategory)))
+            ->when($newsSearch !== '', fn ($q) => $q->where('title', 'like', '%'.addcslashes($newsSearch, '%_\\').'%'))
             ->latest('published_at')
             ->latest('news.id')
             ->paginate(12, pageName: 'news_page')
@@ -42,8 +65,12 @@ class CommunityController extends Controller
 
         $events = $community->events()
             ->published()
-            ->upcomingThenPast()
-            ->with('communities:id,name,slug')
+            ->when($eventsStatus === '', fn ($q) => $q->upcomingThenPast())
+            ->when($eventsStatus === 'upcoming', fn ($q) => $q->upcoming())
+            ->when($eventsStatus === 'ongoing', fn ($q) => $q->ongoing())
+            ->when($eventsStatus === 'past', fn ($q) => $q->past())
+            ->when($eventsLocation, fn ($q, LocationType $type) => $q->where('location_type', $type))
+            ->when($eventsSearch !== '', fn ($q) => $q->where('title', 'like', '%'.addcslashes($eventsSearch, '%_\\').'%'))
             ->paginate(12, pageName: 'events_page')
             ->withQueryString()
             ->through(fn (Event $event) => $event->toCardArray());
@@ -62,6 +89,19 @@ class CommunityController extends Controller
             'tab' => $tab,
             'news' => $news,
             'events' => $events,
+            // Tab badges count everything, regardless of the filters.
+            'counts' => [
+                'news' => $community->news()->published()->count(),
+                'events' => $community->events()->published()->count(),
+            ],
+            'filters' => [
+                'news' => ['search' => $newsSearch, 'category' => $newsCategory],
+                'events' => ['search' => $eventsSearch, 'status' => $eventsStatus, 'location' => $eventsLocation->value ?? ''],
+            ],
+            'newsCategories' => NewsCategory::query()->orderBy('name')->get(['name', 'slug'])
+                ->map(fn (NewsCategory $c) => ['value' => $c->slug, 'label' => $c->name]),
+            'locationTypes' => collect(LocationType::cases())
+                ->map(fn (LocationType $type) => ['value' => $type->value, 'label' => __('enums.location_type.'.$type->value)]),
         ]);
     }
 }

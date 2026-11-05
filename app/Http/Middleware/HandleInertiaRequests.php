@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Enums\AlumniStatus;
 use App\Models\AlumniProfile;
+use App\Models\Community;
 use App\Models\RecommendationRequest;
 use App\Models\Role;
 use App\Models\User;
@@ -55,6 +56,14 @@ class HandleInertiaRequests extends Middleware
             'admin' => fn () => $request->routeIs('admin.*') && $request->user()?->isAdmin()
                 ? ['pending_applications_count' => AlumniProfile::query()->where('status', AlumniStatus::Pending)->count()]
                 : null,
+            // Site footer: latest communities and the admin contact. Null on
+            // admin pages, which have no site footer.
+            'footer' => fn () => $request->routeIs('admin.*') ? null : [
+                'communities' => Community::query()->latest()->limit(5)->get(['name', 'slug'])
+                    ->map(fn (Community $community) => ['name' => $community->name, 'slug' => $community->slug])
+                    ->all(),
+                'contact_email' => config('mail.from.address'),
+            ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

@@ -1,6 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import { useLaravelReactI18n } from 'laravel-react-i18n';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Briefcase, CalendarDays, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/site/button';
 import { CommunityCard } from '@/components/site/community-card';
@@ -24,6 +24,13 @@ import type {
     JobCardData,
     NewsCardData,
 } from '@/types';
+
+/** Benefits listed in the yellow call-to-action section. */
+const ctaBenefits = [
+    { title: 'home.cta.benefits.directory', icon: Users },
+    { title: 'home.cta.benefits.jobs', icon: Briefcase },
+    { title: 'home.cta.benefits.events', icon: CalendarDays },
+];
 
 type Props = {
     latestNews: NewsCardData[];
@@ -79,7 +86,7 @@ function HomeSection({
 
 /** Phones: horizontal snap carousel; from `md`: a grid. */
 const carousel =
-    '-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 *:w-[85%] *:shrink-0 *:snap-start md:mx-0 md:grid md:overflow-visible md:px-0 md:pb-0 md:*:w-auto';
+    '-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 *:w-[85%] *:shrink-0 *:snap-start md:mx-0 md:grid md:overflow-visible md:px-0 md:pb-0 md:*:w-auto';
 
 export default function Home({
     latestNews,
@@ -192,7 +199,7 @@ export default function Home({
                     href={jobsIndex.url()}
                     tone="white"
                 >
-                    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+                    <div className="grid gap-4 md:grid-cols-2">
                         {latestJobs.map((job) => (
                             <JobCard key={job.id} job={job} />
                         ))}
@@ -219,33 +226,55 @@ export default function Home({
             )}
 
             <section className="bg-primary">
-                <Container className="flex flex-col items-start gap-6 py-12 md:flex-row md:items-center md:justify-between md:py-16">
-                    <div className="max-w-2xl">
-                        <h2 className="text-2xl font-extrabold tracking-tight text-ink md:text-3xl">
-                            {t('home.cta.title')}
-                        </h2>
-                        <p className="mt-2 text-ink">{t('home.cta.text')}</p>
-                    </div>
-                    <Button
-                        asChild
-                        size="lg"
-                        variant="dark"
-                        className="shrink-0"
-                    >
-                        <Link
-                            href={
-                                user
-                                    ? user.is_verified_alumni
-                                        ? alumniIndex()
-                                        : profileShow()
-                                    : register()
+                <Container className="flex flex-col items-center py-16 text-center md:py-20">
+                    <h2 className="max-w-3xl text-3xl font-extrabold tracking-tight text-ink md:text-4xl">
+                        {t('home.cta.title')}
+                    </h2>
+                    <p className="mt-4 max-w-2xl text-lg text-ink">
+                        {t('home.cta.text')}
+                    </p>
+                    <ul className="mt-8 flex w-fit flex-col gap-4 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-8">
+                        {ctaBenefits.map((benefit) => (
+                            <li
+                                key={benefit.title}
+                                className="flex items-center gap-3 font-semibold text-ink"
+                            >
+                                <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-ink text-primary">
+                                    <benefit.icon
+                                        className="size-5"
+                                        aria-hidden="true"
+                                    />
+                                </span>
+                                {t(benefit.title)}
+                            </li>
+                        ))}
+                    </ul>
+                    <div className="mt-10 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
+                        {!user?.is_verified_alumni && (
+                            <Button asChild size="lg" variant="dark">
+                                <Link href={user ? profileShow() : register()}>
+                                    {user
+                                        ? t('home.cta.verify')
+                                        : t('home.cta.button')}
+                                </Link>
+                            </Button>
+                        )}
+                        <Button
+                            asChild
+                            size="lg"
+                            variant={
+                                user?.is_verified_alumni ? 'dark' : 'outline'
                             }
+                            className={cn(
+                                !user?.is_verified_alumni &&
+                                    'hover:bg-ink hover:text-background',
+                            )}
                         >
-                            {user?.is_verified_alumni
-                                ? t('home.cta.directory')
-                                : t('home.cta.button')}
-                        </Link>
-                    </Button>
+                            <Link href={alumniIndex()}>
+                                {t('home.cta.alumni')}
+                            </Link>
+                        </Button>
+                    </div>
                 </Container>
             </section>
         </>

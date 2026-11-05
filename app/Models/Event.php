@@ -73,7 +73,18 @@ class Event extends Model
      */
     public function scopeUpcoming(Builder $query): void
     {
-        $query->where('ends_at', '>=', now())->orderBy('starts_at')->orderBy('id');
+        $query->where('ends_at', '>=', now())->orderBy('starts_at')->orderBy('events.id');
+    }
+
+    /**
+     * Started and not yet ended, soonest start first.
+     *
+     * @param  Builder<Event>  $query
+     */
+    public function scopeOngoing(Builder $query): void
+    {
+        $now = now();
+        $query->where('starts_at', '<=', $now)->where('ends_at', '>=', $now)->orderBy('starts_at')->orderBy('events.id');
     }
 
     /**
@@ -83,7 +94,7 @@ class Event extends Model
      */
     public function scopePast(Builder $query): void
     {
-        $query->where('ends_at', '<', now())->orderByDesc('starts_at')->orderByDesc('id');
+        $query->where('ends_at', '<', now())->orderByDesc('starts_at')->orderByDesc('events.id');
     }
 
     /**
@@ -124,7 +135,7 @@ class Event extends Model
     }
 
     /**
-     * Public card shape used by <EventCard>; needs `communities` loaded.
+     * Public card shape used by <EventCard>.
      *
      * @return array<string, mixed>
      */
@@ -140,7 +151,16 @@ class Event extends Model
             'has_ended' => $this->hasEnded(),
             'location_type' => $this->location_type->value,
             'location_name' => $this->location_name,
-            'communities' => $this->communities->map(fn (Community $c) => ['name' => $c->name, 'slug' => $c->slug])->values()->all(),
         ];
+    }
+
+    /**
+     * Linked communities as {name, slug} links (detail page only).
+     *
+     * @return list<array{name: string, slug: string}>
+     */
+    public function communityLinks(): array
+    {
+        return array_values($this->communities->map(fn (Community $c) => ['name' => $c->name, 'slug' => $c->slug])->all());
     }
 }

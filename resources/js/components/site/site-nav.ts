@@ -19,6 +19,7 @@ export const mainNav: SiteNavItem[] = [
     { title: 'nav.communities', href: '/communities' },
     { title: 'nav.jobs', href: '/jobs' },
     { title: 'nav.alumni', href: '/alumni' },
+    { title: 'nav.about', href: '/about' },
 ];
 
 export type AccountNavItem = SiteNavItem & {

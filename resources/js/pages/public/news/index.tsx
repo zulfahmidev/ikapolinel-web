@@ -17,7 +17,6 @@ import type { NewsCardData, Option, Paginated } from '@/types';
 
 type Filters = {
     category: string;
-    community: string;
     search: string;
 };
 
@@ -25,7 +24,6 @@ type Props = {
     news: Paginated<NewsCardData>;
     filters: Filters;
     categories: Option<string>[];
-    communities: Option<string>[];
 };
 
 function visit(filters: Filters) {
@@ -40,12 +38,7 @@ function visit(filters: Filters) {
     });
 }
 
-export default function NewsIndex({
-    news,
-    filters,
-    categories,
-    communities,
-}: Props) {
+export default function NewsIndex({ news, filters, categories }: Props) {
     const { t } = useLaravelReactI18n();
     const [search, setSearch] = useState(filters.search);
     const filtered = Object.values(filters).some((value) => value !== '');
@@ -92,7 +85,7 @@ export default function NewsIndex({
                             {t('news.search_submit')}
                         </Button>
                     </form>
-                    <div className="grid gap-3 sm:grid-cols-2 lg:w-auto lg:min-w-120">
+                    <div className="lg:w-72 lg:shrink-0">
                         <Select
                             aria-label={t('news.category')}
                             value={filters.category}
@@ -102,18 +95,6 @@ export default function NewsIndex({
                                 visit({
                                     ...filters,
                                     category: event.target.value,
-                                })
-                            }
-                        />
-                        <Select
-                            aria-label={t('news.community')}
-                            value={filters.community}
-                            placeholder={t('news.all_communities')}
-                            options={communities}
-                            onChange={(event) =>
-                                visit({
-                                    ...filters,
-                                    community: event.target.value,
                                 })
                             }
                         />
@@ -129,7 +110,6 @@ export default function NewsIndex({
                                 setSearch('');
                                 visit({
                                     category: '',
-                                    community: '',
                                     search: '',
                                 });
                             }}

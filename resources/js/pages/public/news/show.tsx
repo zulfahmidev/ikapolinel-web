@@ -13,7 +13,11 @@ import { index as newsIndex } from '@/routes/news';
 import type { NewsCardData } from '@/types';
 
 type Props = {
-    news: NewsCardData & { content: string; share_image_url: string | null };
+    news: NewsCardData & {
+        content: string;
+        communities: { name: string; slug: string }[];
+        share_image_url: string | null;
+    };
     related: NewsCardData[];
 };
 

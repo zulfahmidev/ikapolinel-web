@@ -6,10 +6,12 @@ use App\Enums\AuditAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\CommunityRequest;
 use App\Models\Community;
+use App\Models\CommunityCategory;
 use App\Services\AuditLogger;
 use App\Services\ImageUploadService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -19,11 +21,17 @@ class CommunityController extends Controller
 
     public function index(Request $request): Response
     {
-        $search = trim((string) $request->query('search', ''));
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:255'],
+            'category' => ['nullable', 'integer'],
+        ]);
+        $search = trim((string) ($filters['search'] ?? ''));
 
         $communities = Community::query()
+            ->with('category:id,name')
             ->withCount('news')
             ->when($search !== '', fn ($q) => $q->where('name', 'like', '%'.addcslashes($search, '%_\\').'%'))
+            ->when($filters['category'] ?? null, fn ($q, int|string $id) => $q->where('community_category_id', $id))
             ->orderBy('name')
             ->paginate(15)
             ->withQueryString()
@@ -33,13 +41,18 @@ class CommunityController extends Controller
                 'slug' => $community->slug,
                 'summary' => $community->summary,
                 'profile_photo_url' => $community->profilePhotoUrl(),
+                'category' => $community->category?->name,
                 'news_count' => $community->news_count,
                 'updated_at' => $community->updated_at?->toIso8601String(),
             ]);
 
         return Inertia::render('admin/communities/index', [
             'communities' => $communities,
-            'filters' => ['search' => $search],
+            'filters' => [
+                'search' => $search,
+                'category' => isset($filters['category']) ? (int) $filters['category'] : null,
+            ],
+            'categories' => $this->categoryOptions(),
         ]);
     }
 
@@ -47,6 +60,7 @@ class CommunityController extends Controller
     {
         return Inertia::render('admin/communities/form', [
             'community' => null,
+            'categories' => $this->categoryOptions(),
             'socialNetworks' => CommunityRequest::SOCIAL_NETWORKS,
         ]);
     }
@@ -79,6 +93,7 @@ class CommunityController extends Controller
                 'id' => $community->id,
                 'name' => $community->name,
                 'slug' => $community->slug,
+                'community_category_id' => $community->community_category_id,
                 'summary' => $community->summary,
                 'content' => $community->content,
                 'contact_email' => $community->contact_email,
@@ -87,6 +102,7 @@ class CommunityController extends Controller
                 'profile_photo_url' => $community->profilePhotoUrl(),
                 'cover_url' => $community->coverUrl(),
             ],
+            'categories' => $this->categoryOptions(),
             'socialNetworks' => CommunityRequest::SOCIAL_NETWORKS,
         ]);
     }
@@ -133,5 +149,14 @@ class CommunityController extends Controller
         $this->audit->log(AuditAction::CommunityDeleted, $community);
 
         return to_route('admin.communities.index')->with('success', __('admin.communities.deleted'));
+    }
+
+    /**
+     * @return Collection<int, array{value: int, label: string}>
+     */
+    private function categoryOptions(): Collection
+    {
+        return CommunityCategory::query()->orderBy('name')->get(['id', 'name'])
+            ->map(fn (CommunityCategory $c) => ['value' => $c->id, 'label' => $c->name]);
     }
 }

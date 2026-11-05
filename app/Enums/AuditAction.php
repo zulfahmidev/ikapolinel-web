@@ -21,6 +21,9 @@ enum AuditAction: string
     case CommunityCreated = 'community.created';
     case CommunityUpdated = 'community.updated';
     case CommunityDeleted = 'community.deleted';
+    case CommunityCategoryCreated = 'community_category.created';
+    case CommunityCategoryUpdated = 'community_category.updated';
+    case CommunityCategoryDeleted = 'community_category.deleted';
     case JobCreated = 'job.created';
     case JobUpdated = 'job.updated';
     case JobDeleted = 'job.deleted';

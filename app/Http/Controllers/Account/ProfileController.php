@@ -32,7 +32,7 @@ class ProfileController extends Controller
             'profile' => ProfileResource::for($user, $user, previewAsAlumni: $viewAs !== null),
             'viewAs' => $viewAs,
             'completeness' => ProfileCompleteness::for($user),
-            'upcomingEvents' => Event::query()->published()->upcoming()->with('communities:id,name,slug')->limit(3)->get()
+            'upcomingEvents' => Event::query()->published()->upcoming()->limit(3)->get()
                 ->map(fn (Event $event) => $event->toCardArray()),
             'latestJobs' => JobVacancy::query()->open()->latest()->latest('id')->limit(3)->get()
                 ->map(fn (JobVacancy $job) => $job->toCardArray()),

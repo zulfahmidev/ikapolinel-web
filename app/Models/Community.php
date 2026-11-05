@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property int $id
  * @property string $name
  * @property string $slug
+ * @property int|null $community_category_id
  * @property string|null $profile_photo_path
  * @property string|null $cover_path
  * @property string $summary
@@ -31,8 +32,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property CarbonImmutable|null $deleted_at
+ * @property-read CommunityCategory|null $category
  */
-#[Fillable(['name', 'slug', 'profile_photo_path', 'cover_path', 'summary', 'content', 'contact_email', 'contact_phone', 'social_links', 'created_by'])]
+#[Fillable(['name', 'slug', 'community_category_id', 'profile_photo_path', 'cover_path', 'summary', 'content', 'contact_email', 'contact_phone', 'social_links', 'created_by'])]
 class Community extends Model
 {
     /** @use HasFactory<CommunityFactory> */
@@ -67,6 +69,14 @@ class Community extends Model
     }
 
     /**
+     * @return BelongsTo<CommunityCategory, $this>
+     */
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(CommunityCategory::class, 'community_category_id');
+    }
+
+    /**
      * @return BelongsTo<User, $this>
      */
     public function creator(): BelongsTo
@@ -85,7 +95,7 @@ class Community extends Model
     }
 
     /**
-     * Public card shape used by <CommunityCard>.
+     * Public card shape used by <CommunityCard>. Eager load `category` first.
      *
      * @return array<string, mixed>
      */
@@ -97,6 +107,8 @@ class Community extends Model
             'slug' => $this->slug,
             'summary' => $this->summary,
             'profile_photo_url' => $this->profilePhotoUrl(),
+            'cover_url' => $this->coverUrl(),
+            'category' => $this->category ? ['name' => $this->category->name, 'slug' => $this->category->slug] : null,
         ];
     }
 }

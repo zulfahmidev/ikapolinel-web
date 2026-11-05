@@ -38,7 +38,7 @@ export function SiteNavbar() {
 
                 <nav
                     aria-label={t('site.main_menu')}
-                    className="ml-4 hidden flex-1 lg:block"
+                    className="ml-2 hidden flex-1 lg:block xl:ml-4"
                 >
                     <ul className="flex items-center gap-1">
                         {mainNav.map((item) => {
@@ -52,7 +52,7 @@ export function SiteNavbar() {
                                             active ? 'page' : undefined
                                         }
                                         className={cn(
-                                            'relative inline-flex min-h-11 items-center px-3 font-medium text-ink transition-colors duration-150 after:absolute after:inset-x-3 after:bottom-1 after:h-0.5 after:transition-colors after:duration-150',
+                                            'relative inline-flex min-h-11 items-center px-2 font-medium text-ink transition-colors duration-150 after:absolute after:inset-x-2 after:bottom-1 after:h-0.5 after:transition-colors after:duration-150 xl:px-3 xl:after:inset-x-3',
                                             active
                                                 ? 'after:bg-primary'
                                                 : 'after:bg-transparent hover:after:bg-primary-dark',

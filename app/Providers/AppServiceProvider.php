@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Enums\AuditAction;
 use App\Models\AlumniProfile;
 use App\Models\Community;
+use App\Models\CommunityCategory;
 use App\Models\Event;
 use App\Models\JobVacancy;
 use App\Models\Major;
@@ -89,6 +90,7 @@ class AppServiceProvider extends ServiceProvider
             'news' => News::class,
             'news_category' => NewsCategory::class,
             'community' => Community::class,
+            'community_category' => CommunityCategory::class,
             'event' => Event::class,
             'job_vacancy' => JobVacancy::class,
         ]);
