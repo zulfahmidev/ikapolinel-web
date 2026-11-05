@@ -375,22 +375,20 @@ export default function CommunityShow({
                 description={community.summary}
                 image={community.share_image_url}
             />
-            <div className="bg-surface">
-                <Container className="px-0 md:px-6 lg:px-8">
-                    <div className="aspect-[3/1] overflow-hidden bg-ink md:rounded-b-xl">
-                        {community.cover_url && (
-                            <img
-                                src={community.cover_url}
-                                alt=""
-                                {...presetSize('community_cover')}
-                                fetchPriority="high"
-                                decoding="async"
-                                className="size-full object-cover"
-                            />
-                        )}
-                    </div>
-                </Container>
-            </div>
+            <Container className="px-0 md:px-6 lg:px-8">
+                <div className="aspect-[3/1] overflow-hidden bg-ink md:rounded-b-xl">
+                    {community.cover_url && (
+                        <img
+                            src={community.cover_url}
+                            alt=""
+                            {...presetSize('community_cover')}
+                            fetchPriority="high"
+                            decoding="async"
+                            className="size-full object-cover"
+                        />
+                    )}
+                </div>
+            </Container>
             <Container className="flex flex-col gap-8 pb-12 md:pb-16">
                 <div className="flex flex-col gap-4 md:flex-row md:items-start md:gap-6">
                     <Avatar
