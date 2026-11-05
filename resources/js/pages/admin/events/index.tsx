@@ -1,6 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
 import type { ColumnDef } from '@tanstack/react-table';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { ExternalLink, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { ConfirmDialog } from '@/components/admin/confirm-dialog';
@@ -21,6 +20,7 @@ import { formatDate, formatTime } from '@/lib/utils';
 import admin from '@/routes/admin';
 import { show as eventShow } from '@/routes/events';
 import type { Paginated } from '@/types';
+import { locationTypeLabels } from '@/lib/labels';
 
 type EventRow = {
     id: number;
@@ -42,13 +42,12 @@ type Props = {
 const ALL = 'all';
 
 export default function EventsIndex({ events, filters }: Props) {
-    const { t } = useLaravelReactI18n();
     const [deleting, setDeleting] = useState<EventRow | null>(null);
 
     const columns: ColumnDef<EventRow>[] = [
         {
             accessorKey: 'title',
-            header: t('admin.events.fields.title'),
+            header: 'Judul',
             meta: { className: 'whitespace-normal' },
             cell: ({ row }) => (
                 <div className="flex flex-col gap-0.5">
@@ -59,46 +58,41 @@ export default function EventsIndex({ events, filters }: Props) {
                         {row.original.title}
                     </Link>
                     <span className="text-xs text-muted-foreground">
-                        {t(`enums.location_type.${row.original.location_type}`)}
+                        {locationTypeLabels[row.original.location_type]}
                         {row.original.communities_count > 0 &&
-                            ` · ${t('admin.events.communities_count', {
-                                count: String(row.original.communities_count),
-                            })}`}
+                            ` · ${String(row.original.communities_count)} komunitas`}
                     </span>
                 </div>
             ),
         },
         {
             accessorKey: 'starts_at',
-            header: t('admin.events.fields.schedule'),
+            header: 'Waktu',
             meta: { className: 'hidden md:table-cell' },
             cell: ({ row }) => (
                 <div className="flex flex-col">
                     <span>{formatDate(row.original.starts_at)}</span>
                     <span className="text-xs text-muted-foreground">
                         {formatTime(row.original.starts_at)}
-                        {row.original.has_ended &&
-                            ` · ${t('admin.events.ended')}`}
+                        {row.original.has_ended && ' · Selesai'}
                     </span>
                 </div>
             ),
         },
         {
             accessorKey: 'status',
-            header: t('admin.events.fields.status'),
+            header: 'Status',
             cell: ({ row }) => <StatusBadge status={row.original.status} />,
         },
         {
             id: 'actions',
-            header: () => (
-                <span className="sr-only">{t('admin.common.actions')}</span>
-            ),
+            header: () => <span className="sr-only">Aksi</span>,
             meta: { className: 'w-12 text-right' },
             cell: ({ row }) => (
                 <DataTableRowActions
                     actions={[
                         {
-                            label: t('admin.common.edit'),
+                            label: 'Ubah',
                             icon: Pencil,
                             onSelect: () =>
                                 router.visit(
@@ -108,7 +102,7 @@ export default function EventsIndex({ events, filters }: Props) {
                         ...(row.original.status === 'published'
                             ? [
                                   {
-                                      label: t('admin.events.view_public'),
+                                      label: 'Lihat di situs',
                                       icon: ExternalLink,
                                       onSelect: () =>
                                           window.open(
@@ -119,7 +113,7 @@ export default function EventsIndex({ events, filters }: Props) {
                               ]
                             : []),
                         {
-                            label: t('admin.common.delete'),
+                            label: 'Hapus',
                             icon: Trash2,
                             destructive: true,
                             onSelect: () => setDeleting(row.original),
@@ -132,15 +126,15 @@ export default function EventsIndex({ events, filters }: Props) {
 
     return (
         <>
-            <Head title={t('admin.events.title')} />
+            <Head title="Acara" />
             <PageHeader
-                title={t('admin.events.title')}
-                description={t('admin.events.description')}
+                title="Acara"
+                description="Acara tampil di halaman Acara dan di setiap komunitas yang dikaitkan."
                 actions={
                     <Button className="h-11 md:h-9" asChild>
                         <Link href={admin.events.create.url()}>
                             <Plus />
-                            {t('admin.events.add')}
+                            Tambah Acara
                         </Link>
                     </Button>
                 }
@@ -150,7 +144,7 @@ export default function EventsIndex({ events, filters }: Props) {
                 columns={columns}
                 data={events}
                 filters={filters}
-                searchPlaceholder={t('admin.events.search')}
+                searchPlaceholder="Cari judul acara..."
                 toolbar={
                     <>
                         <Select
@@ -163,19 +157,17 @@ export default function EventsIndex({ events, filters }: Props) {
                         >
                             <SelectTrigger
                                 className="h-11 w-full md:h-9 md:w-44"
-                                aria-label={t('admin.events.fields.schedule')}
+                                aria-label="Waktu"
                             >
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value={ALL}>
-                                    {t('admin.events.all_times')}
-                                </SelectItem>
+                                <SelectItem value={ALL}>Semua waktu</SelectItem>
                                 <SelectItem value="upcoming">
-                                    {t('admin.events.upcoming')}
+                                    Akan datang
                                 </SelectItem>
                                 <SelectItem value="past">
-                                    {t('admin.events.past')}
+                                    Sudah lewat
                                 </SelectItem>
                             </SelectContent>
                         </Select>
@@ -189,20 +181,18 @@ export default function EventsIndex({ events, filters }: Props) {
                         >
                             <SelectTrigger
                                 className="h-11 w-full md:h-9 md:w-44"
-                                aria-label={t('admin.events.fields.status')}
+                                aria-label="Status"
                             >
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem value={ALL}>
-                                    {t('admin.events.all_statuses')}
+                                    Semua status
                                 </SelectItem>
                                 <SelectItem value="published">
-                                    {t('admin.status.published')}
+                                    Terbit
                                 </SelectItem>
-                                <SelectItem value="draft">
-                                    {t('admin.status.draft')}
-                                </SelectItem>
+                                <SelectItem value="draft">Draf</SelectItem>
                             </SelectContent>
                         </Select>
                     </>
@@ -212,9 +202,9 @@ export default function EventsIndex({ events, filters }: Props) {
             <ConfirmDialog
                 open={deleting !== null}
                 onOpenChange={(isOpen) => !isOpen && setDeleting(null)}
-                title={t('admin.common.delete_confirm_title')}
-                description={t('admin.common.delete_confirm_description')}
-                confirmLabel={t('admin.common.delete')}
+                title="Hapus data ini?"
+                description="Data yang dihapus tidak dapat dikembalikan."
+                confirmLabel="Hapus"
                 destructive
                 onConfirm={() => {
                     if (deleting) {
@@ -230,5 +220,5 @@ export default function EventsIndex({ events, filters }: Props) {
 }
 
 EventsIndex.layout = {
-    breadcrumbs: [{ title: 'admin.events.title' }],
+    breadcrumbs: [{ title: 'Acara' }],
 };

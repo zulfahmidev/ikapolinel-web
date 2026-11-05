@@ -1,5 +1,4 @@
 import { Link } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { Mail, MessageCircle, Pencil } from 'lucide-react';
 import { AboutSection } from '@/components/profile/about-section';
 import { ContactSection } from '@/components/profile/contact-section';
@@ -34,7 +33,6 @@ type Props = {
 
 /** Another user's profile, read-only (DESIGN.md 3.5); never indexed. */
 export default function AlumniShow({ profile, related, isOwn }: Props) {
-    const { t } = useLaravelReactI18n();
     const whatsapp = profile.phone ? whatsappUrl(profile.phone) : null;
 
     return (
@@ -61,7 +59,7 @@ export default function AlumniShow({ profile, related, isOwn }: Props) {
                                     <Button asChild variant="outline" size="sm">
                                         <Link href={profileShow()}>
                                             <Pencil aria-hidden="true" />
-                                            {t('profile.edit')}
+                                            Edit profil
                                         </Link>
                                     </Button>
                                 ) : (
@@ -78,9 +76,7 @@ export default function AlumniShow({ profile, related, isOwn }: Props) {
                                                     rel="noopener noreferrer"
                                                 >
                                                     <MessageCircle aria-hidden="true" />
-                                                    {t(
-                                                        'profile.contact.whatsapp',
-                                                    )}
+                                                    WhatsApp
                                                 </a>
                                             </Button>
                                         )}
@@ -94,7 +90,7 @@ export default function AlumniShow({ profile, related, isOwn }: Props) {
                                                     href={`mailto:${profile.email}`}
                                                 >
                                                     <Mail aria-hidden="true" />
-                                                    {t('profile.contact.email')}
+                                                    Email
                                                 </a>
                                             </Button>
                                         )}
@@ -114,7 +110,7 @@ export default function AlumniShow({ profile, related, isOwn }: Props) {
                         <aside>
                             <Card className="flex flex-col gap-4 p-5">
                                 <h2 className="font-bold text-ink">
-                                    {t('profile.related.title')}
+                                    Alumni seangkatan & seprodi
                                 </h2>
                                 <ul className="flex flex-col gap-3">
                                     {related.map((person) => (

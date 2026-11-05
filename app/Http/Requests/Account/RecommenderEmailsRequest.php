@@ -47,8 +47,8 @@ class RecommenderEmailsRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'recommender_emails' => __('alumni.fields.recommender_emails'),
-            'recommender_emails.*' => __('alumni.fields.recommender_email'),
+            'recommender_emails' => 'Email alumni',
+            'recommender_emails.*' => 'Email alumni',
         ];
     }
 

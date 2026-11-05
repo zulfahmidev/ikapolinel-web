@@ -17,7 +17,7 @@ class UploadController extends Controller
     {
         $request->validate([
             'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
-        ], attributes: ['image' => __('admin.editor.image')]);
+        ], attributes: ['image' => 'Gambar']);
 
         $path = $images->store($request->file('image'), ImagePreset::EditorImage);
         [$width, $height] = $images->size($path);

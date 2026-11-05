@@ -10,6 +10,10 @@ enum StudyLevel: string
 
     public function label(): string
     {
-        return __('enums.study_level.'.$this->value);
+        return match ($this) {
+            self::D3 => 'D3',
+            self::D4 => 'D4/Sarjana Terapan',
+            self::AppliedMaster => 'Magister Terapan',
+        };
     }
 }

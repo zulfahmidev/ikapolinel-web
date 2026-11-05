@@ -49,13 +49,13 @@ class AdminController extends Controller
 
         $this->admins->grantAdminByEmail($data['email']);
 
-        return back()->with('success', __('admin.admins.granted'));
+        return back()->with('success', 'Admin berhasil ditambahkan.');
     }
 
     public function destroy(User $user): RedirectResponse
     {
         $this->admins->revokeAdmin($user);
 
-        return back()->with('success', __('admin.admins.revoked'));
+        return back()->with('success', 'Akses admin berhasil dicabut.');
     }
 }

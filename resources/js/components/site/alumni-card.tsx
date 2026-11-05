@@ -1,5 +1,4 @@
 import { Link } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { MapPin } from 'lucide-react';
 import { Avatar } from '@/components/site/avatar';
 import { Card } from '@/components/site/card';
@@ -17,8 +16,6 @@ export function AlumniCard({
     alumnus: AlumniCardData;
     className?: string;
 }) {
-    const { t } = useLaravelReactI18n();
-
     return (
         <Card
             interactive
@@ -61,10 +58,8 @@ export function AlumniCard({
                     <p className="line-clamp-2 text-ink">{alumnus.headline}</p>
                 )}
                 <p className="text-sm text-body">
-                    {t('directory.card.program', {
-                        program: alumnus.study_program,
-                        year: String(alumnus.entry_year),
-                    })}
+                    {alumnus.study_program} · Angkatan{' '}
+                    {String(alumnus.entry_year)}
                 </p>
                 {alumnus.city && (
                     <p className="flex items-center gap-1.5 text-sm text-body">

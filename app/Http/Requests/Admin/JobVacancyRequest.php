@@ -61,9 +61,22 @@ class JobVacancyRequest extends FormRequest
      */
     public function attributes(): array
     {
-        return collect(['title', 'slug', 'company_name', 'location', 'employment_type', 'work_arrangement', 'salary_min', 'salary_max', 'description', 'apply_url', 'apply_email', 'deadline', 'status', 'company_logo'])
-            ->mapWithKeys(fn (string $field) => [$field => __("admin.jobs.fields.{$field}")])
-            ->all();
+        return [
+            'title' => 'Posisi',
+            'slug' => 'Slug',
+            'company_name' => 'Nama perusahaan',
+            'location' => 'Lokasi',
+            'employment_type' => 'Tipe kerja',
+            'work_arrangement' => 'Sistem kerja',
+            'salary_min' => 'Gaji minimum',
+            'salary_max' => 'Gaji maksimum',
+            'description' => 'Deskripsi & kualifikasi',
+            'apply_url' => 'Tautan lamaran',
+            'apply_email' => 'Email lamaran',
+            'deadline' => 'Batas waktu',
+            'status' => 'Status',
+            'company_logo' => 'Logo perusahaan',
+        ];
     }
 
     public function status(): JobStatus

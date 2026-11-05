@@ -1,5 +1,4 @@
 import { Link, usePage } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { ArrowRight, Briefcase, CalendarDays, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/site/button';
@@ -27,9 +26,9 @@ import type {
 
 /** Benefits listed in the yellow call-to-action section. */
 const ctaBenefits = [
-    { title: 'home.cta.benefits.directory', icon: Users },
-    { title: 'home.cta.benefits.jobs', icon: Briefcase },
-    { title: 'home.cta.benefits.events', icon: CalendarDays },
+    { title: 'Direktori alumni terverifikasi', icon: Users },
+    { title: 'Info lowongan kerja', icon: Briefcase },
+    { title: 'Acara & komunitas alumni', icon: CalendarDays },
 ];
 
 type Props = {
@@ -42,6 +41,13 @@ type Props = {
 
 /** Hero stats, in display order. */
 const STATS = ['alumni', 'jobs', 'events', 'communities'] as const;
+
+const statLabels: Record<(typeof STATS)[number], string> = {
+    alumni: 'Alumni Terdaftar',
+    jobs: 'Lowongan Aktif',
+    events: 'Acara Tahunan',
+    communities: 'Komunitas',
+};
 
 /** Section with heading + "Lihat semua"; backgrounds alternate white/surface. */
 function HomeSection({
@@ -57,8 +63,6 @@ function HomeSection({
     tone: 'white' | 'surface';
     children: ReactNode;
 }) {
-    const { t } = useLaravelReactI18n();
-
     return (
         <section
             className={cn('py-12 md:py-20', tone === 'surface' && 'bg-surface')}
@@ -70,7 +74,7 @@ function HomeSection({
                         href={href}
                         className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-ink underline decoration-primary decoration-2 underline-offset-4 hover:decoration-primary-dark"
                     >
-                        {t('home.see_all')}
+                        Lihat semua
                         <ArrowRight
                             className="size-4"
                             strokeWidth={1.75}
@@ -95,12 +99,14 @@ export default function Home({
     communities,
     stats,
 }: Props) {
-    const { t } = useLaravelReactI18n();
     const user = usePage().props.auth.user;
 
     return (
         <>
-            <SeoHead title={t('nav.home')} description={t('app.tagline')} />
+            <SeoHead
+                title="Beranda"
+                description="Ikatan Alumni Politeknik Negeri Lhokseumawe"
+            />
 
             <section className="relative isolate flex min-h-[calc(100svh-4rem)] flex-col overflow-hidden bg-ink">
                 <img
@@ -118,20 +124,17 @@ export default function Home({
                 />
                 <Container className="flex flex-1 flex-col justify-center gap-5 py-10 md:gap-6 md:py-14">
                     <h1 className="max-w-4xl text-4xl leading-tight font-extrabold tracking-tight text-background sm:text-5xl lg:text-7xl">
-                        {t('home.hero.title_before')}{' '}
-                        <span className="text-primary">
-                            {t('home.hero.title_highlight')}
-                        </span>
+                        Terhubung kembali dengan sesama{' '}
+                        <span className="text-primary">alumni PNL</span>
                     </h1>
                     <p className="max-w-2xl text-lg text-surface md:text-xl">
-                        {t('home.hero.subtitle')}
+                        Berita, acara, lowongan kerja, komunitas, dan jejaring
+                        alumni Politeknik Negeri Lhokseumawe dalam satu tempat.
                     </p>
                     <div>
                         <Button size="lg" asChild>
                             <Link href={user ? profileShow() : register()}>
-                                {user
-                                    ? t('nav.my_profile')
-                                    : t('home.hero.cta')}
+                                {user ? 'Profil Saya' : 'Daftar sekarang'}
                             </Link>
                         </Button>
                     </div>
@@ -144,7 +147,7 @@ export default function Home({
                                 className="flex flex-col gap-1 border-l-4 border-primary pl-4"
                             >
                                 <dt className="order-last text-sm text-surface md:text-base">
-                                    {t(`home.stats.${key}`)}
+                                    {statLabels[key]}
                                 </dt>
                                 <dd className="text-3xl font-extrabold text-background tabular-nums md:text-5xl">
                                     {stats[key].toLocaleString('id-ID')}
@@ -157,7 +160,7 @@ export default function Home({
 
             {latestNews.length > 0 && (
                 <HomeSection
-                    title={t('home.news.title')}
+                    title="Berita Terbaru"
                     href={newsIndex.url()}
                     tone="white"
                 >
@@ -176,7 +179,7 @@ export default function Home({
 
             {upcomingEvents.length > 0 && (
                 <HomeSection
-                    title={t('home.events.title')}
+                    title="Acara Terdekat"
                     href={eventsIndex.url()}
                     tone="surface"
                 >
@@ -195,7 +198,7 @@ export default function Home({
 
             {latestJobs.length > 0 && (
                 <HomeSection
-                    title={t('home.jobs.title')}
+                    title="Lowongan Terbaru"
                     href={jobsIndex.url()}
                     tone="white"
                 >
@@ -209,8 +212,8 @@ export default function Home({
 
             {communities.length > 0 && (
                 <HomeSection
-                    title={t('home.communities.title')}
-                    subtitle={t('home.communities.subtitle')}
+                    title="Komunitas Alumni"
+                    subtitle="Bergabung dengan kegiatan alumni sesuai jurusan, minat, dan daerah."
                     href={communitiesIndex.url()}
                     tone="surface"
                 >
@@ -228,10 +231,12 @@ export default function Home({
             <section className="bg-primary">
                 <Container className="flex flex-col items-center py-16 text-center md:py-20">
                     <h2 className="max-w-3xl text-3xl font-extrabold tracking-tight text-ink md:text-4xl">
-                        {t('home.cta.title')}
+                        Bergabunglah dengan Jejaring Alumni PNL
                     </h2>
                     <p className="mt-4 max-w-2xl text-lg text-ink">
-                        {t('home.cta.text')}
+                        Temukan kembali teman seangkatan, perluas peluang karier
+                        lewat sesama alumni, dan ikuti kegiatan alumni dari
+                        berbagai jurusan dan daerah.
                     </p>
                     <ul className="mt-8 flex w-fit flex-col gap-4 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-8">
                         {ctaBenefits.map((benefit) => (
@@ -245,7 +250,7 @@ export default function Home({
                                         aria-hidden="true"
                                     />
                                 </span>
-                                {t(benefit.title)}
+                                {benefit.title}
                             </li>
                         ))}
                     </ul>
@@ -254,8 +259,8 @@ export default function Home({
                             <Button asChild size="lg" variant="dark">
                                 <Link href={user ? profileShow() : register()}>
                                     {user
-                                        ? t('home.cta.verify')
-                                        : t('home.cta.button')}
+                                        ? 'Verifikasi Status Alumni'
+                                        : 'Bergabung Sekarang'}
                                 </Link>
                             </Button>
                         )}
@@ -270,9 +275,7 @@ export default function Home({
                                     'hover:bg-ink hover:text-background',
                             )}
                         >
-                            <Link href={alumniIndex()}>
-                                {t('home.cta.alumni')}
-                            </Link>
+                            <Link href={alumniIndex()}>Lihat Alumni</Link>
                         </Button>
                     </div>
                 </Container>

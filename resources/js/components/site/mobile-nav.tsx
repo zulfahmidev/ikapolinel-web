@@ -1,5 +1,4 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { LogOut, Menu } from 'lucide-react';
 import { useState } from 'react';
 import { Avatar } from '@/components/site/avatar';
@@ -21,7 +20,6 @@ const linkClasses =
 
 /** ☰ button + full-height drawer with the main menu and account links (below `lg`). */
 export function MobileNav() {
-    const { t } = useLaravelReactI18n();
     const page = usePage();
     const user = page.props.auth.user;
     const pending = user?.has_pending_recommendations ?? false;
@@ -33,16 +31,12 @@ export function MobileNav() {
             open={open}
             onOpenChange={setOpen}
             side="right"
-            title={t('site.menu')}
+            title="Menu"
             trigger={
-                <IconButton
-                    icon={Menu}
-                    label={t('site.open_menu')}
-                    className="lg:hidden"
-                >
+                <IconButton icon={Menu} label="Buka menu" className="lg:hidden">
                     {pending && (
                         <IndicatorDot
-                            label={t('site.pending_recommendations')}
+                            label="Ada permintaan rekomendasi yang menunggu tanggapan Anda"
                             className="absolute top-2 right-2"
                         />
                     )}
@@ -70,7 +64,7 @@ export function MobileNav() {
                 )
             }
         >
-            <nav aria-label={t('site.main_menu')}>
+            <nav aria-label="Menu utama">
                 <ul className="grid gap-1">
                     {mainNav.map((item) => {
                         const active = isActivePath(page.url, item.href);
@@ -87,7 +81,7 @@ export function MobileNav() {
                                             'bg-surface shadow-[inset_3px_0_0_var(--color-primary)]',
                                     )}
                                 >
-                                    {t(item.title)}
+                                    {item.title}
                                 </Link>
                             </li>
                         );
@@ -114,16 +108,10 @@ export function MobileNav() {
                                         strokeWidth={1.75}
                                         aria-hidden="true"
                                     />
-                                    <span className="flex-1">
-                                        {t(item.title)}
-                                    </span>
+                                    <span className="flex-1">{item.title}</span>
                                     {item.key === 'recommendations' &&
                                         pending && (
-                                            <IndicatorDot
-                                                label={t(
-                                                    'site.pending_recommendations',
-                                                )}
-                                            />
+                                            <IndicatorDot label="Ada permintaan rekomendasi yang menunggu tanggapan Anda" />
                                         )}
                                 </Link>
                             </li>
@@ -144,7 +132,7 @@ export function MobileNav() {
                                 strokeWidth={1.75}
                                 aria-hidden="true"
                             />
-                            {t('nav.logout')}
+                            Keluar
                         </Link>
                     </li>
                 </ul>
@@ -152,12 +140,12 @@ export function MobileNav() {
                 <div className="grid gap-2">
                     <Button variant="outline" asChild>
                         <Link href={login()} onClick={close}>
-                            {t('nav.login')}
+                            Masuk
                         </Link>
                     </Button>
                     <Button asChild>
                         <Link href={register()} onClick={close}>
-                            {t('nav.register')}
+                            Daftar
                         </Link>
                     </Button>
                 </div>

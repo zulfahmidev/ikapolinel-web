@@ -1,4 +1,3 @@
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
@@ -42,7 +41,6 @@ export function MonthlyBarChart({
     unit: string;
     data: MonthlyPoint[];
 }) {
-    const { t } = useLaravelReactI18n();
     const [active, setActive] = useState<number | null>(null);
     const top = niceMax(Math.max(0, ...data.map((d) => d.value)));
     const total = data.reduce((sum, d) => sum + d.value, 0);
@@ -53,9 +51,7 @@ export function MonthlyBarChart({
             <CardHeader className="px-5">
                 <CardTitle>{title}</CardTitle>
                 <p className="text-sm text-muted-foreground">
-                    {t('admin.dashboard.chart_total', {
-                        count: total.toLocaleString('id-ID'),
-                    })}
+                    {total.toLocaleString('id-ID')} dalam 6 bulan terakhir
                 </p>
             </CardHeader>
             <CardContent className="px-5">
@@ -114,9 +110,7 @@ export function MonthlyBarChart({
                     <caption>{title}</caption>
                     <thead>
                         <tr>
-                            <th scope="col">
-                                {t('admin.dashboard.chart_month')}
-                            </th>
+                            <th scope="col">Bulan</th>
                             <th scope="col">{unit}</th>
                         </tr>
                     </thead>

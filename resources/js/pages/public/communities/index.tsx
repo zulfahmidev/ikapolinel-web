@@ -1,5 +1,4 @@
 import { router } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { UsersRound, X } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/site/button';
@@ -39,35 +38,34 @@ export default function CommunitiesIndex({
     categories,
     filters,
 }: Props) {
-    const { t } = useLaravelReactI18n();
     const [search, setSearch] = useState(filters.search);
     const filtered = Object.values(filters).some((value) => value !== '');
 
     return (
         <>
             <SeoHead
-                title={t('communities.title')}
-                description={t('communities.subtitle')}
+                title="Komunitas"
+                description="Wadah alumni PNL untuk tetap terhubung sesuai minat, jurusan, dan daerah."
             />
             <Container className="flex flex-col gap-8 py-12 md:py-16">
                 <SectionHeading
                     as="h1"
-                    title={t('communities.title')}
-                    subtitle={t('communities.subtitle')}
+                    title="Komunitas"
+                    subtitle="Wadah alumni PNL untuk tetap terhubung sesuai minat, jurusan, dan daerah."
                 />
 
                 <SearchToolbar
                     value={search}
                     onChange={setSearch}
                     onSubmit={(value) => visit({ ...filters, search: value })}
-                    placeholder={t('communities.search')}
-                    submitLabel={t('communities.search_submit')}
+                    placeholder="Cari nama komunitas"
+                    submitLabel="Cari"
                     filtersClassName="lg:w-72"
                 >
                     <Select
-                        aria-label={t('communities.category_filter')}
+                        aria-label="Kategori komunitas"
                         value={filters.category}
-                        placeholder={t('communities.all_categories')}
+                        placeholder="Semua kategori"
                         options={categories}
                         onChange={(event) =>
                             visit({
@@ -89,7 +87,7 @@ export default function CommunitiesIndex({
                             }}
                         >
                             <X aria-hidden="true" />
-                            {t('communities.reset_filters')}
+                            Hapus filter
                         </Button>
                     </div>
                 )}
@@ -109,16 +107,14 @@ export default function CommunitiesIndex({
                 ) : filtered ? (
                     <EmptyState
                         icon={UsersRound}
-                        title={t('communities.empty_filtered_title')}
-                        description={t(
-                            'communities.empty_filtered_description',
-                        )}
+                        title="Tidak ada komunitas yang cocok"
+                        description="Coba kata kunci atau kategori lain."
                     />
                 ) : (
                     <EmptyState
                         icon={UsersRound}
-                        title={t('communities.empty_title')}
-                        description={t('communities.empty_description')}
+                        title="Belum ada komunitas"
+                        description="Komunitas akan tampil di sini setelah dibuat oleh admin."
                     />
                 )}
             </Container>

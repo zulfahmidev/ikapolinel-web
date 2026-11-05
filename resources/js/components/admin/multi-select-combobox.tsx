@@ -1,4 +1,3 @@
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { Check, ChevronsUpDown, X } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -37,7 +36,6 @@ export function MultiSelectCombobox({
     id?: string;
     invalid?: boolean;
 }) {
-    const { t } = useLaravelReactI18n();
     const [open, setOpen] = useState(false);
     const selected = options.filter((option) => value.includes(option.value));
 
@@ -69,11 +67,8 @@ export function MultiSelectCombobox({
                             )}
                         >
                             {selected.length > 0
-                                ? t('admin.common.selected_count', {
-                                      count: String(selected.length),
-                                  })
-                                : (placeholder ??
-                                  t('admin.common.select_placeholder'))}
+                                ? `${String(selected.length)} dipilih`
+                                : (placeholder ?? 'Pilih...')}
                         </span>
                         <ChevronsUpDown className="opacity-50" />
                     </Button>
@@ -83,13 +78,9 @@ export function MultiSelectCombobox({
                     align="start"
                 >
                     <Command>
-                        <CommandInput
-                            placeholder={t('admin.common.search_placeholder')}
-                        />
+                        <CommandInput placeholder="Cari..." />
                         <CommandList>
-                            <CommandEmpty>
-                                {t('admin.common.nothing_found')}
-                            </CommandEmpty>
+                            <CommandEmpty>Tidak ditemukan.</CommandEmpty>
                             <CommandGroup>
                                 {options.map((option) => (
                                     <CommandItem
@@ -125,7 +116,7 @@ export function MultiSelectCombobox({
                             <button
                                 type="button"
                                 className="rounded-sm p-0.5 hover:bg-border"
-                                aria-label={`${t('admin.common.remove')} ${option.label}`}
+                                aria-label={`Hapus ${option.label}`}
                                 onClick={() => toggle(option.value)}
                             >
                                 <X className="size-3" />

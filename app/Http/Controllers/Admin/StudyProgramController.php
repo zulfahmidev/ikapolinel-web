@@ -51,21 +51,21 @@ class StudyProgramController extends Controller
     {
         StudyProgram::query()->create($this->validated($request));
 
-        return back()->with('success', __('admin.study_programs.created'));
+        return back()->with('success', 'Program studi berhasil ditambahkan.');
     }
 
     public function update(Request $request, StudyProgram $studyProgram): RedirectResponse
     {
         $studyProgram->update($this->validated($request));
 
-        return back()->with('success', __('admin.study_programs.updated'));
+        return back()->with('success', 'Program studi berhasil diperbarui.');
     }
 
     public function destroy(StudyProgram $studyProgram): RedirectResponse
     {
         $studyProgram->delete();
 
-        return back()->with('success', __('admin.study_programs.deleted'));
+        return back()->with('success', 'Program studi berhasil dihapus.');
     }
 
     /**
@@ -79,9 +79,9 @@ class StudyProgramController extends Controller
             'level' => ['required', Rule::enum(StudyLevel::class)],
             'is_active' => ['boolean'],
         ], attributes: [
-            'major_id' => __('admin.study_programs.major'),
-            'name' => __('admin.study_programs.name'),
-            'level' => __('admin.study_programs.level'),
+            'major_id' => 'Jurusan',
+            'name' => 'Nama program studi',
+            'level' => 'Jenjang',
         ]);
 
         return [

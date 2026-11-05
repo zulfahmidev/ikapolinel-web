@@ -1,5 +1,4 @@
 import { useForm } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { EditModal } from '@/components/profile/edit-modal';
 import { Field } from '@/components/site/field';
 import { TagInput } from '@/components/site/tag-input';
@@ -16,7 +15,6 @@ export function SkillsEditModal({
     open: boolean;
     onOpenChange: (open: boolean) => void;
 }) {
-    const { t } = useLaravelReactI18n();
     const form = useForm<{ skills: string[] }>({ skills });
     const errors = form.errors as Record<string, string | undefined>;
 
@@ -24,7 +22,7 @@ export function SkillsEditModal({
         <EditModal
             open={open}
             onOpenChange={onOpenChange}
-            title={t('profile.skills.edit_title')}
+            title="Edit Keahlian"
             processing={form.processing}
             onSubmit={() =>
                 form.put(updateSection.url('skills'), {
@@ -35,8 +33,8 @@ export function SkillsEditModal({
         >
             <Field
                 id="profile-skills"
-                label={t('profile.fields.skills')}
-                hint={t('profile.skills.hint', { max: String(MAX_SKILLS) })}
+                label="Keahlian"
+                hint={`Tekan Enter atau koma untuk menambah. Maksimal ${String(MAX_SKILLS)} keahlian.`}
                 error={
                     errors.skills ??
                     Object.entries(errors).find(([key]) =>
@@ -48,7 +46,7 @@ export function SkillsEditModal({
                     value={form.data.skills}
                     onChange={(value) => form.setData('skills', value)}
                     max={MAX_SKILLS}
-                    placeholder={t('profile.skills.placeholder')}
+                    placeholder="Mis. AutoCAD, Laravel, Manajemen Proyek"
                 />
             </Field>
         </EditModal>

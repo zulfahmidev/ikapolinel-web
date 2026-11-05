@@ -15,7 +15,7 @@ class WorkExperienceController extends Controller
     {
         $request->user()->workExperiences()->create($this->validated($request));
 
-        return back()->with('success', __('profile.saved'));
+        return back()->with('success', 'Profil berhasil disimpan.');
     }
 
     public function update(Request $request, WorkExperience $experience): RedirectResponse
@@ -24,7 +24,7 @@ class WorkExperienceController extends Controller
 
         $experience->update($this->validated($request));
 
-        return back()->with('success', __('profile.saved'));
+        return back()->with('success', 'Profil berhasil disimpan.');
     }
 
     public function destroy(Request $request, WorkExperience $experience): RedirectResponse
@@ -33,7 +33,7 @@ class WorkExperienceController extends Controller
 
         $experience->delete();
 
-        return back()->with('success', __('profile.deleted'));
+        return back()->with('success', 'Data berhasil dihapus.');
     }
 
     /**
@@ -54,8 +54,16 @@ class WorkExperienceController extends Controller
             'end_date' => [Rule::requiredIf(! $current), 'nullable', 'date_format:Y-m', 'after_or_equal:start_date'],
             'is_current' => ['nullable', 'boolean'],
             'description' => ['nullable', 'string', 'max:2000'],
-        ], attributes: collect(['title', 'company', 'employment_type', 'location', 'start_date', 'end_date', 'is_current', 'description'])
-            ->mapWithKeys(fn (string $field) => [$field => __("profile.experience.fields.{$field}")])->all());
+        ], attributes: [
+            'title' => 'Posisi/jabatan',
+            'company' => 'Perusahaan/instansi',
+            'employment_type' => 'Tipe pekerjaan',
+            'location' => 'Lokasi',
+            'start_date' => 'Mulai',
+            'end_date' => 'Selesai',
+            'is_current' => 'Saya masih bekerja di sini',
+            'description' => 'Deskripsi',
+        ]);
 
         return [
             ...$data,

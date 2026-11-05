@@ -1,5 +1,4 @@
 import { router, usePage } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { CircleAlert, CircleCheck, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { Flash } from '@/types';
@@ -29,8 +28,6 @@ function ToastMessage({
     item: ToastItem;
     onDismiss: () => void;
 }) {
-    const { t } = useLaravelReactI18n();
-
     useEffect(() => {
         const timer = window.setTimeout(onDismiss, 5000);
 
@@ -57,7 +54,7 @@ function ToastMessage({
             <button
                 type="button"
                 onClick={onDismiss}
-                aria-label={t('components.close')}
+                aria-label="Tutup"
                 className="grid size-11 shrink-0 place-items-center rounded-lg text-body transition-colors hover:bg-surface hover:text-ink"
             >
                 <X className="size-4" strokeWidth={2} aria-hidden="true" />

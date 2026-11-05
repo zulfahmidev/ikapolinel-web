@@ -1,5 +1,4 @@
 import { useForm } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { useEffect, useState } from 'react';
 import { EditModal } from '@/components/profile/edit-modal';
 import { Field } from '@/components/site/field';
@@ -8,6 +7,7 @@ import { TextInput } from '@/components/site/text-input';
 import { index as studyProgramsIndex } from '@/routes/api/study-programs';
 import { update as updateSection } from '@/routes/profile/sections';
 import type { Option, PnlEducationData } from '@/types';
+import { studyLevelLabels } from '@/lib/labels';
 
 type StudyProgramOption = { id: number; name: string; level: string };
 
@@ -39,7 +39,6 @@ export function PnlEducationEditModal({
     open: boolean;
     onOpenChange: (open: boolean) => void;
 }) {
-    const { t } = useLaravelReactI18n();
     const form = useForm<FormData>({
         major_id: education ? String(education.major_id) : '',
         study_program_id: education ? String(education.study_program_id) : '',
@@ -79,13 +78,13 @@ export function PnlEducationEditModal({
             ? [
                   {
                       value: String(education.study_program_id),
-                      label: `${education.study_program} (${t(`enums.study_level.${education.level}`)})`,
+                      label: `${education.study_program} (${studyLevelLabels[education.level]})`,
                   },
               ]
             : []),
         ...programs.map((program) => ({
             value: String(program.id),
-            label: `${program.name} (${t(`enums.study_level.${program.level}`)})`,
+            label: `${program.name} (${studyLevelLabels[program.level]})`,
         })),
     ];
 
@@ -93,8 +92,8 @@ export function PnlEducationEditModal({
         <EditModal
             open={open}
             onOpenChange={onOpenChange}
-            title={t('profile.pnl.edit_title')}
-            description={t('profile.pnl.edit_description')}
+            title="Pendidikan di PNL"
+            description="Wajib diisi sebelum mengajukan verifikasi alumni. NIM boleh dikosongkan."
             processing={form.processing}
             onSubmit={() =>
                 form.put(updateSection.url('pnl-education'), {
@@ -105,13 +104,13 @@ export function PnlEducationEditModal({
         >
             <Field
                 id="pnl-major"
-                label={t('profile.fields.major_id')}
+                label="Jurusan"
                 error={form.errors.major_id}
                 required
             >
                 <Select
                     value={form.data.major_id}
-                    placeholder={t('profile.pnl.choose_major')}
+                    placeholder="Pilih jurusan"
                     options={majors.map((major) => ({
                         value: String(major.value),
                         label: major.label,
@@ -127,13 +126,13 @@ export function PnlEducationEditModal({
             </Field>
             <Field
                 id="pnl-study-program"
-                label={t('profile.fields.study_program_id')}
+                label="Program studi"
                 error={form.errors.study_program_id}
                 required
             >
                 <Select
                     value={form.data.study_program_id}
-                    placeholder={t('profile.pnl.choose_study_program')}
+                    placeholder="Pilih program studi"
                     options={programOptions}
                     disabled={majorId === ''}
                     onChange={(event) =>
@@ -144,13 +143,13 @@ export function PnlEducationEditModal({
             <div className="grid gap-5 sm:grid-cols-2">
                 <Field
                     id="pnl-entry-year"
-                    label={t('profile.fields.entry_year')}
+                    label="Tahun masuk"
                     error={form.errors.entry_year}
                     required
                 >
                     <Select
                         value={form.data.entry_year}
-                        placeholder={t('profile.pnl.choose_year')}
+                        placeholder="Pilih tahun"
                         options={years}
                         onChange={(event) =>
                             form.setData('entry_year', event.target.value)
@@ -159,13 +158,13 @@ export function PnlEducationEditModal({
                 </Field>
                 <Field
                     id="pnl-graduation-year"
-                    label={t('profile.fields.graduation_year')}
+                    label="Tahun lulus"
                     error={form.errors.graduation_year}
                     required
                 >
                     <Select
                         value={form.data.graduation_year}
-                        placeholder={t('profile.pnl.choose_year')}
+                        placeholder="Pilih tahun"
                         options={years}
                         onChange={(event) =>
                             form.setData('graduation_year', event.target.value)
@@ -175,8 +174,8 @@ export function PnlEducationEditModal({
             </div>
             <Field
                 id="pnl-nim"
-                label={t('profile.fields.nim')}
-                hint={t('profile.pnl.nim_hint')}
+                label="NIM"
+                hint="Opsional. Hanya terlihat oleh Anda dan admin."
                 error={form.errors.nim}
             >
                 <TextInput

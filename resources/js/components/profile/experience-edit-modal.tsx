@@ -1,5 +1,4 @@
 import { router, useForm } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { useState } from 'react';
 import { EditModal } from '@/components/profile/edit-modal';
 import { Button } from '@/components/site/button';
@@ -12,6 +11,7 @@ import { TextInput } from '@/components/site/text-input';
 import { Textarea } from '@/components/site/textarea';
 import experiences from '@/routes/profile/experiences';
 import type { WorkExperienceData } from '@/types';
+import { employmentTypeLabels } from '@/lib/labels';
 
 type FormData = {
     title: string;
@@ -36,7 +36,6 @@ export function ExperienceEditModal({
     open: boolean;
     onOpenChange: (open: boolean) => void;
 }) {
-    const { t } = useLaravelReactI18n();
     const [confirming, setConfirming] = useState(false);
     const [deleting, setDeleting] = useState(false);
     const form = useForm<FormData>({
@@ -69,9 +68,7 @@ export function ExperienceEditModal({
                 open={open}
                 onOpenChange={onOpenChange}
                 title={
-                    entry
-                        ? t('profile.experience.edit_title')
-                        : t('profile.experience.add_title')
+                    entry ? 'Edit Pengalaman Kerja' : 'Tambah Pengalaman Kerja'
                 }
                 processing={form.processing}
                 onSubmit={submit}
@@ -83,14 +80,14 @@ export function ExperienceEditModal({
                             className="text-destructive"
                             onClick={() => setConfirming(true)}
                         >
-                            {t('profile.experience.delete')}
+                            Hapus
                         </Button>
                     )
                 }
             >
                 <Field
                     id="exp-title"
-                    label={t('profile.experience.fields.title')}
+                    label="Posisi/jabatan"
                     error={form.errors.title}
                     required
                 >
@@ -103,7 +100,7 @@ export function ExperienceEditModal({
                 </Field>
                 <Field
                     id="exp-company"
-                    label={t('profile.experience.fields.company')}
+                    label="Perusahaan/instansi"
                     error={form.errors.company}
                     required
                 >
@@ -117,15 +114,15 @@ export function ExperienceEditModal({
                 <div className="grid gap-5 sm:grid-cols-2">
                     <Field
                         id="exp-type"
-                        label={t('profile.experience.fields.employment_type')}
+                        label="Tipe pekerjaan"
                         error={form.errors.employment_type}
                     >
                         <Select
                             value={form.data.employment_type}
-                            placeholder={t('profile.experience.choose_type')}
+                            placeholder="Pilih tipe pekerjaan"
                             options={employmentTypes.map((value) => ({
                                 value,
-                                label: t(`enums.employment_type.${value}`),
+                                label: employmentTypeLabels[value],
                             }))}
                             onChange={(event) =>
                                 form.setData(
@@ -137,7 +134,7 @@ export function ExperienceEditModal({
                     </Field>
                     <Field
                         id="exp-location"
-                        label={t('profile.experience.fields.location')}
+                        label="Lokasi"
                         error={form.errors.location}
                     >
                         <TextInput
@@ -150,7 +147,7 @@ export function ExperienceEditModal({
                 </div>
                 <Checkbox
                     id="exp-current"
-                    label={t('profile.experience.fields.is_current')}
+                    label="Saya masih bekerja di sini"
                     checked={form.data.is_current}
                     onCheckedChange={(checked) =>
                         form.setData('is_current', checked === true)
@@ -159,7 +156,7 @@ export function ExperienceEditModal({
                 <div className="grid gap-5 sm:grid-cols-2">
                     <Field
                         id="exp-start"
-                        label={t('profile.experience.fields.start_date')}
+                        label="Mulai"
                         error={form.errors.start_date}
                         required
                     >
@@ -173,7 +170,7 @@ export function ExperienceEditModal({
                     {!form.data.is_current && (
                         <Field
                             id="exp-end"
-                            label={t('profile.experience.fields.end_date')}
+                            label="Selesai"
                             error={form.errors.end_date}
                             required
                         >
@@ -188,7 +185,7 @@ export function ExperienceEditModal({
                 </div>
                 <Field
                     id="exp-description"
-                    label={t('profile.experience.fields.description')}
+                    label="Deskripsi"
                     error={form.errors.description}
                 >
                     <Textarea
@@ -205,11 +202,9 @@ export function ExperienceEditModal({
                 <ConfirmModal
                     open={confirming}
                     onOpenChange={setConfirming}
-                    title={t('profile.experience.delete_title')}
-                    message={t('profile.delete_message', {
-                        item: `${entry.title} · ${entry.company}`,
-                    })}
-                    confirmLabel={t('profile.experience.delete')}
+                    title="Hapus pengalaman kerja?"
+                    message={`"${entry.title} · ${entry.company}" akan dihapus dari profil Anda.`}
+                    confirmLabel="Hapus"
                     variant="danger"
                     processing={deleting}
                     onConfirm={() => {

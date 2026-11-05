@@ -36,6 +36,6 @@ class PrivacyController extends Controller
 
         $request->user()->profileOrCreate()->update($data);
 
-        return to_route('settings.privacy.edit')->with('success', __('settings.privacy.updated'));
+        return to_route('settings.privacy.edit')->with('success', 'Pengaturan privasi berhasil disimpan.');
     }
 }

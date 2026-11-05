@@ -1,5 +1,4 @@
 import { Head, useForm } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { ExternalLink, Save } from 'lucide-react';
 import type { FormEvent, ReactNode } from 'react';
 import { DateTimePicker } from '@/components/admin/date-time-picker';
@@ -23,8 +22,24 @@ import { Textarea } from '@/components/ui/textarea';
 import admin from '@/routes/admin';
 import { show as eventShow } from '@/routes/events';
 import type { Option } from '@/types';
+import { locationTypeLabels } from '@/lib/labels';
 
 type LocationType = 'offline' | 'online' | 'hybrid';
+
+type InputKey =
+    | 'title'
+    | 'slug'
+    | 'location_name'
+    | 'online_url'
+    | 'registration_url';
+
+const inputLabels: Record<InputKey, string> = {
+    title: 'Judul',
+    slug: 'Slug',
+    location_name: 'Nama tempat',
+    online_url: 'Tautan acara daring',
+    registration_url: 'Tautan pendaftaran',
+};
 
 type EventData = {
     id: number;
@@ -107,7 +122,6 @@ export default function EventForm({
     communities,
     locationTypes,
 }: Props) {
-    const { t } = useLaravelReactI18n();
     const form = useForm<FormData>({
         title: event?.title ?? '',
         slug: event?.slug ?? '',
@@ -125,9 +139,7 @@ export default function EventForm({
         remove_cover: false,
     });
     const errors = form.errors as Record<string, string | undefined>;
-    const title = event
-        ? t('admin.events.edit_title')
-        : t('admin.events.create_title');
+    const title = event ? 'Ubah Acara' : 'Tambah Acara';
     const physical = form.data.location_type !== 'online';
     const virtual = form.data.location_type !== 'offline';
 
@@ -151,17 +163,12 @@ export default function EventForm({
     };
 
     const input = (
-        key:
-            | 'title'
-            | 'slug'
-            | 'location_name'
-            | 'online_url'
-            | 'registration_url',
+        key: InputKey,
         props: { type?: string; className?: string; help?: string } = {},
     ) => (
         <FormField
             id={key}
-            label={t(`admin.events.fields.${key}`)}
+            label={inputLabels[key]}
             error={errors[key]}
             help={props.help}
         >
@@ -198,7 +205,7 @@ export default function EventForm({
                                         rel="noreferrer"
                                     >
                                         <ExternalLink />
-                                        {t('admin.events.view_public')}
+                                        Lihat di situs
                                     </a>
                                 </Button>
                             )}
@@ -208,7 +215,7 @@ export default function EventForm({
                                 disabled={form.processing}
                             >
                                 <Save />
-                                {t('admin.common.save')}
+                                Simpan
                             </Button>
                         </>
                     }
@@ -223,12 +230,12 @@ export default function EventForm({
                                         'h-11 text-base font-semibold md:h-10',
                                 })}
                                 {input('slug', {
-                                    help: t('admin.events.slug_help'),
+                                    help: 'Bagian URL acara. Kosongkan untuk dibuat otomatis dari judul; tidak berubah saat judul diganti.',
                                     className: 'h-11 font-mono text-sm md:h-9',
                                 })}
                                 <FormField
                                     id="description"
-                                    label={t('admin.events.fields.description')}
+                                    label="Deskripsi"
                                     error={errors.description}
                                 >
                                     <RichTextEditor
@@ -245,16 +252,12 @@ export default function EventForm({
 
                         <Card className="gap-4 py-5">
                             <CardHeader className="px-5">
-                                <CardTitle>
-                                    {t('admin.events.location_card')}
-                                </CardTitle>
+                                <CardTitle>Lokasi</CardTitle>
                             </CardHeader>
                             <CardContent className="flex flex-col gap-4 px-5">
                                 <FormField
                                     id="location_type"
-                                    label={t(
-                                        'admin.events.fields.location_type',
-                                    )}
+                                    label="Tipe lokasi"
                                     error={errors.location_type}
                                 >
                                     <Select
@@ -278,9 +281,7 @@ export default function EventForm({
                                                     key={type}
                                                     value={type}
                                                 >
-                                                    {t(
-                                                        `enums.location_type.${type}`,
-                                                    )}
+                                                    {locationTypeLabels[type]}
                                                 </SelectItem>
                                             ))}
                                         </SelectContent>
@@ -291,9 +292,7 @@ export default function EventForm({
                                         {input('location_name')}
                                         <FormField
                                             id="location_address"
-                                            label={t(
-                                                'admin.events.fields.location_address',
-                                            )}
+                                            label="Alamat"
                                             error={errors.location_address}
                                         >
                                             <Textarea
@@ -319,7 +318,7 @@ export default function EventForm({
                                     input('online_url', { type: 'url' })}
                                 {input('registration_url', {
                                     type: 'url',
-                                    help: t('admin.events.registration_help'),
+                                    help: 'Opsional. Tautan formulir pendaftaran di luar situs ini.',
                                 })}
                             </CardContent>
                         </Card>
@@ -328,14 +327,12 @@ export default function EventForm({
                     <div className="flex min-w-0 flex-col gap-6">
                         <Card className="gap-4 py-5">
                             <CardHeader className="px-5">
-                                <CardTitle>
-                                    {t('admin.events.schedule_card')}
-                                </CardTitle>
+                                <CardTitle>Jadwal & status</CardTitle>
                             </CardHeader>
                             <CardContent className="flex flex-col gap-4 px-5">
                                 <FormField
                                     id="status"
-                                    label={t('admin.events.fields.status')}
+                                    label="Status"
                                     error={errors.status}
                                 >
                                     <Select
@@ -355,17 +352,17 @@ export default function EventForm({
                                         </SelectTrigger>
                                         <SelectContent>
                                             <SelectItem value="draft">
-                                                {t('admin.status.draft')}
+                                                Draf
                                             </SelectItem>
                                             <SelectItem value="published">
-                                                {t('admin.status.published')}
+                                                Terbit
                                             </SelectItem>
                                         </SelectContent>
                                     </Select>
                                 </FormField>
                                 <FormField
                                     id="starts_at"
-                                    label={t('admin.events.fields.starts_at')}
+                                    label="Mulai"
                                     error={errors.starts_at}
                                 >
                                     <DateTimePicker
@@ -385,7 +382,7 @@ export default function EventForm({
                                 </FormField>
                                 <FormField
                                     id="ends_at"
-                                    label={t('admin.events.fields.ends_at')}
+                                    label="Selesai"
                                     error={errors.ends_at}
                                 >
                                     <DateTimePicker
@@ -404,7 +401,7 @@ export default function EventForm({
                             <CardHeader className="px-5">
                                 <CardTitle>
                                     <Label htmlFor="community_ids">
-                                        {t('admin.events.communities_card')}
+                                        Komunitas
                                     </Label>
                                 </CardTitle>
                             </CardHeader>
@@ -419,7 +416,8 @@ export default function EventForm({
                                     invalid={!!errors.community_ids}
                                 />
                                 <p className="text-xs text-muted-foreground">
-                                    {t('admin.events.communities_help')}
+                                    Acara juga tampil di halaman setiap
+                                    komunitas yang dipilih. Boleh dikosongkan.
                                 </p>
                                 <InputError
                                     message={
@@ -435,9 +433,7 @@ export default function EventForm({
                         <Card className="gap-4 py-5">
                             <CardHeader className="px-5">
                                 <CardTitle>
-                                    <Label htmlFor="cover">
-                                        {t('admin.events.cover_card')}
-                                    </Label>
+                                    <Label htmlFor="cover">Gambar sampul</Label>
                                 </CardTitle>
                             </CardHeader>
                             <CardContent className="px-5">
@@ -470,7 +466,7 @@ export default function EventForm({
                         disabled={form.processing}
                     >
                         <Save />
-                        {t('admin.common.save')}
+                        Simpan
                     </Button>
                 </div>
             </form>
@@ -479,7 +475,5 @@ export default function EventForm({
 }
 
 EventForm.layout = {
-    breadcrumbs: [
-        { title: 'admin.events.title', href: admin.events.index.url() },
-    ],
+    breadcrumbs: [{ title: 'Acara', href: admin.events.index.url() }],
 };

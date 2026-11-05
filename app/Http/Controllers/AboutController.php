@@ -6,7 +6,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Static "Tentang IKAPNL" page; its text lives in lang/id.json (`about.*`).
+ * Static "Tentang IKAPNL" page; its text lives in the React page.
  */
 class AboutController extends Controller
 {

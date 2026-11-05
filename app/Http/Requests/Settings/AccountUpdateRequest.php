@@ -15,7 +15,7 @@ class AccountUpdateRequest extends FormRequest
      */
     public function attributes(): array
     {
-        return ['username' => __('settings.account.username')];
+        return ['username' => 'Username'];
     }
 
     /**

@@ -62,16 +62,16 @@ class NewsRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'title' => __('admin.news.fields.title'),
-            'slug' => __('admin.news.fields.slug'),
-            'excerpt' => __('admin.news.fields.excerpt'),
-            'content' => __('admin.news.fields.content'),
-            'status' => __('admin.news.fields.status'),
-            'published_at' => __('admin.news.fields.published_at'),
-            'news_category_id' => __('admin.news.fields.category'),
-            'community_ids' => __('admin.news.fields.communities'),
-            'community_ids.*' => __('admin.news.fields.communities'),
-            'cover' => __('admin.news.fields.cover'),
+            'title' => 'Judul',
+            'slug' => 'Slug',
+            'excerpt' => 'Ringkasan',
+            'content' => 'Konten',
+            'status' => 'Status',
+            'published_at' => 'Tanggal terbit',
+            'news_category_id' => 'Kategori',
+            'community_ids' => 'Komunitas terkait',
+            'community_ids.*' => 'Komunitas terkait',
+            'cover' => 'Gambar sampul',
         ];
     }
 

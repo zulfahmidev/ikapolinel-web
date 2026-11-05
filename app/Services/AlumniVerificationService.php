@@ -114,11 +114,11 @@ class AlumniVerificationService
         $profile = $applicant->alumniProfile;
 
         if ($profile === null || ! $profile->hasCompletePnlEducation() || ! $applicant->hasVerifiedEmail()) {
-            throw $this->invalid(__('alumni.errors.not_eligible'));
+            throw $this->invalid('Lengkapi data Pendidikan di PNL dan verifikasi email Anda sebelum mengajukan verifikasi alumni.');
         }
 
         if (! in_array($profile->status, [AlumniStatus::Unverified, AlumniStatus::Rejected], true)) {
-            throw $this->invalid(__('alumni.errors.already_applied'));
+            throw $this->invalid('Anda sudah memiliki pengajuan yang sedang berjalan atau sudah terverifikasi.');
         }
 
         $recommenders = $this->resolveRecommenders($applicant, $emails, $this->minimumEmails(), self::MAX_ACTIVE);
@@ -128,7 +128,7 @@ class AlumniVerificationService
             $locked = AlumniProfile::query()->lockForUpdate()->findOrFail($profile->id);
 
             if (! in_array($locked->status, [AlumniStatus::Unverified, AlumniStatus::Rejected], true)) {
-                throw $this->invalid(__('alumni.errors.already_applied'));
+                throw $this->invalid('Anda sudah memiliki pengajuan yang sedang berjalan atau sudah terverifikasi.');
             }
 
             $locked->forceFill(['status' => AlumniStatus::Pending, 'submitted_at' => now()])->save();
@@ -150,7 +150,7 @@ class AlumniVerificationService
         $profile = $applicant->alumniProfile;
 
         if ($profile === null || $profile->status !== AlumniStatus::Pending) {
-            throw $this->invalid(__('alumni.errors.not_pending'));
+            throw $this->invalid('Tidak ada pengajuan verifikasi yang sedang berjalan.');
         }
 
         DB::transaction(function () use ($applicant, $profile, $emails) {
@@ -163,11 +163,11 @@ class AlumniVerificationService
 
             $asked = $recommenders->first(fn (User $user) => $current->contains('recommender_id', $user->id));
             if ($asked !== null) {
-                throw $this->invalid(__('alumni.errors.already_asked', ['email' => $asked->email]));
+                throw $this->invalid($asked->email.' sudah dimintai rekomendasi pada pengajuan ini.');
             }
 
             if ($current->count() + $recommenders->count() > self::MAX_TOTAL_REQUESTS) {
-                throw $this->invalid(__('alumni.errors.too_many_total', ['max' => self::MAX_TOTAL_REQUESTS]));
+                throw $this->invalid('Batas '.self::MAX_TOTAL_REQUESTS.' permintaan untuk satu pengajuan sudah tercapai. Hubungi admin bila perlu bantuan.');
             }
 
             $this->ask($locked, $recommenders);
@@ -277,7 +277,7 @@ class AlumniVerificationService
         $profile = $user->alumniProfile;
 
         if ($profile === null || ! $profile->hasCompletePnlEducation()) {
-            throw new DomainException(__('alumni.admin_errors.no_pnl'));
+            throw new DomainException('Pengguna belum mengisi Pendidikan di PNL.');
         }
 
         DB::transaction(function () use ($profile) {
@@ -285,7 +285,7 @@ class AlumniVerificationService
             $locked = AlumniProfile::query()->lockForUpdate()->findOrFail($profile->id);
 
             if (! in_array($locked->status, [AlumniStatus::Unverified, AlumniStatus::Pending, AlumniStatus::Rejected], true)) {
-                throw new DomainException(__('alumni.admin_errors.cannot_verify'));
+                throw new DomainException('Status alumni pengguna ini tidak dapat diverifikasi.');
             }
 
             $locked->forceFill([
@@ -304,7 +304,7 @@ class AlumniVerificationService
             $locked = AlumniProfile::query()->lockForUpdate()->findOrFail($profile->id);
 
             if ($locked->status !== AlumniStatus::Pending) {
-                throw new DomainException(__('alumni.admin_errors.cannot_reject'));
+                throw new DomainException('Hanya pengajuan yang sedang menunggu yang dapat ditolak.');
             }
 
             $locked->forceFill(['status' => AlumniStatus::Rejected])->save();
@@ -324,7 +324,7 @@ class AlumniVerificationService
             $locked = AlumniProfile::query()->lockForUpdate()->findOrFail($profile->id);
 
             if ($locked->status !== AlumniStatus::Verified) {
-                throw new DomainException(__('alumni.admin_errors.cannot_revoke'));
+                throw new DomainException('Hanya alumni terverifikasi yang statusnya dapat dicabut.');
             }
 
             $locked->forceFill(['status' => AlumniStatus::Revoked])->save();
@@ -363,26 +363,26 @@ class AlumniVerificationService
             ->values();
 
         if ($normalized->duplicates()->isNotEmpty()) {
-            throw $this->invalid(__('alumni.errors.duplicate'));
+            throw $this->invalid('Email sudah dimasukkan.');
         }
 
         if ($normalized->count() > $max && $activeError) {
-            throw $this->invalid(__('alumni.errors.too_many_active', ['max' => self::MAX_ACTIVE]));
+            throw $this->invalid('Perekomendasi aktif paling banyak '.self::MAX_ACTIVE.' orang.');
         }
 
         if ($normalized->count() < $min || $normalized->count() > $max) {
-            throw $this->invalid(__('alumni.errors.count', ['min' => $min, 'max' => $max]));
+            throw $this->invalid('Masukkan '.$min.' sampai '.$max.' email alumni.');
         }
 
         $own = $this->normalizeEmail($applicant->email);
 
         return $normalized->map(function (string $email) use ($own) {
             if ($email === $own) {
-                throw $this->invalid(__('alumni.errors.self'));
+                throw $this->invalid('Anda tidak dapat memasukkan email sendiri.');
             }
 
             return $this->findVerifiedAlumnus($email)
-                ?? throw $this->invalid(__('alumni.errors.not_alumni_email', ['email' => $email]));
+                ?? throw $this->invalid($email.': Email ini belum terdaftar sebagai alumni terverifikasi IKAPNL.');
         });
     }
 

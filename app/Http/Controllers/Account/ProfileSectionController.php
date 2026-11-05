@@ -44,7 +44,7 @@ class ProfileSectionController extends Controller
             default => abort(404),
         };
 
-        return back()->with('success', __('profile.saved'));
+        return back()->with('success', 'Profil berhasil disimpan.');
     }
 
     private function header(Request $request, User $user): void
@@ -102,7 +102,7 @@ class ProfileSectionController extends Controller
     {
         // Recommenders are confirming this data; it stays fixed while pending.
         if ($user->alumniProfile?->status === AlumniStatus::Pending) {
-            throw ValidationException::withMessages(['major_id' => __('profile.pnl.locked_pending')]);
+            throw ValidationException::withMessages(['major_id' => 'Data ini tidak dapat diubah selama pengajuan verifikasi berjalan.']);
         }
 
         $year = now()->year;
@@ -172,12 +172,28 @@ class ProfileSectionController extends Controller
      */
     private function attributes(): array
     {
-        return collect(['name', 'headline', 'city', 'province', 'gender', 'birth_date', 'photo', 'cover', 'about', 'major_id', 'study_program_id', 'entry_year', 'graduation_year', 'nim', 'skills', 'phone', 'linkedin_url', 'website_url', 'social_links'])
-            ->mapWithKeys(fn (string $field) => [$field => __("profile.fields.{$field}")])
-            ->merge([
-                'skills.*' => __('profile.fields.skill'),
-                'social_links.*' => __('profile.fields.social_link'),
-            ])
-            ->all();
+        return [
+            'name' => 'Nama lengkap',
+            'headline' => 'Headline',
+            'city' => 'Kota domisili',
+            'province' => 'Provinsi',
+            'gender' => 'Jenis kelamin',
+            'birth_date' => 'Tanggal lahir',
+            'photo' => 'Foto profil',
+            'cover' => 'Foto sampul',
+            'about' => 'Tentang',
+            'major_id' => 'Jurusan',
+            'study_program_id' => 'Program studi',
+            'entry_year' => 'Tahun masuk',
+            'graduation_year' => 'Tahun lulus',
+            'nim' => 'NIM',
+            'skills' => 'Keahlian',
+            'phone' => 'No. HP/WhatsApp',
+            'linkedin_url' => 'LinkedIn',
+            'website_url' => 'Website',
+            'social_links' => 'Media sosial',
+            'skills.*' => 'Keahlian',
+            'social_links.*' => 'Tautan media sosial',
+        ];
     }
 }

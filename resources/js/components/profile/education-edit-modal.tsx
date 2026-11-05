@@ -1,5 +1,4 @@
 import { router, useForm } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { useState } from 'react';
 import { EditModal } from '@/components/profile/edit-modal';
 import { Button } from '@/components/site/button';
@@ -35,7 +34,6 @@ export function EducationEditModal({
     open: boolean;
     onOpenChange: (open: boolean) => void;
 }) {
-    const { t } = useLaravelReactI18n();
     const [confirming, setConfirming] = useState(false);
     const [deleting, setDeleting] = useState(false);
     const form = useForm<FormData>({
@@ -64,11 +62,7 @@ export function EducationEditModal({
             <EditModal
                 open={open}
                 onOpenChange={onOpenChange}
-                title={
-                    entry
-                        ? t('profile.education.edit_title')
-                        : t('profile.education.add_title')
-                }
+                title={entry ? 'Edit Pendidikan' : 'Tambah Pendidikan'}
                 processing={form.processing}
                 onSubmit={submit}
                 extraAction={
@@ -78,14 +72,14 @@ export function EducationEditModal({
                             className="text-destructive"
                             onClick={() => setConfirming(true)}
                         >
-                            {t('profile.education.delete')}
+                            Hapus
                         </Button>
                     )
                 }
             >
                 <Field
                     id="edu-institution"
-                    label={t('profile.education.fields.institution')}
+                    label="Institusi"
                     error={form.errors.institution}
                     required
                 >
@@ -99,8 +93,8 @@ export function EducationEditModal({
                 <div className="grid gap-5 sm:grid-cols-2">
                     <Field
                         id="edu-degree"
-                        label={t('profile.education.fields.degree')}
-                        hint={t('profile.education.degree_hint')}
+                        label="Jenjang"
+                        hint="Mis. S1, S2, D4."
                         error={form.errors.degree}
                     >
                         <TextInput
@@ -112,7 +106,7 @@ export function EducationEditModal({
                     </Field>
                     <Field
                         id="edu-field"
-                        label={t('profile.education.fields.field_of_study')}
+                        label="Jurusan/bidang studi"
                         error={form.errors.field_of_study}
                     >
                         <TextInput
@@ -127,12 +121,12 @@ export function EducationEditModal({
                     </Field>
                     <Field
                         id="edu-start"
-                        label={t('profile.education.fields.start_year')}
+                        label="Tahun mulai"
                         error={form.errors.start_year}
                     >
                         <Select
                             value={form.data.start_year}
-                            placeholder={t('profile.pnl.choose_year')}
+                            placeholder="Pilih tahun"
                             options={years}
                             onChange={(event) =>
                                 form.setData('start_year', event.target.value)
@@ -141,13 +135,13 @@ export function EducationEditModal({
                     </Field>
                     <Field
                         id="edu-end"
-                        label={t('profile.education.fields.end_year')}
-                        hint={t('profile.education.end_year_hint')}
+                        label="Tahun selesai"
+                        hint="Kosongkan bila masih berjalan."
                         error={form.errors.end_year}
                     >
                         <Select
                             value={form.data.end_year}
-                            placeholder={t('profile.pnl.choose_year')}
+                            placeholder="Pilih tahun"
                             options={years}
                             onChange={(event) =>
                                 form.setData('end_year', event.target.value)
@@ -160,11 +154,9 @@ export function EducationEditModal({
                 <ConfirmModal
                     open={confirming}
                     onOpenChange={setConfirming}
-                    title={t('profile.education.delete_title')}
-                    message={t('profile.delete_message', {
-                        item: entry.institution,
-                    })}
-                    confirmLabel={t('profile.education.delete')}
+                    title="Hapus pendidikan?"
+                    message={`"${entry.institution}" akan dihapus dari profil Anda.`}
+                    confirmLabel="Hapus"
                     variant="danger"
                     processing={deleting}
                     onConfirm={() => {

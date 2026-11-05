@@ -100,23 +100,23 @@ class UserController extends Controller
 
     public function verify(User $user, AlumniVerificationService $verification): RedirectResponse
     {
-        return $this->act(fn () => $verification->adminVerify($user), 'alumni.admin.verified');
+        return $this->act(fn () => $verification->adminVerify($user), 'Pengguna berhasil diverifikasi sebagai alumni.');
     }
 
     public function reject(User $user, AlumniVerificationService $verification): RedirectResponse
     {
         return $this->act(function () use ($user, $verification) {
-            $user->alumniProfile ?? throw new DomainException(__('alumni.admin_errors.cannot_reject'));
+            $user->alumniProfile ?? throw new DomainException('Hanya pengajuan yang sedang menunggu yang dapat ditolak.');
             $verification->adminReject($user->alumniProfile);
-        }, 'alumni.admin.rejected');
+        }, 'Pengajuan berhasil ditolak.');
     }
 
     public function revoke(User $user, AlumniVerificationService $verification): RedirectResponse
     {
         return $this->act(function () use ($user, $verification) {
-            $user->alumniProfile ?? throw new DomainException(__('alumni.admin_errors.cannot_revoke'));
+            $user->alumniProfile ?? throw new DomainException('Hanya alumni terverifikasi yang statusnya dapat dicabut.');
             $verification->revoke($user->alumniProfile);
-        }, 'alumni.admin.revoked');
+        }, 'Status alumni berhasil dicabut.');
     }
 
     /**
@@ -125,7 +125,7 @@ class UserController extends Controller
      *
      * @param  callable(): void  $action
      */
-    private function act(callable $action, string $successKey): RedirectResponse
+    private function act(callable $action, string $success): RedirectResponse
     {
         try {
             $action();
@@ -133,6 +133,6 @@ class UserController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('success', __($successKey));
+        return back()->with('success', $success);
     }
 }

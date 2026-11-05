@@ -1,4 +1,3 @@
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { CircleAlert, CircleCheck, LoaderCircle } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { ClipboardEvent, KeyboardEvent, ReactNode } from 'react';
@@ -43,7 +42,6 @@ export function EmailChipInput({
     disabled,
     className,
 }: EmailChipInputProps) {
-    const { t } = useLaravelReactI18n();
     const fieldProps = useFieldControlProps({ id });
     const inputRef = useRef<HTMLInputElement>(null);
     const [text, setText] = useState('');
@@ -92,9 +90,7 @@ export function EmailChipInput({
             {chips.map((chip) => (
                 <Chip
                     key={chip.key}
-                    removeLabel={t('components.chip.remove', {
-                        label: chip.key,
-                    })}
+                    removeLabel={`Hapus ${chip.key}`}
                     onRemove={() => onRemove(chip.key)}
                     className={cn(
                         chip.state === 'invalid' && 'border-destructive',
@@ -109,21 +105,21 @@ export function EmailChipInput({
                         <CircleCheck
                             className="size-4 shrink-0 text-success"
                             strokeWidth={2}
-                            aria-label={t('components.email_chip.valid')}
+                            aria-label="Email valid"
                         />
                     )}
                     {chip.state === 'invalid' && (
                         <CircleAlert
                             className="size-4 shrink-0 text-destructive"
                             strokeWidth={2}
-                            aria-label={t('components.email_chip.invalid')}
+                            aria-label="Email tidak valid"
                         />
                     )}
                     {chip.state === 'checking' && (
                         <LoaderCircle
                             className="size-4 shrink-0 animate-spin text-body"
                             strokeWidth={2}
-                            aria-label={t('components.email_chip.checking')}
+                            aria-label="Memeriksa email…"
                         />
                     )}
                 </Chip>

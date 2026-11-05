@@ -1,5 +1,4 @@
 import { router } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import {
     CalendarDays,
     ExternalLink,
@@ -36,6 +35,7 @@ import type {
     Paginated,
 } from '@/types';
 import { presetSize } from '@/lib/image';
+import { eventStatusLabels, socialNetworkLabels } from '@/lib/labels';
 
 type Tab = 'profile' | 'news' | 'events';
 type EventStatus = '' | 'upcoming' | 'ongoing' | 'past';
@@ -94,7 +94,6 @@ export default function CommunityShow({
     newsCategories,
     locationTypes,
 }: Props) {
-    const { t } = useLaravelReactI18n();
     const [activeTab, setActiveTab] = useState<Tab>(tab);
     const [newsSearch, setNewsSearch] = useState(filters.news.search);
     const [eventsSearch, setEventsSearch] = useState(filters.events.search);
@@ -140,14 +139,12 @@ export default function CommunityShow({
             ) : (
                 <EmptyState
                     icon={FileText}
-                    title={t('communities.profile_empty')}
+                    title="Profil komunitas ini belum diisi."
                 />
             )}
             {hasContact && (
                 <Card className="flex h-fit flex-col gap-4 p-5">
-                    <h2 className="font-bold text-ink">
-                        {t('communities.contact')}
-                    </h2>
+                    <h2 className="font-bold text-ink">Kontak</h2>
                     <ul className="flex flex-col gap-1">
                         {community.contact_email && (
                             <li>
@@ -158,7 +155,7 @@ export default function CommunityShow({
                                     <Mail
                                         className="size-5 shrink-0 text-body"
                                         strokeWidth={1.75}
-                                        aria-label={t('communities.email')}
+                                        aria-label="Email"
                                     />
                                     {community.contact_email}
                                 </a>
@@ -173,7 +170,7 @@ export default function CommunityShow({
                                     <Phone
                                         className="size-5 shrink-0 text-body"
                                         strokeWidth={1.75}
-                                        aria-label={t('communities.phone')}
+                                        aria-label="Telepon"
                                     />
                                     {community.contact_phone}
                                 </a>
@@ -192,9 +189,7 @@ export default function CommunityShow({
                                         strokeWidth={1.75}
                                         aria-hidden="true"
                                     />
-                                    {t(
-                                        `communities.social_networks.${network}`,
-                                    )}
+                                    {socialNetworkLabels[network]}
                                 </a>
                             </li>
                         ))}
@@ -215,14 +210,14 @@ export default function CommunityShow({
                         news: { ...filters.news, search: value },
                     })
                 }
-                placeholder={t('news.search')}
-                submitLabel={t('news.search_submit')}
+                placeholder="Cari judul berita"
+                submitLabel="Cari"
                 filtersClassName="lg:w-72"
             >
                 <Select
-                    aria-label={t('news.category')}
+                    aria-label="Kategori"
                     value={filters.news.category}
-                    placeholder={t('news.all_categories')}
+                    placeholder="Semua kategori"
                     options={newsCategories}
                     onChange={(event) =>
                         visit({
@@ -249,7 +244,7 @@ export default function CommunityShow({
                         }}
                     >
                         <X aria-hidden="true" />
-                        {t('news.reset_filters')}
+                        Hapus filter
                     </Button>
                 </div>
             )}
@@ -267,8 +262,8 @@ export default function CommunityShow({
                     icon={Newspaper}
                     title={
                         newsFiltered
-                            ? t('communities.news_empty_filtered')
-                            : t('communities.news_empty')
+                            ? 'Tidak ada berita yang cocok dengan filter atau pencarian Anda'
+                            : 'Belum ada berita dari komunitas ini'
                     }
                 />
             )}
@@ -286,17 +281,17 @@ export default function CommunityShow({
                         events: { ...filters.events, search: value },
                     })
                 }
-                placeholder={t('events.search')}
-                submitLabel={t('events.search_submit')}
+                placeholder="Cari judul acara"
+                submitLabel="Cari"
                 filtersClassName="grid gap-3 sm:grid-cols-2 lg:w-120"
             >
                 <Select
-                    aria-label={t('events.status_label')}
+                    aria-label="Status acara"
                     value={filters.events.status}
-                    placeholder={t('events.all_statuses')}
+                    placeholder="Semua status"
                     options={EVENT_STATUSES.map((status) => ({
                         value: status,
-                        label: t(`events.status.${status}`),
+                        label: eventStatusLabels[status],
                     }))}
                     onChange={(event) =>
                         visit({
@@ -309,9 +304,9 @@ export default function CommunityShow({
                     }
                 />
                 <Select
-                    aria-label={t('events.location_label')}
+                    aria-label="Tipe lokasi"
                     value={filters.events.location}
-                    placeholder={t('events.all_locations')}
+                    placeholder="Semua tipe lokasi"
                     options={locationTypes}
                     onChange={(event) =>
                         visit({
@@ -342,7 +337,7 @@ export default function CommunityShow({
                         }}
                     >
                         <X aria-hidden="true" />
-                        {t('events.reset_filters')}
+                        Hapus filter
                     </Button>
                 </div>
             )}
@@ -360,8 +355,8 @@ export default function CommunityShow({
                     icon={CalendarDays}
                     title={
                         eventsFiltered
-                            ? t('communities.events_empty_filtered')
-                            : t('communities.events_empty')
+                            ? 'Tidak ada acara yang cocok dengan filter atau pencarian Anda'
+                            : 'Belum ada acara dari komunitas ini'
                     }
                 />
             )}
@@ -423,18 +418,18 @@ export default function CommunityShow({
                     items={[
                         {
                             value: 'profile',
-                            label: t('communities.tabs.profile'),
+                            label: 'Profil',
                             content: profile,
                         },
                         {
                             value: 'news',
-                            label: t('communities.tabs.news'),
+                            label: 'Berita',
                             count: counts.news,
                             content: newsPanel,
                         },
                         {
                             value: 'events',
-                            label: t('communities.tabs.events'),
+                            label: 'Acara',
                             count: counts.events,
                             content: eventsPanel,
                         },

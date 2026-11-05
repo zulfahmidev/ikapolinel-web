@@ -1,5 +1,4 @@
 import { router } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { Newspaper, Search, X } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
@@ -39,7 +38,6 @@ function visit(filters: Filters) {
 }
 
 export default function NewsIndex({ news, filters, categories }: Props) {
-    const { t } = useLaravelReactI18n();
     const [search, setSearch] = useState(filters.search);
     const filtered = Object.values(filters).some((value) => value !== '');
 
@@ -50,12 +48,15 @@ export default function NewsIndex({ news, filters, categories }: Props) {
 
     return (
         <>
-            <SeoHead title={t('news.title')} description={t('news.subtitle')} />
+            <SeoHead
+                title="Berita"
+                description="Kabar terbaru dari IKAPNL, kampus, dan komunitas alumni."
+            />
             <Container className="flex flex-col gap-8 py-12 md:py-16">
                 <SectionHeading
                     as="h1"
-                    title={t('news.title')}
-                    subtitle={t('news.subtitle')}
+                    title="Berita"
+                    subtitle="Kabar terbaru dari IKAPNL, kampus, dan komunitas alumni."
                 />
 
                 <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
@@ -76,20 +77,20 @@ export default function NewsIndex({ news, filters, categories }: Props) {
                                 onChange={(event) =>
                                     setSearch(event.target.value)
                                 }
-                                placeholder={t('news.search')}
-                                aria-label={t('news.search')}
+                                placeholder="Cari judul berita"
+                                aria-label="Cari judul berita"
                                 className="pl-10"
                             />
                         </div>
                         <Button type="submit" variant="dark">
-                            {t('news.search_submit')}
+                            Cari
                         </Button>
                     </form>
                     <div className="lg:w-72 lg:shrink-0">
                         <Select
-                            aria-label={t('news.category')}
+                            aria-label="Kategori"
                             value={filters.category}
-                            placeholder={t('news.all_categories')}
+                            placeholder="Semua kategori"
                             options={categories}
                             onChange={(event) =>
                                 visit({
@@ -115,7 +116,7 @@ export default function NewsIndex({ news, filters, categories }: Props) {
                             }}
                         >
                             <X aria-hidden="true" />
-                            {t('news.reset_filters')}
+                            Hapus filter
                         </Button>
                     </div>
                 )}
@@ -132,11 +133,11 @@ export default function NewsIndex({ news, filters, categories }: Props) {
                 ) : (
                     <EmptyState
                         icon={Newspaper}
-                        title={t('news.empty_title')}
+                        title="Belum ada berita"
                         description={
                             filtered
-                                ? t('news.empty_filtered')
-                                : t('news.empty_description')
+                                ? 'Tidak ada berita yang cocok dengan filter atau pencarian Anda.'
+                                : 'Berita akan tampil di sini setelah diterbitkan.'
                         }
                     />
                 )}

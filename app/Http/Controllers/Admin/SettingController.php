@@ -27,11 +27,11 @@ class SettingController extends Controller
         $data = $request->validate([
             'required_recommendations' => ['required', 'integer', 'between:1,5'],
         ], attributes: [
-            'required_recommendations' => __('admin.settings.required_recommendations'),
+            'required_recommendations' => 'Jumlah rekomendasi yang dibutuhkan',
         ]);
 
         $this->settings->set('alumni.required_recommendations', (int) $data['required_recommendations']);
 
-        return back()->with('success', __('admin.settings.saved'));
+        return back()->with('success', 'Pengaturan berhasil disimpan.');
     }
 }

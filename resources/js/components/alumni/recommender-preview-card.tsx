@@ -1,4 +1,3 @@
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { Avatar } from '@/components/site/avatar';
 import type { RecommenderPreview } from '@/types';
 
@@ -8,8 +7,6 @@ export function RecommenderPreviewCard({
 }: {
     preview: RecommenderPreview;
 }) {
-    const { t } = useLaravelReactI18n();
-
     return (
         <div className="flex gap-3">
             <Avatar src={preview.photo_url} name={preview.name} size="md" />
@@ -18,10 +15,7 @@ export function RecommenderPreviewCard({
                 <span className="break-all text-body">{preview.email}</span>
                 <span className="mt-1 text-body">{preview.study_program}</span>
                 <span className="text-body">
-                    {t('alumni.preview.major_year', {
-                        major: preview.major,
-                        year: String(preview.entry_year),
-                    })}
+                    {preview.major} · Angkatan {String(preview.entry_year)}
                 </span>
             </div>
         </div>

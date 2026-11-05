@@ -1,4 +1,3 @@
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { useState } from 'react';
 import { useField } from '@/components/site/field';
 import { Select } from '@/components/site/select';
@@ -42,7 +41,6 @@ export function MonthYearPicker({
     disabled,
     className,
 }: MonthYearPickerProps) {
-    const { t } = useLaravelReactI18n();
     const field = useField();
     const baseId = id ?? field?.id;
     // Keeps a half-filled choice (only month or only year) while `value` is null.
@@ -71,18 +69,18 @@ export function MonthYearPicker({
             <div className="grid grid-cols-2 gap-2">
                 <Select
                     id={baseId}
-                    aria-label={t('components.month_year.month')}
+                    aria-label="Bulan"
                     options={monthOptions}
-                    placeholder={t('components.month_year.month')}
+                    placeholder="Bulan"
                     value={current.month}
                     onChange={(event) => update('month', event.target.value)}
                     disabled={disabled}
                 />
                 <Select
                     id={baseId ? `${baseId}-year` : undefined}
-                    aria-label={t('components.month_year.year')}
+                    aria-label="Tahun"
                     options={yearOptions}
-                    placeholder={t('components.month_year.year')}
+                    placeholder="Tahun"
                     value={current.year}
                     onChange={(event) => update('year', event.target.value)}
                     disabled={disabled}

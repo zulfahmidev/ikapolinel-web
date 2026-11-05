@@ -1,5 +1,4 @@
 import { Link, usePage } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/site/button';
 import { Container } from '@/components/site/container';
@@ -12,7 +11,6 @@ import { login, register } from '@/routes';
 
 /** White sticky navbar; full menu from `lg`, ☰ drawer below (DESIGN.md 3.5, 3.7). */
 export function SiteNavbar() {
-    const { t } = useLaravelReactI18n();
     const page = usePage();
     const user = page.props.auth.user;
     const [scrolled, setScrolled] = useState(
@@ -37,7 +35,7 @@ export function SiteNavbar() {
                 <SiteLogo />
 
                 <nav
-                    aria-label={t('site.main_menu')}
+                    aria-label="Menu utama"
                     className="ml-2 hidden flex-1 lg:block xl:ml-4"
                 >
                     <ul className="flex items-center gap-1">
@@ -58,7 +56,7 @@ export function SiteNavbar() {
                                                 : 'after:bg-transparent hover:after:bg-primary-dark',
                                         )}
                                     >
-                                        {t(item.title)}
+                                        {item.title}
                                     </Link>
                                 </li>
                             );
@@ -73,12 +71,10 @@ export function SiteNavbar() {
                         ) : (
                             <>
                                 <Button variant="ghost" asChild>
-                                    <Link href={login()}>{t('nav.login')}</Link>
+                                    <Link href={login()}>Masuk</Link>
                                 </Button>
                                 <Button asChild>
-                                    <Link href={register()}>
-                                        {t('nav.register')}
-                                    </Link>
+                                    <Link href={register()}>Daftar</Link>
                                 </Button>
                             </>
                         )}

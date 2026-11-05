@@ -1,5 +1,4 @@
 import { Form, Head } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { Alert } from '@/components/site/alert';
 import { Button } from '@/components/site/button';
 import { Card } from '@/components/site/card';
@@ -16,27 +15,25 @@ export default function PasswordSettings({
     mustChangePassword,
     passwordRules,
 }: Props) {
-    const { t } = useLaravelReactI18n();
-
     return (
         <>
-            <Head title={t('settings.password.title')} />
+            <Head title="Password" />
 
             <Card className="p-5 md:p-6">
-                <h2 className="text-xl font-bold text-ink">
-                    {t('settings.password.title')}
-                </h2>
+                <h2 className="text-xl font-bold text-ink">Password</h2>
                 <p className="mt-1 text-body">
-                    {t('settings.password.description')}
+                    Gunakan password yang panjang dan tidak dipakai di tempat
+                    lain.
                 </p>
 
                 {mustChangePassword && (
                     <Alert
                         variant="warning"
                         className="mt-6"
-                        title={t('settings.password.must_change_title')}
+                        title="Ganti password Anda terlebih dahulu"
                     >
-                        {t('settings.password.must_change')}
+                        Akun ini masih memakai password awal. Demi keamanan,
+                        buat password baru sebelum melanjutkan.
                     </Alert>
                 )}
 
@@ -55,7 +52,7 @@ export default function PasswordSettings({
                         <>
                             <Field
                                 id="current_password"
-                                label={t('settings.password.current')}
+                                label="Password saat ini"
                                 error={errors.current_password}
                             >
                                 <PasswordInput
@@ -67,7 +64,7 @@ export default function PasswordSettings({
 
                             <Field
                                 id="password"
-                                label={t('auth.fields.new_password')}
+                                label="Password baru"
                                 error={errors.password}
                             >
                                 <PasswordInput
@@ -80,7 +77,7 @@ export default function PasswordSettings({
 
                             <Field
                                 id="password_confirmation"
-                                label={t('auth.fields.password_confirmation')}
+                                label="Konfirmasi password"
                                 error={errors.password_confirmation}
                             >
                                 <PasswordInput
@@ -97,7 +94,7 @@ export default function PasswordSettings({
                                     className="w-full sm:w-auto"
                                     loading={processing}
                                 >
-                                    {t('settings.password.submit')}
+                                    Simpan password
                                 </Button>
                             </div>
                         </>

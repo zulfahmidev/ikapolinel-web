@@ -1,4 +1,3 @@
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { Briefcase, Pencil } from 'lucide-react';
 import { useState } from 'react';
 import { ExperienceEditModal } from '@/components/profile/experience-edit-modal';
@@ -8,6 +7,7 @@ import { Button } from '@/components/site/button';
 import { EmptyState } from '@/components/site/empty-state';
 import { IconButton } from '@/components/site/icon-button';
 import type { ProfileData, WorkExperienceData } from '@/types';
+import { employmentTypeLabels } from '@/lib/labels';
 
 export function ExperienceSection({
     profile,
@@ -18,7 +18,6 @@ export function ExperienceSection({
     employmentTypes?: string[];
     editable?: boolean;
 }) {
-    const { t } = useLaravelReactI18n();
     // `key` remounts the modal so "add" always starts from an empty form.
     const [editing, setEditing] = useState<{
         entry: WorkExperienceData | null;
@@ -35,7 +34,7 @@ export function ExperienceSection({
 
     return (
         <SectionCard
-            title={t('profile.experience.title')}
+            title="Pengalaman Kerja"
             onAdd={editable ? () => open(null) : undefined}
         >
             {entries.length > 0 ? (
@@ -59,12 +58,12 @@ export function ExperienceSection({
                                 <p className="text-ink">
                                     {entry.company}
                                     {entry.employment_type &&
-                                        ` · ${t(`enums.employment_type.${entry.employment_type}`)}`}
+                                        ` · ${employmentTypeLabels[entry.employment_type]}`}
                                 </p>
                                 <p className="text-sm text-body">
                                     {formatMonthYear(entry.start_date)} –{' '}
                                     {entry.is_current || !entry.end_date
-                                        ? t('profile.experience.present')
+                                        ? 'Sekarang'
                                         : formatMonthYear(entry.end_date)}
                                     {entry.location && ` · ${entry.location}`}
                                 </p>
@@ -77,9 +76,7 @@ export function ExperienceSection({
                             {editable && (
                                 <IconButton
                                     icon={Pencil}
-                                    label={t('profile.experience.edit_entry', {
-                                        title: entry.title,
-                                    })}
+                                    label={`Edit ${entry.title}`}
                                     onClick={() => open(entry)}
                                     className="-mt-2 -mr-2"
                                 />
@@ -90,14 +87,14 @@ export function ExperienceSection({
             ) : (
                 <EmptyState
                     icon={Briefcase}
-                    title={t('profile.experience.empty')}
+                    title="Belum ada pengalaman kerja."
                     action={
                         <Button
                             variant="outline"
                             size="sm"
                             onClick={() => open(null)}
                         >
-                            {t('profile.experience.add')}
+                            Tambahkan
                         </Button>
                     }
                 />

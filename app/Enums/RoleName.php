@@ -9,6 +9,9 @@ enum RoleName: string
 
     public function label(): string
     {
-        return __('enums.role.'.$this->value);
+        return match ($this) {
+            self::Admin => 'Admin',
+            self::SuperAdmin => 'Superadmin',
+        };
     }
 }

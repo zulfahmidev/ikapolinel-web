@@ -1,5 +1,4 @@
 import { Link } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
@@ -48,8 +47,6 @@ function PageLink({
 
 /** Pagination for a Laravel paginator: prev/next + "page x of y" on phones, numbers from `md`. */
 export function Pagination({ paginator, className }: PaginationProps) {
-    const { t } = useLaravelReactI18n();
-
     if (paginator.last_page <= 1) {
         return null;
     }
@@ -61,16 +58,13 @@ export function Pagination({ paginator, className }: PaginationProps) {
 
     return (
         <nav
-            aria-label={t('components.pagination.label')}
+            aria-label="Navigasi halaman"
             className={cn(
                 'flex items-center justify-between gap-2 md:justify-center',
                 className,
             )}
         >
-            <PageLink
-                url={previous?.url ?? null}
-                label={t('components.pagination.previous')}
-            >
+            <PageLink url={previous?.url ?? null} label="Halaman sebelumnya">
                 <ChevronLeft
                     className="size-5"
                     strokeWidth={1.75}
@@ -78,10 +72,8 @@ export function Pagination({ paginator, className }: PaginationProps) {
                 />
             </PageLink>
             <span className="text-sm text-body md:hidden">
-                {t('components.pagination.page', {
-                    current: String(paginator.current_page),
-                    last: String(paginator.last_page),
-                })}
+                Halaman {String(paginator.current_page)} dari{' '}
+                {String(paginator.last_page)}
             </span>
             <ul className="hidden items-center gap-1 md:flex">
                 {pages.map((link, index) => (
@@ -108,10 +100,7 @@ export function Pagination({ paginator, className }: PaginationProps) {
                     </li>
                 ))}
             </ul>
-            <PageLink
-                url={next?.url ?? null}
-                label={t('components.pagination.next')}
-            >
+            <PageLink url={next?.url ?? null} label="Halaman berikutnya">
                 <ChevronRight
                     className="size-5"
                     strokeWidth={1.75}

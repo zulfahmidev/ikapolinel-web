@@ -1,5 +1,4 @@
 import { router } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { Search, SlidersHorizontal, UsersRound, X } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
@@ -63,7 +62,6 @@ const toNumber = (value: string) => (value === '' ? null : Number(value));
 
 /** Alumni directory (verified alumni only), never indexed by search engines. */
 export default function AlumniDirectory({ alumni, filters, options }: Props) {
-    const { t } = useLaravelReactI18n();
     const [q, setQ] = useState(filters.q);
     const [draft, setDraft] = useState<Filters>(filters);
     const [drawerOpen, setDrawerOpen] = useState(false);
@@ -91,13 +89,10 @@ export default function AlumniDirectory({ alumni, filters, options }: Props) {
 
         return (
             <>
-                <Field
-                    id={`${prefix}-major`}
-                    label={t('directory.filters.major')}
-                >
+                <Field id={`${prefix}-major`} label="Jurusan">
                     <Select
                         value={values.major_id ?? ''}
-                        placeholder={t('directory.filters.all_majors')}
+                        placeholder="Semua jurusan"
                         options={options.majors}
                         onChange={(e) =>
                             onChange({
@@ -107,13 +102,10 @@ export default function AlumniDirectory({ alumni, filters, options }: Props) {
                         }
                     />
                 </Field>
-                <Field
-                    id={`${prefix}-program`}
-                    label={t('directory.filters.study_program')}
-                >
+                <Field id={`${prefix}-program`} label="Program studi">
                     <Select
                         value={values.study_program_id ?? ''}
-                        placeholder={t('directory.filters.all_programs')}
+                        placeholder="Semua program studi"
                         options={programs}
                         onChange={(e) =>
                             onChange({
@@ -123,13 +115,10 @@ export default function AlumniDirectory({ alumni, filters, options }: Props) {
                     />
                 </Field>
                 <div className="grid grid-cols-2 gap-3">
-                    <Field
-                        id={`${prefix}-entry`}
-                        label={t('directory.filters.entry_year')}
-                    >
+                    <Field id={`${prefix}-entry`} label="Tahun masuk">
                         <Select
                             value={values.entry_year ?? ''}
-                            placeholder={t('directory.filters.any_year')}
+                            placeholder="Semua"
                             options={years}
                             onChange={(e) =>
                                 onChange({
@@ -138,13 +127,10 @@ export default function AlumniDirectory({ alumni, filters, options }: Props) {
                             }
                         />
                     </Field>
-                    <Field
-                        id={`${prefix}-graduation`}
-                        label={t('directory.filters.graduation_year')}
-                    >
+                    <Field id={`${prefix}-graduation`} label="Tahun lulus">
                         <Select
                             value={values.graduation_year ?? ''}
-                            placeholder={t('directory.filters.any_year')}
+                            placeholder="Semua"
                             options={years}
                             onChange={(e) =>
                                 onChange({
@@ -154,13 +140,10 @@ export default function AlumniDirectory({ alumni, filters, options }: Props) {
                         />
                     </Field>
                 </div>
-                <Field
-                    id={`${prefix}-city`}
-                    label={t('directory.filters.city')}
-                >
+                <Field id={`${prefix}-city`} label="Domisili">
                     <TextInput
                         value={values.city}
-                        placeholder={t('directory.filters.city_placeholder')}
+                        placeholder="Mis. Lhokseumawe"
                         onChange={(e) => onChange({ city: e.target.value })}
                         onBlur={
                             prefix === 'side' ? () => visit(values) : undefined
@@ -185,12 +168,12 @@ export default function AlumniDirectory({ alumni, filters, options }: Props) {
 
     return (
         <>
-            <SeoHead title={t('directory.title')} noindex />
+            <SeoHead title="Direktori Alumni" noindex />
             <Container className="flex flex-col gap-8 py-12 md:py-16">
                 <SectionHeading
                     as="h1"
-                    title={t('directory.title')}
-                    subtitle={t('directory.subtitle')}
+                    title="Direktori Alumni"
+                    subtitle="Temukan dan terhubung kembali dengan sesama alumni terverifikasi."
                 />
 
                 <div className="flex gap-2">
@@ -212,8 +195,8 @@ export default function AlumniDirectory({ alumni, filters, options }: Props) {
                                 type="search"
                                 value={q}
                                 onChange={(event) => setQ(event.target.value)}
-                                placeholder={t('directory.search')}
-                                aria-label={t('directory.search')}
+                                placeholder="Cari nama, perusahaan, atau keahlian"
+                                aria-label="Cari nama, perusahaan, atau keahlian"
                                 className="pl-10"
                             />
                         </div>
@@ -222,7 +205,7 @@ export default function AlumniDirectory({ alumni, filters, options }: Props) {
                             variant="dark"
                             className="max-sm:hidden"
                         >
-                            {t('directory.search_submit')}
+                            Cari
                         </Button>
                     </form>
                     <Drawer
@@ -232,11 +215,11 @@ export default function AlumniDirectory({ alumni, filters, options }: Props) {
                             setDrawerOpen(open);
                         }}
                         side="bottom"
-                        title={t('directory.filters.title')}
+                        title="Filter alumni"
                         trigger={
                             <Button variant="outline" className="lg:hidden">
                                 <SlidersHorizontal aria-hidden="true" />
-                                {t('directory.filters.button')}
+                                Filter
                                 {active > 0 && ` (${active})`}
                             </Button>
                         }
@@ -248,7 +231,7 @@ export default function AlumniDirectory({ alumni, filters, options }: Props) {
                                         setDraft({ ...EMPTY, q: filters.q })
                                     }
                                 >
-                                    {t('directory.filters.reset')}
+                                    Hapus filter
                                 </Button>
                                 <Button
                                     onClick={() => {
@@ -256,7 +239,7 @@ export default function AlumniDirectory({ alumni, filters, options }: Props) {
                                         setDrawerOpen(false);
                                     }}
                                 >
-                                    {t('directory.filters.apply')}
+                                    Tampilkan hasil
                                 </Button>
                             </>
                         }
@@ -278,7 +261,7 @@ export default function AlumniDirectory({ alumni, filters, options }: Props) {
                 <div className="grid gap-8 lg:grid-cols-[260px_minmax(0,1fr)]">
                     <aside
                         className="hidden flex-col gap-4 lg:flex"
-                        aria-label={t('directory.filters.title')}
+                        aria-label="Filter alumni"
                     >
                         {fields(
                             draft,
@@ -300,16 +283,14 @@ export default function AlumniDirectory({ alumni, filters, options }: Props) {
                                 onClick={reset}
                             >
                                 <X aria-hidden="true" />
-                                {t('directory.filters.reset')}
+                                Hapus filter
                             </Button>
                         )}
                     </aside>
 
                     <div className="flex min-w-0 flex-col gap-6">
                         <p className="text-sm text-body" aria-live="polite">
-                            {t('directory.count', {
-                                count: String(alumni.total),
-                            })}
+                            {String(alumni.total)} alumni
                         </p>
                         {alumni.data.length > 0 ? (
                             <>
@@ -326,11 +307,11 @@ export default function AlumniDirectory({ alumni, filters, options }: Props) {
                         ) : (
                             <EmptyState
                                 icon={UsersRound}
-                                title={t('directory.empty_title')}
+                                title="Alumni tidak ditemukan"
                                 description={
                                     filtered
-                                        ? t('directory.empty_filtered')
-                                        : t('directory.empty_description')
+                                        ? 'Tidak ada alumni yang cocok dengan filter atau pencarian Anda.'
+                                        : 'Belum ada alumni yang tampil di direktori.'
                                 }
                                 action={
                                     filtered ? (
@@ -338,7 +319,7 @@ export default function AlumniDirectory({ alumni, filters, options }: Props) {
                                             variant="outline"
                                             onClick={reset}
                                         >
-                                            {t('directory.filters.reset')}
+                                            Hapus filter
                                         </Button>
                                     ) : undefined
                                 }

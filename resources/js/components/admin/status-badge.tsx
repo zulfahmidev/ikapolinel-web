@@ -1,4 +1,3 @@
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 
@@ -17,8 +16,23 @@ const tone: Record<string, string> = {
     revoked: 'border-destructive/30 bg-destructive/10 text-destructive',
 };
 
+export const statusLabels: Record<string, string> = {
+    active: 'Aktif',
+    inactive: 'Nonaktif',
+    draft: 'Draf',
+    published: 'Terbit',
+    closed: 'Ditutup',
+    pending: 'Menunggu',
+    verified: 'Terverifikasi',
+    rejected: 'Ditolak',
+    revoked: 'Dicabut',
+    unverified: 'Belum terverifikasi',
+    admin: 'Admin',
+    superadmin: 'Superadmin',
+};
+
 /**
- * Badge for a status value; the label comes from `admin.status.<status>`.
+ * Badge for a status value; the label comes from `statusLabels`.
  */
 export function StatusBadge({
     status,
@@ -27,8 +41,6 @@ export function StatusBadge({
     status: string;
     className?: string;
 }) {
-    const { t } = useLaravelReactI18n();
-
     return (
         <Badge
             variant="outline"
@@ -38,7 +50,7 @@ export function StatusBadge({
                 className,
             )}
         >
-            {t(`admin.status.${status}`)}
+            {statusLabels[status] ?? status}
         </Badge>
     );
 }

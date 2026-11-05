@@ -1,4 +1,3 @@
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { KeyRound, ShieldCheck, UserRound } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Container } from '@/components/site/container';
@@ -11,21 +10,19 @@ import { edit as privacyEdit } from '@/routes/settings/privacy';
 
 /** Settings pages: SideNav on the left (tabs on phones), form card on the right. */
 export default function SettingsLayout({ children }: { children: ReactNode }) {
-    const { t } = useLaravelReactI18n();
-
     const items: SideNavItem[] = [
         {
-            title: t('settings.nav.account'),
+            title: 'Akun',
             href: accountEdit.url(),
             icon: UserRound,
         },
         {
-            title: t('settings.nav.password'),
+            title: 'Password',
             href: passwordEdit.url(),
             icon: KeyRound,
         },
         {
-            title: t('settings.nav.privacy'),
+            title: 'Privasi',
             href: privacyEdit.url(),
             icon: ShieldCheck,
         },
@@ -35,11 +32,11 @@ export default function SettingsLayout({ children }: { children: ReactNode }) {
         <Container className="py-8 md:py-12">
             <SectionHeading
                 as="h1"
-                title={t('settings.title')}
+                title="Pengaturan"
                 className="mb-6 md:mb-8"
             />
             <div className="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10">
-                <SideNav items={items} label={t('settings.title')} />
+                <SideNav items={items} label="Pengaturan" />
                 <div className="max-w-2xl min-w-0">{children}</div>
             </div>
         </Container>

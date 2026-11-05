@@ -1,12 +1,11 @@
 import { Head, Link, router } from '@inertiajs/react';
 import type { ColumnDef } from '@tanstack/react-table';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { Eye } from 'lucide-react';
 import { DataTable } from '@/components/admin/data-table';
 import { visitTableQuery } from '@/components/admin/data-table-query';
 import { DataTableRowActions } from '@/components/admin/data-table-row-actions';
 import { PageHeader } from '@/components/admin/page-header';
-import { StatusBadge } from '@/components/admin/status-badge';
+import { StatusBadge, statusLabels } from '@/components/admin/status-badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
     Select,
@@ -42,13 +41,12 @@ type Props = {
 const ALL = 'all';
 
 export default function UsersIndex({ users, filters, statuses }: Props) {
-    const { t } = useLaravelReactI18n();
     const getInitials = useInitials();
 
     const columns: ColumnDef<UserRow>[] = [
         {
             accessorKey: 'name',
-            header: t('admin.users.name'),
+            header: 'Nama',
             meta: { className: 'whitespace-normal' },
             cell: ({ row }) => (
                 <div className="flex items-center gap-3">
@@ -80,7 +78,7 @@ export default function UsersIndex({ users, filters, statuses }: Props) {
         },
         {
             accessorKey: 'study_program',
-            header: t('admin.users.study_program'),
+            header: 'Prodi & angkatan',
             meta: { className: 'hidden lg:table-cell whitespace-normal' },
             cell: ({ row }) =>
                 row.original.study_program
@@ -89,7 +87,7 @@ export default function UsersIndex({ users, filters, statuses }: Props) {
         },
         {
             accessorKey: 'alumni_status',
-            header: t('admin.users.alumni_status'),
+            header: 'Status alumni',
             meta: { className: 'hidden sm:table-cell whitespace-normal' },
             cell: ({ row }) => (
                 <div className="flex flex-wrap gap-1">
@@ -102,21 +100,19 @@ export default function UsersIndex({ users, filters, statuses }: Props) {
         },
         {
             accessorKey: 'created_at',
-            header: t('admin.users.registered_at'),
+            header: 'Terdaftar',
             meta: { className: 'hidden md:table-cell whitespace-nowrap' },
             cell: ({ row }) => formatDate(row.original.created_at),
         },
         {
             id: 'actions',
-            header: () => (
-                <span className="sr-only">{t('admin.common.actions')}</span>
-            ),
+            header: () => <span className="sr-only">Aksi</span>,
             meta: { className: 'w-12 text-right' },
             cell: ({ row }) => (
                 <DataTableRowActions
                     actions={[
                         {
-                            label: t('admin.users.view'),
+                            label: 'Lihat detail',
                             icon: Eye,
                             onSelect: () =>
                                 router.visit(
@@ -131,16 +127,16 @@ export default function UsersIndex({ users, filters, statuses }: Props) {
 
     return (
         <>
-            <Head title={t('admin.users.title')} />
+            <Head title="Pengguna" />
             <PageHeader
-                title={t('admin.users.title')}
-                description={t('admin.users.description')}
+                title="Pengguna"
+                description="Semua akun terdaftar beserta status alumninya."
             />
             <DataTable
                 columns={columns}
                 data={users}
                 filters={filters}
-                searchPlaceholder={t('admin.users.search')}
+                searchPlaceholder="Cari nama, email, atau username..."
                 toolbar={
                     <Select
                         value={filters.status ?? ALL}
@@ -152,17 +148,15 @@ export default function UsersIndex({ users, filters, statuses }: Props) {
                     >
                         <SelectTrigger
                             className="h-11 w-full md:h-9 md:w-52"
-                            aria-label={t('admin.users.alumni_status')}
+                            aria-label="Status alumni"
                         >
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value={ALL}>
-                                {t('admin.users.all_statuses')}
-                            </SelectItem>
+                            <SelectItem value={ALL}>Semua status</SelectItem>
                             {statuses.map((status) => (
                                 <SelectItem key={status} value={status}>
-                                    {t(`admin.status.${status}`)}
+                                    {statusLabels[status]}
                                 </SelectItem>
                             ))}
                         </SelectContent>
@@ -174,5 +168,5 @@ export default function UsersIndex({ users, filters, statuses }: Props) {
 }
 
 UsersIndex.layout = {
-    breadcrumbs: [{ title: 'admin.users.title' }],
+    breadcrumbs: [{ title: 'Pengguna' }],
 };

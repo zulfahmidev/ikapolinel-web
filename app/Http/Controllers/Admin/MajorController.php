@@ -40,25 +40,25 @@ class MajorController extends Controller
     {
         Major::query()->create($this->validated($request));
 
-        return back()->with('success', __('admin.majors.created'));
+        return back()->with('success', 'Jurusan berhasil ditambahkan.');
     }
 
     public function update(Request $request, Major $major): RedirectResponse
     {
         $major->update($this->validated($request, $major));
 
-        return back()->with('success', __('admin.majors.updated'));
+        return back()->with('success', 'Jurusan berhasil diperbarui.');
     }
 
     public function destroy(Major $major): RedirectResponse
     {
         if ($major->studyPrograms()->exists()) {
-            return back()->with('error', __('admin.majors.has_study_programs'));
+            return back()->with('error', 'Jurusan masih memiliki program studi, hapus atau pindahkan prodinya terlebih dahulu.');
         }
 
         $major->delete();
 
-        return back()->with('success', __('admin.majors.deleted'));
+        return back()->with('success', 'Jurusan berhasil dihapus.');
     }
 
     /**
@@ -71,8 +71,8 @@ class MajorController extends Controller
             'name' => ['required', 'string', 'max:255', 'unique:majors,name'.($major ? ','.$major->id : '')],
             'code' => ['nullable', 'string', 'max:20'],
         ], attributes: [
-            'name' => __('admin.majors.name'),
-            'code' => __('admin.majors.code'),
+            'name' => 'Nama jurusan',
+            'code' => 'Kode',
         ]);
     }
 }

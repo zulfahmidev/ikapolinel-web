@@ -1,4 +1,3 @@
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { GraduationCap, MapPin } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Avatar } from '@/components/site/avatar';
@@ -16,7 +15,6 @@ export function ProfileHeader({
     /** Buttons on the right: "Edit" for the owner, contact buttons for others. */
     actions?: ReactNode;
 }) {
-    const { t } = useLaravelReactI18n();
     const place = [profile.city, profile.province].filter(Boolean).join(', ');
     const pnl = profile.pnl_education;
 
@@ -77,10 +75,8 @@ export function ProfileHeader({
                                     strokeWidth={1.75}
                                     aria-hidden="true"
                                 />
-                                {t('profile.pnl_line', {
-                                    program: pnl.study_program,
-                                    year: String(pnl.entry_year),
-                                })}
+                                {pnl.study_program} · Angkatan{' '}
+                                {String(pnl.entry_year)}
                             </span>
                         )}
                     </div>

@@ -1,5 +1,4 @@
 import { useForm } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { EditModal } from '@/components/profile/edit-modal';
 import { Field } from '@/components/site/field';
 import { Textarea } from '@/components/site/textarea';
@@ -16,14 +15,13 @@ export function AboutEditModal({
     open: boolean;
     onOpenChange: (open: boolean) => void;
 }) {
-    const { t } = useLaravelReactI18n();
     const form = useForm({ about: about ?? '' });
 
     return (
         <EditModal
             open={open}
             onOpenChange={onOpenChange}
-            title={t('profile.about.edit_title')}
+            title="Edit Tentang"
             processing={form.processing}
             onSubmit={() =>
                 form.put(updateSection.url('about'), {
@@ -35,18 +33,15 @@ export function AboutEditModal({
         >
             <Field
                 id="profile-about"
-                label={t('profile.fields.about')}
-                hint={t('profile.about.counter', {
-                    count: String(form.data.about.length),
-                    max: String(MAX),
-                })}
+                label="Tentang"
+                hint={`${String(form.data.about.length)}/${String(MAX)} karakter`}
                 error={form.errors.about}
             >
                 <Textarea
                     rows={10}
                     maxLength={MAX}
                     value={form.data.about}
-                    placeholder={t('profile.about.placeholder')}
+                    placeholder="Pengalaman, minat, dan hal yang sedang Anda kerjakan."
                     onChange={(event) =>
                         form.setData('about', event.target.value)
                     }

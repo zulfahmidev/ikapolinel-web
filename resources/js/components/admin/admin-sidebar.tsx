@@ -1,5 +1,4 @@
 import { Link, usePage } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import {
     ArrowLeft,
     BookOpen,
@@ -36,7 +35,7 @@ import { home } from '@/routes';
 import admin from '@/routes/admin';
 
 type MenuItem = {
-    /** Translation key under `admin.nav.*`. */
+    /** Menu label. */
     title: string;
     href: string;
     icon: LucideIcon;
@@ -59,7 +58,7 @@ const menu: MenuGroup[] = [
         title: null,
         items: [
             {
-                title: 'admin.nav.dashboard',
+                title: 'Dashboard',
                 href: admin.dashboard.url(),
                 icon: LayoutDashboard,
                 available: true,
@@ -68,40 +67,40 @@ const menu: MenuGroup[] = [
         ],
     },
     {
-        title: 'admin.nav.group_content',
+        title: 'Konten',
         items: [
             {
-                title: 'admin.nav.news',
+                title: 'Berita',
                 href: admin.news.index.url(),
                 icon: Newspaper,
                 available: true,
             },
             {
-                title: 'admin.nav.news_categories',
+                title: 'Kategori Berita',
                 href: admin.newsCategories.index.url(),
                 icon: Tags,
                 available: true,
             },
             {
-                title: 'admin.nav.events',
+                title: 'Acara',
                 href: admin.events.index.url(),
                 icon: CalendarDays,
                 available: true,
             },
             {
-                title: 'admin.nav.communities',
+                title: 'Komunitas',
                 href: admin.communities.index.url(),
                 icon: UsersRound,
                 available: true,
             },
             {
-                title: 'admin.nav.community_categories',
+                title: 'Kategori Komunitas',
                 href: admin.communityCategories.index.url(),
                 icon: Tags,
                 available: true,
             },
             {
-                title: 'admin.nav.jobs',
+                title: 'Lowongan',
                 href: admin.jobs.index.url(),
                 icon: Briefcase,
                 available: true,
@@ -109,17 +108,17 @@ const menu: MenuGroup[] = [
         ],
     },
     {
-        title: 'admin.nav.group_alumni',
+        title: 'Alumni',
         items: [
             {
-                title: 'admin.nav.alumni_applications',
+                title: 'Pengajuan',
                 href: admin.alumniApplications.index.url(),
                 icon: ClipboardCheck,
                 available: true,
                 badge: 'pending_applications_count',
             },
             {
-                title: 'admin.nav.users',
+                title: 'Pengguna',
                 href: admin.users.index.url(),
                 icon: Users,
                 available: true,
@@ -127,16 +126,16 @@ const menu: MenuGroup[] = [
         ],
     },
     {
-        title: 'admin.nav.group_master',
+        title: 'Master',
         items: [
             {
-                title: 'admin.nav.majors',
+                title: 'Jurusan',
                 href: admin.majors.index.url(),
                 icon: GraduationCap,
                 available: true,
             },
             {
-                title: 'admin.nav.study_programs',
+                title: 'Prodi',
                 href: admin.studyPrograms.index.url(),
                 icon: BookOpen,
                 available: true,
@@ -144,16 +143,16 @@ const menu: MenuGroup[] = [
         ],
     },
     {
-        title: 'admin.nav.group_system',
+        title: 'Sistem',
         items: [
             {
-                title: 'admin.nav.settings',
+                title: 'Pengaturan',
                 href: admin.settings.edit.url(),
                 icon: Settings,
                 available: true,
             },
             {
-                title: 'admin.nav.admins',
+                title: 'Kelola Admin',
                 href: admin.admins.index.url(),
                 icon: ShieldCheck,
                 available: true,
@@ -167,7 +166,6 @@ const menuButtonClass =
     'max-lg:h-11 data-[active=true]:shadow-[inset_3px_0_0_var(--sidebar-primary)]';
 
 export function AdminSidebar() {
-    const { t } = useLaravelReactI18n();
     const { auth } = usePage().props;
     const counts = usePage().props.admin as
         | { pending_applications_count: number }
@@ -201,7 +199,7 @@ export function AdminSidebar() {
                         <SidebarMenuButton
                             size="lg"
                             asChild
-                            tooltip={t('admin.panel')}
+                            tooltip="Admin Panel"
                         >
                             <Link
                                 href={admin.dashboard.url()}
@@ -209,11 +207,9 @@ export function AdminSidebar() {
                             >
                                 <LogoMark className="size-8" />
                                 <span className="flex flex-col leading-tight">
-                                    <span className="font-bold">
-                                        {t('app.name')}
-                                    </span>
+                                    <span className="font-bold">IKAPNL</span>
                                     <span className="text-xs text-sidebar-foreground/70">
-                                        {t('admin.panel')}
+                                        Admin Panel
                                     </span>
                                 </span>
                             </Link>
@@ -227,7 +223,7 @@ export function AdminSidebar() {
                     <SidebarGroup key={group.title ?? 'main'}>
                         {group.title && (
                             <SidebarGroupLabel className="text-sidebar-foreground/60 uppercase">
-                                {t(group.title)}
+                                {group.title}
                             </SidebarGroupLabel>
                         )}
                         <SidebarMenu>
@@ -243,7 +239,7 @@ export function AdminSidebar() {
                                                       item.href,
                                                   )
                                         }
-                                        tooltip={t(item.title)}
+                                        tooltip={item.title}
                                     >
                                         <Link
                                             href={item.href}
@@ -251,7 +247,7 @@ export function AdminSidebar() {
                                             onClick={closeOnMobile}
                                         >
                                             <item.icon />
-                                            <span>{t(item.title)}</span>
+                                            <span>{item.title}</span>
                                         </Link>
                                     </SidebarMenuButton>
                                     {item.badge &&
@@ -273,11 +269,11 @@ export function AdminSidebar() {
                         <SidebarMenuButton
                             asChild
                             className={menuButtonClass}
-                            tooltip={t('admin.back_to_site')}
+                            tooltip="Ke situs"
                         >
                             <Link href={home.url()}>
                                 <ArrowLeft />
-                                <span>{t('admin.back_to_site')}</span>
+                                <span>Ke situs</span>
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>

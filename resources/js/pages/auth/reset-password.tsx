@@ -1,5 +1,4 @@
 import { Form, Head } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { Button } from '@/components/site/button';
 import { Field } from '@/components/site/field';
 import { PasswordInput } from '@/components/site/password-input';
@@ -13,11 +12,9 @@ type Props = {
 };
 
 export default function ResetPassword({ token, email, passwordRules }: Props) {
-    const { t } = useLaravelReactI18n();
-
     return (
         <>
-            <Head title={t('auth.reset.title')} />
+            <Head title="Buat password baru" />
 
             <Form
                 {...update.form()}
@@ -27,11 +24,7 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
             >
                 {({ processing, errors }) => (
                     <>
-                        <Field
-                            id="email"
-                            label={t('auth.fields.email')}
-                            error={errors.email}
-                        >
+                        <Field id="email" label="Email" error={errors.email}>
                             <TextInput
                                 type="email"
                                 name="email"
@@ -43,7 +36,7 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
 
                         <Field
                             id="password"
-                            label={t('auth.fields.new_password')}
+                            label="Password baru"
                             error={errors.password}
                         >
                             <PasswordInput
@@ -57,7 +50,7 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
 
                         <Field
                             id="password_confirmation"
-                            label={t('auth.fields.password_confirmation')}
+                            label="Konfirmasi password"
                             error={errors.password_confirmation}
                         >
                             <PasswordInput
@@ -73,7 +66,7 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                             className="w-full"
                             loading={processing}
                         >
-                            {t('auth.reset.submit')}
+                            Simpan password baru
                         </Button>
                     </>
                 )}
@@ -83,6 +76,6 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
 }
 
 ResetPassword.layout = {
-    title: 'auth.reset.title',
-    description: 'auth.reset.description',
+    title: 'Buat password baru',
+    description: 'Masukkan password baru untuk akun Anda.',
 };

@@ -16,7 +16,7 @@ class EducationController extends Controller
     {
         $request->user()->educations()->create($this->validated($request));
 
-        return back()->with('success', __('profile.saved'));
+        return back()->with('success', 'Profil berhasil disimpan.');
     }
 
     public function update(Request $request, Education $education): RedirectResponse
@@ -25,7 +25,7 @@ class EducationController extends Controller
 
         $education->update($this->validated($request));
 
-        return back()->with('success', __('profile.saved'));
+        return back()->with('success', 'Profil berhasil disimpan.');
     }
 
     public function destroy(Request $request, Education $education): RedirectResponse
@@ -34,7 +34,7 @@ class EducationController extends Controller
 
         $education->delete();
 
-        return back()->with('success', __('profile.deleted'));
+        return back()->with('success', 'Data berhasil dihapus.');
     }
 
     /**
@@ -50,9 +50,14 @@ class EducationController extends Controller
             'field_of_study' => ['nullable', 'string', 'max:150'],
             'start_year' => ['nullable', 'integer', 'min:1950', "max:{$max}"],
             'end_year' => ['nullable', 'integer', 'min:1950', "max:{$max}", ...($request->filled('start_year') ? ['gte:start_year'] : [])],
-        ], attributes: collect(['institution', 'degree', 'field_of_study', 'start_year', 'end_year'])
-            ->mapWithKeys(fn (string $field) => [$field => __("profile.education.fields.{$field}")])->all()) + [
-                'degree' => null, 'field_of_study' => null, 'start_year' => null, 'end_year' => null,
-            ];
+        ], attributes: [
+            'institution' => 'Institusi',
+            'degree' => 'Jenjang',
+            'field_of_study' => 'Jurusan/bidang studi',
+            'start_year' => 'Tahun mulai',
+            'end_year' => 'Tahun selesai',
+        ]) + [
+            'degree' => null, 'field_of_study' => null, 'start_year' => null, 'end_year' => null,
+        ];
     }
 }

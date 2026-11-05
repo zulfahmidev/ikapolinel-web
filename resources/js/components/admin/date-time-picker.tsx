@@ -1,4 +1,3 @@
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { CalendarIcon, X } from 'lucide-react';
 import { useState } from 'react';
 import { id as localeId } from 'react-day-picker/locale';
@@ -45,7 +44,6 @@ export function DateTimePicker({
     id?: string;
     invalid?: boolean;
 }) {
-    const { t } = useLaravelReactI18n();
     const [open, setOpen] = useState(false);
     const [date, time] = split(value);
 
@@ -56,7 +54,7 @@ export function DateTimePicker({
               month: 'short',
               year: 'numeric',
           })
-        : t('admin.common.pick_date');
+        : 'Pilih tanggal';
 
     return (
         // Stacks by the width of its container, so it fits narrow side cards.
@@ -96,7 +94,7 @@ export function DateTimePicker({
                 <div className="flex gap-2">
                     <Input
                         type="time"
-                        aria-label={t('admin.common.time')}
+                        aria-label="Jam"
                         value={time}
                         disabled={!date}
                         onChange={(event) =>
@@ -110,7 +108,7 @@ export function DateTimePicker({
                             variant="ghost"
                             size="icon"
                             className="size-11 shrink-0 md:size-9"
-                            aria-label={t('admin.common.clear')}
+                            aria-label="Kosongkan"
                             onClick={() => onChange(null)}
                         >
                             <X />

@@ -1,5 +1,4 @@
 import { router } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { CalendarDays, X } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/site/button';
@@ -13,6 +12,7 @@ import { Select } from '@/components/site/select';
 import { SeoHead } from '@/components/site/seo-head';
 import { index as eventsIndex } from '@/routes/events';
 import type { EventCardData, Option, Paginated } from '@/types';
+import { eventStatusLabels } from '@/lib/labels';
 
 type Status = 'upcoming' | 'ongoing' | 'past';
 type Filters = { status: Status; location: string; search: string };
@@ -24,6 +24,12 @@ type Props = {
 };
 
 const STATUSES: Status[] = ['upcoming', 'ongoing', 'past'];
+
+const emptyTitles: Record<Status, string> = {
+    upcoming: 'Belum ada acara yang akan datang',
+    ongoing: 'Tidak ada acara yang sedang berlangsung',
+    past: 'Belum ada acara yang sudah lewat',
+};
 
 /** `upcoming` is the default status, so it stays out of the URL. */
 function visit(filters: Filters) {
@@ -42,7 +48,6 @@ function visit(filters: Filters) {
 }
 
 export default function EventsIndex({ events, filters, locationTypes }: Props) {
-    const { t } = useLaravelReactI18n();
     const [search, setSearch] = useState(filters.search);
     const filtered =
         filters.status !== 'upcoming' ||
@@ -52,30 +57,30 @@ export default function EventsIndex({ events, filters, locationTypes }: Props) {
     return (
         <>
             <SeoHead
-                title={t('events.title')}
-                description={t('events.subtitle')}
+                title="Acara"
+                description="Agenda kegiatan alumni dan komunitas IKAPNL."
             />
             <Container className="flex flex-col gap-8 py-12 md:py-16">
                 <SectionHeading
                     as="h1"
-                    title={t('events.title')}
-                    subtitle={t('events.subtitle')}
+                    title="Acara"
+                    subtitle="Agenda kegiatan alumni dan komunitas IKAPNL."
                 />
 
                 <SearchToolbar
                     value={search}
                     onChange={setSearch}
                     onSubmit={(value) => visit({ ...filters, search: value })}
-                    placeholder={t('events.search')}
-                    submitLabel={t('events.search_submit')}
+                    placeholder="Cari judul acara"
+                    submitLabel="Cari"
                     filtersClassName="grid gap-3 sm:grid-cols-2 lg:w-120"
                 >
                     <Select
-                        aria-label={t('events.status_label')}
+                        aria-label="Status acara"
                         value={filters.status}
                         options={STATUSES.map((status) => ({
                             value: status,
-                            label: t(`events.status.${status}`),
+                            label: eventStatusLabels[status],
                         }))}
                         onChange={(event) =>
                             visit({
@@ -85,9 +90,9 @@ export default function EventsIndex({ events, filters, locationTypes }: Props) {
                         }
                     />
                     <Select
-                        aria-label={t('events.location_label')}
+                        aria-label="Tipe lokasi"
                         value={filters.location}
-                        placeholder={t('events.all_locations')}
+                        placeholder="Semua tipe lokasi"
                         options={locationTypes}
                         onChange={(event) =>
                             visit({
@@ -113,7 +118,7 @@ export default function EventsIndex({ events, filters, locationTypes }: Props) {
                             }}
                         >
                             <X aria-hidden="true" />
-                            {t('events.reset_filters')}
+                            Hapus filter
                         </Button>
                     </div>
                 )}
@@ -130,11 +135,11 @@ export default function EventsIndex({ events, filters, locationTypes }: Props) {
                 ) : (
                     <EmptyState
                         icon={CalendarDays}
-                        title={t(`events.empty_${filters.status}`)}
+                        title={emptyTitles[filters.status]}
                         description={
                             filters.location !== '' || filters.search !== ''
-                                ? t('events.empty_filtered')
-                                : t('events.empty_description')
+                                ? 'Tidak ada acara yang cocok dengan filter atau pencarian Anda.'
+                                : 'Acara akan tampil di sini setelah diumumkan.'
                         }
                     />
                 )}

@@ -1,5 +1,4 @@
 import * as PopoverPrimitive from '@radix-ui/react-popover';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { Check, ChevronsUpDown } from 'lucide-react';
 import { useId, useState } from 'react';
 import type { KeyboardEvent } from 'react';
@@ -34,7 +33,6 @@ export function Combobox<V extends string | number>({
     disabled,
     className,
 }: ComboboxProps<V>) {
-    const { t } = useLaravelReactI18n();
     const fieldProps = useFieldControlProps({ id });
     const listId = useId();
     const [open, setOpen] = useState(false);
@@ -98,9 +96,7 @@ export function Combobox<V extends string | number>({
                     )}
                 >
                     <span className={cn('truncate', !selected && 'text-body')}>
-                        {selected?.label ??
-                            placeholder ??
-                            t('components.combobox.placeholder')}
+                        {selected?.label ?? placeholder ?? 'Pilih…'}
                     </span>
                     <ChevronsUpDown
                         className="size-5 shrink-0 text-body"
@@ -126,9 +122,7 @@ export function Combobox<V extends string | number>({
                             setActive(0);
                         }}
                         onKeyDown={onKeyDown}
-                        placeholder={
-                            searchPlaceholder ?? t('components.combobox.search')
-                        }
+                        placeholder={searchPlaceholder ?? 'Cari…'}
                         aria-controls={listId}
                         aria-activedescendant={
                             filtered[activeIndex]
@@ -144,7 +138,7 @@ export function Combobox<V extends string | number>({
                     >
                         {filtered.length === 0 && (
                             <li className="px-3 py-3 text-sm text-body">
-                                {emptyText ?? t('components.combobox.empty')}
+                                {emptyText ?? 'Tidak ada hasil.'}
                             </li>
                         )}
                         {filtered.map((option, index) => {

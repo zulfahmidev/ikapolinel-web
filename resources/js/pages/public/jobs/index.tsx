@@ -1,5 +1,4 @@
 import { router } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { Briefcase, Search, SlidersHorizontal, X } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
@@ -16,6 +15,7 @@ import { SeoHead } from '@/components/site/seo-head';
 import { TextInput } from '@/components/site/text-input';
 import { index as jobsIndex } from '@/routes/jobs';
 import type { JobCardData, Paginated } from '@/types';
+import { employmentTypeLabels, workArrangementLabels } from '@/lib/labels';
 
 type Filters = {
     employment_type: string;
@@ -58,7 +58,6 @@ export default function JobsIndex({
     workArrangements,
     locations,
 }: Props) {
-    const { t } = useLaravelReactI18n();
     const [search, setSearch] = useState(filters.search);
     const [drawerOpen, setDrawerOpen] = useState(false);
     const [draft, setDraft] = useState<Filters>(filters);
@@ -75,42 +74,36 @@ export default function JobsIndex({
         idPrefix: string,
     ) => (
         <>
-            <Field
-                id={`${idPrefix}-employment-type`}
-                label={t('jobs.employment_type')}
-            >
+            <Field id={`${idPrefix}-employment-type`} label="Tipe kerja">
                 <Select
                     value={values.employment_type}
-                    placeholder={t('jobs.all_employment_types')}
+                    placeholder="Semua tipe kerja"
                     options={employmentTypes.map((value) => ({
                         value,
-                        label: t(`enums.employment_type.${value}`),
+                        label: employmentTypeLabels[value],
                     }))}
                     onChange={(event) =>
                         onChange('employment_type', event.target.value)
                     }
                 />
             </Field>
-            <Field
-                id={`${idPrefix}-work-arrangement`}
-                label={t('jobs.work_arrangement')}
-            >
+            <Field id={`${idPrefix}-work-arrangement`} label="Sistem kerja">
                 <Select
                     value={values.work_arrangement}
-                    placeholder={t('jobs.all_work_arrangements')}
+                    placeholder="Semua sistem kerja"
                     options={workArrangements.map((value) => ({
                         value,
-                        label: t(`enums.work_arrangement.${value}`),
+                        label: workArrangementLabels[value],
                     }))}
                     onChange={(event) =>
                         onChange('work_arrangement', event.target.value)
                     }
                 />
             </Field>
-            <Field id={`${idPrefix}-location`} label={t('jobs.location')}>
+            <Field id={`${idPrefix}-location`} label="Lokasi">
                 <Select
                     value={values.location}
-                    placeholder={t('jobs.all_locations')}
+                    placeholder="Semua lokasi"
                     options={locations.map((value) => ({
                         value,
                         label: value,
@@ -125,12 +118,15 @@ export default function JobsIndex({
 
     return (
         <>
-            <SeoHead title={t('jobs.title')} description={t('jobs.subtitle')} />
+            <SeoHead
+                title="Lowongan Kerja"
+                description="Informasi lowongan untuk alumni Politeknik Negeri Lhokseumawe."
+            />
             <Container className="flex flex-col gap-8 py-12 md:py-16">
                 <SectionHeading
                     as="h1"
-                    title={t('jobs.title')}
-                    subtitle={t('jobs.subtitle')}
+                    title="Lowongan Kerja"
+                    subtitle="Informasi lowongan untuk alumni Politeknik Negeri Lhokseumawe."
                 />
 
                 <div className="flex gap-2">
@@ -154,8 +150,8 @@ export default function JobsIndex({
                                 onChange={(event) =>
                                     setSearch(event.target.value)
                                 }
-                                placeholder={t('jobs.search')}
-                                aria-label={t('jobs.search')}
+                                placeholder="Cari posisi atau perusahaan"
+                                aria-label="Cari posisi atau perusahaan"
                                 className="pl-10"
                             />
                         </div>
@@ -164,7 +160,7 @@ export default function JobsIndex({
                             variant="dark"
                             className="max-sm:hidden"
                         >
-                            {t('jobs.search_submit')}
+                            Cari
                         </Button>
                     </form>
                     <Drawer
@@ -174,11 +170,11 @@ export default function JobsIndex({
                             setDrawerOpen(open);
                         }}
                         side="bottom"
-                        title={t('jobs.filters_title')}
+                        title="Filter lowongan"
                         trigger={
                             <Button variant="outline" className="lg:hidden">
                                 <SlidersHorizontal aria-hidden="true" />
-                                {t('jobs.filters')}
+                                Filter
                                 {activeCount > 0 && ` (${activeCount})`}
                             </Button>
                         }
@@ -193,7 +189,7 @@ export default function JobsIndex({
                                         })
                                     }
                                 >
-                                    {t('jobs.reset_filters')}
+                                    Hapus filter
                                 </Button>
                                 <Button
                                     onClick={() => {
@@ -201,7 +197,7 @@ export default function JobsIndex({
                                         setDrawerOpen(false);
                                     }}
                                 >
-                                    {t('jobs.apply_filters')}
+                                    Tampilkan hasil
                                 </Button>
                             </>
                         }
@@ -238,7 +234,7 @@ export default function JobsIndex({
                                 }}
                             >
                                 <X aria-hidden="true" />
-                                {t('jobs.reset_filters')}
+                                Hapus filter
                             </Button>
                         )}
                     </aside>
@@ -256,11 +252,11 @@ export default function JobsIndex({
                         ) : (
                             <EmptyState
                                 icon={Briefcase}
-                                title={t('jobs.empty_title')}
+                                title="Belum ada lowongan"
                                 description={
                                     filtered
-                                        ? t('jobs.empty_filtered')
-                                        : t('jobs.empty_description')
+                                        ? 'Tidak ada lowongan yang cocok dengan filter atau pencarian Anda.'
+                                        : 'Lowongan akan tampil di sini setelah diumumkan.'
                                 }
                                 action={
                                     filtered ? (
@@ -271,7 +267,7 @@ export default function JobsIndex({
                                                 visit(EMPTY);
                                             }}
                                         >
-                                            {t('jobs.reset_filters')}
+                                            Hapus filter
                                         </Button>
                                     ) : undefined
                                 }

@@ -1,5 +1,4 @@
 import { Link, usePage } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import {
     ArrowRight,
     Facebook,
@@ -51,7 +50,6 @@ const socialLinks = [
 
 /** Ink footer with yellow column headings. */
 export function SiteFooter() {
-    const { t } = useLaravelReactI18n();
     const footer = usePage().props.footer;
 
     return (
@@ -60,11 +58,12 @@ export function SiteFooter() {
                 <div className="grid content-start gap-4">
                     <SiteLogo inverted />
                     <p className="max-w-sm text-base text-surface">
-                        {t('site.footer.tagline')}
+                        Mari tumbuh dengan terhubung sesama Alumni Politeknik
+                        Negeri Lhokseumawe
                     </p>
                     <ul
                         className="flex flex-wrap gap-2"
-                        aria-label={t('site.footer.social')}
+                        aria-label="Media sosial IKAPNL"
                     >
                         {socialLinks.map((item) => (
                             <li key={item.name}>
@@ -85,23 +84,19 @@ export function SiteFooter() {
                     </ul>
                 </div>
                 <div className="min-w-0">
-                    <h2 className="mb-3 font-bold text-primary">
-                        {t('site.footer.navigation')}
-                    </h2>
+                    <h2 className="mb-3 font-bold text-primary">Navigasi</h2>
                     <ul>
                         {mainNav.map((item) => (
                             <li key={item.href}>
                                 <Link href={item.href} className={linkClasses}>
-                                    {t(item.title)}
+                                    {item.title}
                                 </Link>
                             </li>
                         ))}
                     </ul>
                 </div>
                 <div className="min-w-0">
-                    <h2 className="mb-3 font-bold text-primary">
-                        {t('site.footer.communities')}
-                    </h2>
+                    <h2 className="mb-3 font-bold text-primary">Komunitas</h2>
                     <ul>
                         {footer?.communities.map((community) => (
                             <li key={community.slug}>
@@ -118,7 +113,7 @@ export function SiteFooter() {
                                 href={communitiesIndex()}
                                 className={`${linkClasses} gap-1.5 font-semibold`}
                             >
-                                {t('site.footer.see_all')}
+                                Lihat semua
                                 <ArrowRight
                                     className="size-4"
                                     aria-hidden="true"
@@ -128,9 +123,7 @@ export function SiteFooter() {
                     </ul>
                 </div>
                 <div className="min-w-0">
-                    <h2 className="mb-3 font-bold text-primary">
-                        {t('site.footer.contact')}
-                    </h2>
+                    <h2 className="mb-3 font-bold text-primary">Kontak</h2>
                     <ul className="grid gap-1">
                         {footer?.contact_email && (
                             <li>
@@ -154,16 +147,15 @@ export function SiteFooter() {
                                 className="size-4 shrink-0"
                                 aria-hidden="true"
                             />
-                            {t('site.footer.location')}
+                            Lhokseumawe, Aceh
                         </li>
                     </ul>
                 </div>
             </Container>
             <div className="border-t border-body">
                 <Container className="py-6 text-sm text-surface">
-                    {t('site.footer.copyright', {
-                        year: String(new Date().getFullYear()),
-                    })}
+                    © {String(new Date().getFullYear())} IKAPNL — Ikatan Alumni
+                    Politeknik Negeri Lhokseumawe
                 </Container>
             </div>
         </footer>

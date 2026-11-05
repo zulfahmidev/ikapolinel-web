@@ -14,13 +14,15 @@ Website **Ikatan Alumni Politeknik Negeri Lhokseumawe (IKAPNL)**: berita, acara,
 
 ## Stack
 
-**Laravel 13** (PHP ≥ 8.3) · Inertia 3 · React 19 + TypeScript · MySQL 8 · Tailwind CSS 4 · Fortify (tanpa 2FA/passkey) · shadcn/ui (khusus admin) · Radix UI primitives · TipTap · mews/purifier · intervention/image · Wayfinder (route TS di `resources/js/routes`, di-generate, di-gitignore) · `laravel-lang` + `laravel-react-i18n` · Pest 4 + Pest Browser (Playwright) · **Vite+ (`vp`)** untuk build/lint/format (oxlint + oxfmt, konfigurasi di `vite.config.ts` — tidak ada ESLint) · font `@fontsource-variable/plus-jakarta-sans`.
+**Laravel 13** (PHP ≥ 8.3) · Inertia 3 · React 19 + TypeScript · MySQL 8 · Tailwind CSS 4 · Fortify (tanpa 2FA/passkey) · shadcn/ui (khusus admin) · Radix UI primitives · TipTap · mews/purifier · intervention/image · Wayfinder (route TS di `resources/js/routes`, di-generate, di-gitignore) · Pest 4 + Pest Browser (Playwright) · **Vite+ (`vp`)** untuk build/lint/format (oxlint + oxfmt, konfigurasi di `vite.config.ts` — tidak ada ESLint) · font `@fontsource-variable/plus-jakarta-sans`.
 
 ## Aturan wajib
 
 ### Bahasa
 - Kode, nama file/komponen, komentar, tabel, kolom, nilai enum, URL & nama route: **Bahasa Inggris**.
-- Teks yang tampil ke pengguna: **Bahasa Indonesia** lewat file terjemahan — `lang/id.json` (situs), `lang/id/admin.php` (admin), `lang/id/enums.php` (label enum) — dengan `__()` di backend dan `t()` dari `laravel-react-i18n` di React. **Jangan hardcode teks Indonesia di komponen.**
+- Teks yang tampil ke pengguna: **Bahasa Indonesia, ditulis langsung** di komponen React dan kode PHP. **Tidak ada fitur bahasa/terjemahan** — jangan memakai `__()`/`trans()` untuk teks aplikasi dan jangan menambah library i18n.
+- Label nilai enum yang dipakai di beberapa tempat: `resources/js/lib/labels.ts` (React) dan method `label()` di enum PHP.
+- `lang/` hanya untuk teks bawaan Laravel: `lang/id/{validation,auth,passwords,pagination}.php` dan `lang/id.json` (teks framework, mis. email verifikasi & reset password). Jangan menambah kunci aplikasi di sana.
 - Format tanggal/angka `id-ID`; waktu ditampilkan dalam WIB.
 
 ### Tampilan
@@ -82,10 +84,7 @@ Sebelum menyatakan perubahan selesai: `php artisan test && npm run lint && npm r
 - `/usr/bin/git` terblokir lisensi Xcode yang belum disetujui; pakai `DEVELOPER_DIR=/Library/Developer/CommandLineTools git …` atau setujui dengan `sudo xcodebuild -license`.
 - Feature test memanggil `withoutVite()` (`tests/TestCase.php`) sehingga tidak butuh build. Browser test (`tests/Browser`, base `tests/BrowserTestCase.php`) butuh `npm run build` dan Chromium (`npx playwright install chromium`), dan selalu memakai aset build walaupun dev server hidup; screenshot kegagalan di `tests/Browser/Screenshots` (di-gitignore).
 - Jangan buat data test dengan teks acak yang dipakai untuk pencarian/filter (Faker bisa menghasilkan kecocokan tak terduga) — kunci nilainya.
-- Plugin `laravel-react-i18n` menulis `lang/php_id.json` (terjemahan `lang/id/*.php` untuk React) saat dev server Vite mulai, dan **`npm run build` menghapusnya di akhir build**. Menjalankan build saat `composer run dev` hidup membuat admin panel menampilkan kunci mentah (`admin.panel`); pulihkan dengan `touch lang/id/admin.php` atau restart dev server.
 - Gambar sumber ada di `resources/images/` (tidak disajikan): `logo-ikapnl.png` → `public/images/logo-ikapnl-{256,512}.webp`, `public/favicon.ico`, `public/favicon-192.png`, `public/apple-touch-icon.png`; `campus-pnl.png` → `public/images/campus-pnl-{768,1280,1920}.webp` (hero beranda). Jika sumber diganti, buat ulang turunannya.
-- `laravel-react-i18n` mendeklarasikan `react ^18`; `package.json` → `overrides` memaksanya memakai React proyek (tanpa ini halaman blank).
 - CLI shadcn: periksa hasilnya — ia memakai pnpm (ada `pnpm-workspace.yaml`), menulis `import { cn } from "cn"`, dan menambahkan kelas `dark:`. Perbaiki ke `@/lib/utils`, hapus `dark:`, hapus `pnpm-lock.yaml`.
-- Placeholder terjemahan: hindari yang satu merupakan awalan yang lain (mis. `:to` dan `:total`) — penggantian berbasis awalan.
 - Prop Inertia bersama yang kondisional harus selalu dikirim (bernilai `null` bila tidak berlaku), karena `Inertia::share` bisa terbawa antar-request.
 - `lang/` dikecualikan dari Pint; `docs/` & `CLAUDE.md` dikecualikan dari formatter.

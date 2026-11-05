@@ -1,4 +1,3 @@
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { ImagePlus, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { Area } from 'react-easy-crop';
@@ -31,7 +30,6 @@ export function ImageUpload({
     preset: ImagePresetName;
     id?: string;
 }) {
-    const { t } = useLaravelReactI18n();
     const inputRef = useRef<HTMLInputElement>(null);
     const [preview, setPreview] = useState<string | null>(value);
     const [source, setSource] = useState<{ url: string; name: string } | null>(
@@ -115,7 +113,7 @@ export function ImageUpload({
                             onClick={() => inputRef.current?.click()}
                         >
                             <ImagePlus className="size-6" />
-                            {t('admin.common.choose_image')}
+                            Pilih gambar
                         </button>
                     )}
                 </AspectRatio>
@@ -139,9 +137,7 @@ export function ImageUpload({
                     onClick={() => inputRef.current?.click()}
                 >
                     <ImagePlus />
-                    {preview
-                        ? t('admin.common.change_image')
-                        : t('admin.common.choose_image')}
+                    {preview ? 'Ganti gambar' : 'Pilih gambar'}
                 </Button>
                 {preview && (
                     <Button
@@ -151,12 +147,12 @@ export function ImageUpload({
                         onClick={remove}
                     >
                         <Trash2 />
-                        {t('admin.common.remove_image')}
+                        Hapus gambar
                     </Button>
                 )}
             </div>
             <p className="text-xs text-muted-foreground">
-                {t('admin.common.image_hint')}
+                JPG, PNG, atau WebP, maksimal 4 MB.
             </p>
 
             <Dialog
@@ -165,15 +161,13 @@ export function ImageUpload({
             >
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>
-                            {t('admin.common.crop_image')}
-                        </DialogTitle>
+                        <DialogTitle>Sesuaikan gambar</DialogTitle>
                     </DialogHeader>
                     {source && (
                         <ImageCropArea
                             image={source.url}
                             aspect={aspect}
-                            zoomLabel={t('admin.common.zoom')}
+                            zoomLabel="Perbesar"
                             onAreaChange={setArea}
                         />
                     )}
@@ -185,7 +179,7 @@ export function ImageUpload({
                             disabled={busy}
                             onClick={() => setSource(null)}
                         >
-                            {t('admin.common.cancel')}
+                            Batal
                         </Button>
                         <Button
                             type="button"
@@ -193,7 +187,7 @@ export function ImageUpload({
                             disabled={busy || !area}
                             onClick={apply}
                         >
-                            {t('admin.common.use_image')}
+                            Gunakan gambar
                         </Button>
                     </DialogFooter>
                 </DialogContent>

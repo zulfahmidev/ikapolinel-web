@@ -1,5 +1,4 @@
 import { Link, router } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { Clock } from 'lucide-react';
 import { useState } from 'react';
 import { Avatar } from '@/components/site/avatar';
@@ -11,8 +10,17 @@ import { formatDate } from '@/lib/utils';
 import { show as alumniShow } from '@/routes/alumni';
 import recommendations from '@/routes/recommendations';
 import type { RecommendationCardData } from '@/types';
+import { studyLevelLabels } from '@/lib/labels';
 
 const DAY = 86_400_000;
+
+const statusLabel: Record<string, string> = {
+    approved: 'Direkomendasikan',
+    skipped: 'Dilewati',
+    expired: 'Kedaluwarsa',
+    cancelled: 'Dibatalkan',
+    pending: 'Menunggu',
+};
 
 /**
  * An applicant waiting for (or past) the viewer's recommendation. Only
@@ -23,7 +31,6 @@ export function RecommendationRequestCard({
 }: {
     request: RecommendationCardData;
 }) {
-    const { t } = useLaravelReactI18n();
     const [confirm, setConfirm] = useState<'approve' | 'skip' | null>(null);
     const [processing, setProcessing] = useState(false);
     const { applicant } = request;
@@ -71,19 +78,15 @@ export function RecommendationRequestCard({
                     )}
                     <p className="text-sm text-body">
                         {applicant.study_program} ·{' '}
-                        {t(`enums.study_level.${applicant.level}`)}
+                        {studyLevelLabels[applicant.level]}
                     </p>
                     <p className="text-sm text-body">
-                        {t('alumni.card.major_years', {
-                            major: applicant.major,
-                            entry: String(applicant.entry_year),
-                            graduation: String(applicant.graduation_year),
-                        })}
+                        Jurusan {applicant.major} ·{' '}
+                        {String(applicant.entry_year)}–
+                        {String(applicant.graduation_year)}
                     </p>
                     {applicant.nim && (
-                        <p className="text-sm text-body">
-                            {t('profile.pnl.nim_line', { nim: applicant.nim })}
-                        </p>
+                        <p className="text-sm text-body">NIM {applicant.nim}</p>
                     )}
                 </div>
             </div>
@@ -95,9 +98,7 @@ export function RecommendationRequestCard({
                             strokeWidth={1.75}
                             aria-hidden="true"
                         />
-                        {t('alumni.card.expires_in', {
-                            days: String(daysLeft),
-                        })}
+                        Kedaluwarsa dalam {String(daysLeft)} hari
                     </span>
                 ) : (
                     <Badge
@@ -107,7 +108,7 @@ export function RecommendationRequestCard({
                                 : 'neutral'
                         }
                     >
-                        {t(`alumni.card.status.${request.status}`)}
+                        {statusLabel[request.status]}
                         {request.responded_at &&
                             ` · ${formatDate(request.responded_at)}`}
                     </Badge>
@@ -117,17 +118,17 @@ export function RecommendationRequestCard({
                         href={alumniShow(applicant.username)}
                         className="inline-flex min-h-11 items-center font-semibold text-ink underline decoration-primary decoration-2 underline-offset-4"
                     >
-                        {t('alumni.card.view_profile')}
+                        Lihat profil
                     </Link>
                 )}
             </div>
             {waiting && (
                 <div className="flex flex-col gap-2 sm:flex-row">
                     <Button onClick={() => setConfirm('approve')}>
-                        {t('alumni.card.approve')}
+                        Rekomendasikan
                     </Button>
                     <Button variant="ghost" onClick={() => setConfirm('skip')}>
-                        {t('alumni.card.skip')}
+                        Lewati
                     </Button>
                 </div>
             )}
@@ -136,23 +137,15 @@ export function RecommendationRequestCard({
                 onOpenChange={(open) => !open && setConfirm(null)}
                 title={
                     confirm === 'skip'
-                        ? t('alumni.card.skip_title')
-                        : t('alumni.card.approve_title')
+                        ? 'Lewati permintaan ini?'
+                        : 'Rekomendasikan alumni ini?'
                 }
                 message={
                     confirm === 'skip'
-                        ? t('alumni.card.skip_confirm', {
-                              name: applicant.name,
-                          })
-                        : t('alumni.card.approve_confirm', {
-                              name: applicant.name,
-                          })
+                        ? `Saya tidak cukup mengenal ${applicant.name}. Permintaan ini akan dilewati tanpa pemberitahuan penolakan.`
+                        : `Saya mengenal ${applicant.name} dan menyatakan bahwa ia adalah alumni Politeknik Negeri Lhokseumawe.`
                 }
-                confirmLabel={
-                    confirm === 'skip'
-                        ? t('alumni.card.skip')
-                        : t('alumni.card.approve')
-                }
+                confirmLabel={confirm === 'skip' ? 'Lewati' : 'Rekomendasikan'}
                 variant={confirm === 'skip' ? 'dark' : 'primary'}
                 processing={processing}
                 onConfirm={respond}

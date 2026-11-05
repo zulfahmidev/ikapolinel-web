@@ -1,5 +1,4 @@
 import { router } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { History, Inbox } from 'lucide-react';
 import { RecommendationRequestCard } from '@/components/alumni/recommendation-request-card';
 import { Container } from '@/components/site/container';
@@ -22,8 +21,6 @@ export default function Recommendations({
     requests,
     pendingCount,
 }: Props) {
-    const { t } = useLaravelReactI18n();
-
     const list =
         requests.length > 0 ? (
             <div className="flex flex-col gap-4">
@@ -37,23 +34,20 @@ export default function Recommendations({
         ) : tab === 'pending' ? (
             <EmptyState
                 icon={Inbox}
-                title={t('alumni.recommendations.empty_pending')}
+                title="Tidak ada permintaan yang menunggu."
             />
         ) : (
-            <EmptyState
-                icon={History}
-                title={t('alumni.recommendations.empty_history')}
-            />
+            <EmptyState icon={History} title="Belum ada riwayat rekomendasi." />
         );
 
     return (
         <>
-            <SeoHead title={t('alumni.recommendations.title')} noindex />
+            <SeoHead title="Permintaan Rekomendasi" noindex />
             <Container className="flex max-w-3xl flex-col gap-6 py-8 md:py-12">
                 <SectionHeading
                     as="h1"
-                    title={t('alumni.recommendations.title')}
-                    subtitle={t('alumni.recommendations.subtitle')}
+                    title="Permintaan Rekomendasi"
+                    subtitle="Alumni yang meminta Anda mengonfirmasi bahwa mereka alumni PNL. Permintaan kedaluwarsa setelah 14 hari."
                 />
                 <Tabs
                     value={tab}
@@ -67,13 +61,13 @@ export default function Recommendations({
                     items={[
                         {
                             value: 'pending',
-                            label: t('alumni.recommendations.tab_pending'),
+                            label: 'Menunggu',
                             count: pendingCount,
                             content: tab === 'pending' ? list : null,
                         },
                         {
                             value: 'history',
-                            label: t('alumni.recommendations.tab_history'),
+                            label: 'Riwayat',
                             content: tab === 'history' ? list : null,
                         },
                     ]}

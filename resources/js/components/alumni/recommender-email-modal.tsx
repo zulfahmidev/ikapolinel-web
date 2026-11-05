@@ -1,5 +1,4 @@
 import { router } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { useEffect, useRef, useState } from 'react';
 import { RecommenderEmailChip } from '@/components/alumni/recommender-email-chip';
 import { Alert } from '@/components/site/alert';
@@ -49,7 +48,6 @@ export function RecommenderEmailModal({
     /** Most emails allowed (5, or the free slots when adding). */
     maximum: number;
 }) {
-    const { t } = useLaravelReactI18n();
     const [entries, setEntries] = useState<Entry[]>([]);
     const [notice, setNotice] = useState<string | null>(null);
     const [serverError, setServerError] = useState<string | null>(null);
@@ -64,16 +62,19 @@ export function RecommenderEmailModal({
 
     const reasonText = (result: CheckResult, status: number) => {
         if (status === 429) {
-            return result.message ?? t('alumni.errors.throttled');
+            return (
+                result.message ??
+                'Terlalu banyak pengecekan email. Coba lagi dalam satu jam.'
+            );
         }
 
         switch (result.reason) {
             case 'self':
-                return t('alumni.errors.self');
+                return 'Anda tidak dapat memasukkan email sendiri.';
             case 'not_eligible':
-                return t('alumni.errors.not_eligible');
+                return 'Lengkapi data Pendidikan di PNL dan verifikasi email Anda sebelum mengajukan verifikasi alumni.';
             default:
-                return t('alumni.errors.not_alumni');
+                return 'Email ini belum terdaftar sebagai alumni terverifikasi IKAPNL.';
         }
     };
 
@@ -102,7 +103,7 @@ export function RecommenderEmailModal({
         } catch {
             update(email, {
                 state: 'invalid',
-                error: t('alumni.errors.check_failed'),
+                error: 'Email tidak dapat diperiksa. Coba lagi.',
             });
         }
     };
@@ -112,7 +113,7 @@ export function RecommenderEmailModal({
         setNotice(null);
 
         if (entries.some((entry) => entry.email === email)) {
-            setNotice(t('alumni.errors.duplicate'));
+            setNotice('Email sudah dimasukkan.');
 
             return;
         }
@@ -191,36 +192,34 @@ export function RecommenderEmailModal({
             }}
             title={
                 mode === 'submit'
-                    ? t('alumni.modal.title')
-                    : t('alumni.modal.add_title')
+                    ? 'Minta Rekomendasi Alumni'
+                    : 'Tambah Perekomendasi'
             }
             description={
                 mode === 'submit'
-                    ? t('alumni.modal.description', {
-                          min: String(minimum),
-                          max: String(maximum),
-                      })
-                    : t('alumni.modal.add_description', {
-                          max: String(maximum),
-                      })
+                    ? `Masukkan email ${String(minimum)}–${String(maximum)} alumni terverifikasi yang mengenal Anda. Mereka akan diminta mengonfirmasi bahwa Anda alumni PNL.`
+                    : `Masukkan email alumni terverifikasi lain (paling banyak ${String(maximum)}) untuk menggantikan yang tidak dapat merekomendasikan.`
             }
             footer={
                 <>
                     <ModalClose asChild>
-                        <Button variant="outline">{t('common.cancel')}</Button>
+                        <Button variant="outline">Batal</Button>
                     </ModalClose>
                     <Button onClick={send} disabled={!ready} loading={sending}>
-                        {t('alumni.modal.send')}
+                        Kirim Permintaan
                     </Button>
                 </>
             }
         >
             <div className="flex flex-col gap-4">
-                <Alert variant="info">{t('alumni.modal.hint')}</Alert>
+                <Alert variant="info">
+                    Beri tahu mereka agar login ke website IKAPNL untuk
+                    memberikan rekomendasi.
+                </Alert>
                 <Field
                     id="recommender-emails"
-                    label={t('alumni.fields.recommender_emails')}
-                    hint={t('alumni.modal.input_hint')}
+                    label="Email alumni"
+                    hint="Pisahkan dengan Enter, koma, atau spasi. Ketuk nama untuk melihat pratinjau."
                     error={serverError ?? undefined}
                 >
                     <EmailChipInput
@@ -228,7 +227,7 @@ export function RecommenderEmailModal({
                         onAdd={add}
                         onRemove={remove}
                         max={maximum}
-                        placeholder={t('alumni.modal.placeholder')}
+                        placeholder="nama@email.com"
                         renderChip={(chip) => {
                             const preview = previews.get(chip.key);
 
@@ -257,11 +256,8 @@ export function RecommenderEmailModal({
                     </ul>
                 )}
                 <p className="text-sm text-body" aria-live="polite">
-                    {t('alumni.modal.counter', {
-                        count: String(valid.length),
-                        min: String(minimum),
-                        max: String(maximum),
-                    })}
+                    {String(valid.length)} email valid · minimal{' '}
+                    {String(minimum)}, maksimal {String(maximum)}
                 </p>
             </div>
         </Modal>

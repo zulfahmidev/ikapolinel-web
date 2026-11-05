@@ -1,5 +1,4 @@
 import { Head, useForm } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { ExternalLink, Save } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { DateTimePicker } from '@/components/admin/date-time-picker';
@@ -61,7 +60,6 @@ const NONE = 'none';
 const EXCERPT_MAX = 300;
 
 export default function NewsForm({ news, categories, communities }: Props) {
-    const { t } = useLaravelReactI18n();
     const form = useForm<FormData>({
         title: news?.title ?? '',
         slug: news?.slug ?? '',
@@ -74,9 +72,7 @@ export default function NewsForm({ news, categories, communities }: Props) {
         cover: null,
         remove_cover: false,
     });
-    const title = news
-        ? t('admin.news.edit_title')
-        : t('admin.news.create_title');
+    const title = news ? 'Ubah Berita' : 'Tambah Berita';
 
     const submit = (event: FormEvent) => {
         event.preventDefault();
@@ -122,7 +118,7 @@ export default function NewsForm({ news, categories, communities }: Props) {
                                         rel="noreferrer"
                                     >
                                         <ExternalLink />
-                                        {t('admin.news.view_public')}
+                                        Lihat di situs
                                     </a>
                                 </Button>
                             )}
@@ -132,7 +128,7 @@ export default function NewsForm({ news, categories, communities }: Props) {
                                 disabled={form.processing}
                             >
                                 <Save />
-                                {t('admin.common.save')}
+                                Simpan
                             </Button>
                         </>
                     }
@@ -142,9 +138,7 @@ export default function NewsForm({ news, categories, communities }: Props) {
                     <Card className="min-w-0 py-0">
                         <CardContent className="flex flex-col gap-5 p-4 md:p-6">
                             <div className="grid gap-2">
-                                <Label htmlFor="title">
-                                    {t('admin.news.fields.title')}
-                                </Label>
+                                <Label htmlFor="title">Judul</Label>
                                 <Input
                                     id="title"
                                     value={form.data.title}
@@ -161,9 +155,7 @@ export default function NewsForm({ news, categories, communities }: Props) {
                                 <InputError message={form.errors.title} />
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="slug">
-                                    {t('admin.news.fields.slug')}
-                                </Label>
+                                <Label htmlFor="slug">Slug</Label>
                                 <Input
                                     id="slug"
                                     value={form.data.slug}
@@ -178,15 +170,15 @@ export default function NewsForm({ news, categories, communities }: Props) {
                                     id="slug-help"
                                     className="text-xs text-muted-foreground"
                                 >
-                                    {t('admin.news.slug_help')}
+                                    Bagian URL berita. Kosongkan untuk dibuat
+                                    otomatis dari judul; tidak berubah saat
+                                    judul diganti.
                                 </p>
                                 <InputError message={form.errors.slug} />
                             </div>
                             <div className="grid gap-2">
                                 <div className="flex items-center justify-between gap-2">
-                                    <Label htmlFor="excerpt">
-                                        {t('admin.news.fields.excerpt')}
-                                    </Label>
+                                    <Label htmlFor="excerpt">Ringkasan</Label>
                                     <span className="text-xs text-muted-foreground tabular-nums">
                                         {form.data.excerpt.length}/{EXCERPT_MAX}
                                     </span>
@@ -208,9 +200,7 @@ export default function NewsForm({ news, categories, communities }: Props) {
                                 <InputError message={form.errors.excerpt} />
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="content">
-                                    {t('admin.news.fields.content')}
-                                </Label>
+                                <Label htmlFor="content">Konten</Label>
                                 <RichTextEditor
                                     id="content"
                                     value={form.data.content}
@@ -227,15 +217,11 @@ export default function NewsForm({ news, categories, communities }: Props) {
                     <div className="flex min-w-0 flex-col gap-6">
                         <Card className="gap-4 py-5">
                             <CardHeader className="px-5">
-                                <CardTitle>
-                                    {t('admin.news.settings_card')}
-                                </CardTitle>
+                                <CardTitle>Pengaturan</CardTitle>
                             </CardHeader>
                             <CardContent className="flex flex-col gap-4 px-5">
                                 <div className="grid gap-2">
-                                    <Label htmlFor="status">
-                                        {t('admin.news.fields.status')}
-                                    </Label>
+                                    <Label htmlFor="status">Status</Label>
                                     <Select
                                         value={form.data.status}
                                         onValueChange={(value) =>
@@ -253,10 +239,10 @@ export default function NewsForm({ news, categories, communities }: Props) {
                                         </SelectTrigger>
                                         <SelectContent>
                                             <SelectItem value="draft">
-                                                {t('admin.status.draft')}
+                                                Draf
                                             </SelectItem>
                                             <SelectItem value="published">
-                                                {t('admin.status.published')}
+                                                Terbit
                                             </SelectItem>
                                         </SelectContent>
                                     </Select>
@@ -264,7 +250,7 @@ export default function NewsForm({ news, categories, communities }: Props) {
                                 </div>
                                 <div className="grid gap-2">
                                     <Label htmlFor="published_at">
-                                        {t('admin.news.fields.published_at')}
+                                        Tanggal terbit
                                     </Label>
                                     <DateTimePicker
                                         id="published_at"
@@ -275,7 +261,9 @@ export default function NewsForm({ news, categories, communities }: Props) {
                                         invalid={!!form.errors.published_at}
                                     />
                                     <p className="text-xs text-muted-foreground">
-                                        {t('admin.news.published_at_help')}
+                                        Kosongkan untuk memakai waktu saat
+                                        diterbitkan. Tanggal di masa depan
+                                        membuat berita terjadwal.
                                     </p>
                                     <InputError
                                         message={form.errors.published_at}
@@ -283,7 +271,7 @@ export default function NewsForm({ news, categories, communities }: Props) {
                                 </div>
                                 <div className="grid gap-2">
                                     <Label htmlFor="news_category_id">
-                                        {t('admin.news.fields.category')}
+                                        Kategori
                                     </Label>
                                     <Select
                                         value={
@@ -311,7 +299,7 @@ export default function NewsForm({ news, categories, communities }: Props) {
                                         </SelectTrigger>
                                         <SelectContent>
                                             <SelectItem value={NONE}>
-                                                {t('admin.news.no_category')}
+                                                Tanpa kategori
                                             </SelectItem>
                                             {categories.map((category) => (
                                                 <SelectItem
@@ -336,7 +324,7 @@ export default function NewsForm({ news, categories, communities }: Props) {
                             <CardHeader className="px-5">
                                 <CardTitle>
                                     <Label htmlFor="community_ids">
-                                        {t('admin.news.communities_card')}
+                                        Komunitas
                                     </Label>
                                 </CardTitle>
                             </CardHeader>
@@ -351,7 +339,8 @@ export default function NewsForm({ news, categories, communities }: Props) {
                                     invalid={!!form.errors.community_ids}
                                 />
                                 <p className="text-xs text-muted-foreground">
-                                    {t('admin.news.communities_help')}
+                                    Berita juga tampil di halaman setiap
+                                    komunitas yang dipilih. Boleh dikosongkan.
                                 </p>
                                 <InputError
                                     message={
@@ -370,9 +359,7 @@ export default function NewsForm({ news, categories, communities }: Props) {
                         <Card className="gap-4 py-5">
                             <CardHeader className="px-5">
                                 <CardTitle>
-                                    <Label htmlFor="cover">
-                                        {t('admin.news.cover_card')}
-                                    </Label>
+                                    <Label htmlFor="cover">Gambar sampul</Label>
                                 </CardTitle>
                             </CardHeader>
                             <CardContent className="px-5">
@@ -405,7 +392,7 @@ export default function NewsForm({ news, categories, communities }: Props) {
                         disabled={form.processing}
                     >
                         <Save />
-                        {t('admin.common.save')}
+                        Simpan
                     </Button>
                 </div>
             </form>
@@ -414,5 +401,5 @@ export default function NewsForm({ news, categories, communities }: Props) {
 }
 
 NewsForm.layout = {
-    breadcrumbs: [{ title: 'admin.news.title', href: admin.news.index.url() }],
+    breadcrumbs: [{ title: 'Berita', href: admin.news.index.url() }],
 };

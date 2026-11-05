@@ -1,4 +1,3 @@
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import type { FormEvent, ReactNode } from 'react';
 import { useId } from 'react';
 import { Button } from '@/components/site/button';
@@ -29,7 +28,6 @@ export function EditModal({
     size = 'md',
     children,
 }: EditModalProps) {
-    const { t } = useLaravelReactI18n();
     const formId = useId();
 
     const submit = (event: FormEvent) => {
@@ -50,10 +48,10 @@ export function EditModal({
                         <div className="sm:mr-auto">{extraAction}</div>
                     )}
                     <ModalClose asChild>
-                        <Button variant="outline">{t('common.cancel')}</Button>
+                        <Button variant="outline">Batal</Button>
                     </ModalClose>
                     <Button type="submit" form={formId} loading={processing}>
-                        {t('common.save')}
+                        Simpan
                     </Button>
                 </>
             }

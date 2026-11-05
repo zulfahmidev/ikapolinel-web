@@ -55,12 +55,12 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('alumni-email-check', fn (Request $request) => Limit::perHour(20)
             ->by('email-check:'.$request->user()->id)
             ->response(fn (Request $request, array $headers) => response()
-                ->json(['message' => __('alumni.errors.throttled')], 429, $headers)));
+                ->json(['message' => 'Terlalu banyak pengecekan email. Coba lagi dalam satu jam.'], 429, $headers)));
 
         RateLimiter::for('alumni-submit', fn (Request $request) => Limit::perHour(5)
             ->by('alumni-submit:'.$request->user()->id)
             ->response(fn (Request $request, array $headers) => back()
-                ->withErrors(['recommender_emails' => __('alumni.errors.too_many_attempts')])
+                ->withErrors(['recommender_emails' => 'Terlalu banyak percobaan. Coba lagi dalam satu jam.'])
                 ->withHeaders($headers)));
     }
 

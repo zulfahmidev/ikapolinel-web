@@ -1,4 +1,3 @@
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { BadgeCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -13,8 +12,7 @@ export function VerifiedBadge({
     compact = false,
     className,
 }: VerifiedBadgeProps) {
-    const { t } = useLaravelReactI18n();
-    const label = t('components.verified_badge');
+    const label = 'Alumni Terverifikasi';
 
     if (compact) {
         return (

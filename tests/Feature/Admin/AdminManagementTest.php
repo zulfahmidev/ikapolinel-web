@@ -9,15 +9,15 @@ it('grants admin by email', function () {
     expect($target->fresh()->isAdmin())->toBeTrue();
 });
 
-it('rejects unknown, unverified, or existing admin emails', function (Closure $make, string $msgKey) {
+it('rejects unknown, unverified, or existing admin emails', function (Closure $make, string $message) {
     $email = $make();
     $this->actingAs(User::factory()->superAdmin()->create())
         ->post(route('admin.admins.store'), ['email' => $email])
-        ->assertSessionHasErrors(['email' => __($msgKey)]);
+        ->assertSessionHasErrors(['email' => $message]);
 })->with([
-    'unknown' => [fn () => 'nobody@example.com', 'admin.admins.not_registered'],
-    'unverified' => [fn () => User::factory()->unverified()->create()->email, 'admin.admins.not_verified'],
-    'already' => [fn () => User::factory()->admin()->create()->email, 'admin.admins.already_admin'],
+    'unknown' => [fn () => 'nobody@example.com', 'Akun dengan email ini belum terdaftar. Minta yang bersangkutan untuk registrasi terlebih dahulu.'],
+    'unverified' => [fn () => User::factory()->unverified()->create()->email, 'Email akun ini belum diverifikasi. Minta yang bersangkutan untuk memverifikasi emailnya terlebih dahulu.'],
+    'already' => [fn () => User::factory()->admin()->create()->email, 'Akun ini sudah menjadi admin.'],
 ]);
 
 it('revokes admin but never superadmin', function () {

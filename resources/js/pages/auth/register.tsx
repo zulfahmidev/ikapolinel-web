@@ -1,5 +1,4 @@
 import { Form, Head } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { Button } from '@/components/site/button';
 import { Field } from '@/components/site/field';
 import { PasswordInput } from '@/components/site/password-input';
@@ -9,11 +8,9 @@ import { login } from '@/routes';
 import { store } from '@/routes/register';
 
 export default function Register({ passwordRules }: { passwordRules: string }) {
-    const { t } = useLaravelReactI18n();
-
     return (
         <>
-            <Head title={t('auth.register.title')} />
+            <Head title="Buat akun" />
 
             <Form
                 {...store.form()}
@@ -25,7 +22,7 @@ export default function Register({ passwordRules }: { passwordRules: string }) {
                     <>
                         <Field
                             id="name"
-                            label={t('auth.fields.name')}
+                            label="Nama lengkap"
                             error={errors.name}
                         >
                             <TextInput
@@ -36,11 +33,7 @@ export default function Register({ passwordRules }: { passwordRules: string }) {
                             />
                         </Field>
 
-                        <Field
-                            id="email"
-                            label={t('auth.fields.email')}
-                            error={errors.email}
-                        >
+                        <Field id="email" label="Email" error={errors.email}>
                             <TextInput
                                 type="email"
                                 name="email"
@@ -52,7 +45,7 @@ export default function Register({ passwordRules }: { passwordRules: string }) {
 
                         <Field
                             id="password"
-                            label={t('auth.fields.password')}
+                            label="Password"
                             error={errors.password}
                         >
                             <PasswordInput
@@ -65,7 +58,7 @@ export default function Register({ passwordRules }: { passwordRules: string }) {
 
                         <Field
                             id="password_confirmation"
-                            label={t('auth.fields.password_confirmation')}
+                            label="Konfirmasi password"
                             error={errors.password_confirmation}
                         >
                             <PasswordInput
@@ -81,12 +74,12 @@ export default function Register({ passwordRules }: { passwordRules: string }) {
                             className="w-full"
                             loading={processing}
                         >
-                            {t('auth.register.submit')}
+                            Daftar
                         </Button>
 
                         <p className="text-center text-sm text-body">
-                            {t('auth.register.has_account')}{' '}
-                            <TextLink href={login()}>{t('nav.login')}</TextLink>
+                            Sudah punya akun?{' '}
+                            <TextLink href={login()}>Masuk</TextLink>
                         </p>
                     </>
                 )}
@@ -96,6 +89,7 @@ export default function Register({ passwordRules }: { passwordRules: string }) {
 }
 
 Register.layout = {
-    title: 'auth.register.title',
-    description: 'auth.register.description',
+    title: 'Buat akun',
+    description:
+        'Daftar untuk melengkapi profil dan mengajukan verifikasi alumni.',
 };

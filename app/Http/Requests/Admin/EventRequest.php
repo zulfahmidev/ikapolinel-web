@@ -62,13 +62,22 @@ class EventRequest extends FormRequest
      */
     public function attributes(): array
     {
-        return collect(['title', 'slug', 'description', 'starts_at', 'ends_at', 'location_type', 'location_name', 'location_address', 'online_url', 'registration_url', 'status', 'cover'])
-            ->mapWithKeys(fn (string $field) => [$field => __("admin.events.fields.{$field}")])
-            ->merge([
-                'community_ids' => __('admin.events.fields.communities'),
-                'community_ids.*' => __('admin.events.fields.communities'),
-            ])
-            ->all();
+        return [
+            'title' => 'Judul',
+            'slug' => 'Slug',
+            'description' => 'Deskripsi',
+            'starts_at' => 'Mulai',
+            'ends_at' => 'Selesai',
+            'location_type' => 'Tipe lokasi',
+            'location_name' => 'Nama tempat',
+            'location_address' => 'Alamat',
+            'online_url' => 'Tautan acara daring',
+            'registration_url' => 'Tautan pendaftaran',
+            'status' => 'Status',
+            'cover' => 'Gambar sampul',
+            'community_ids' => 'Komunitas terkait',
+            'community_ids.*' => 'Komunitas terkait',
+        ];
     }
 
     public function status(): PublishStatus

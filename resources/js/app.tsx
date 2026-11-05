@@ -1,5 +1,4 @@
 import { createInertiaApp } from '@inertiajs/react';
-import { LaravelReactI18nProvider } from 'laravel-react-i18n';
 import AdminLayout from '@/layouts/admin-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings-layout';
@@ -22,17 +21,6 @@ void createInertiaApp({
         }
     },
     strictMode: true,
-    withApp(app) {
-        return (
-            <LaravelReactI18nProvider
-                locale="id"
-                fallbackLocale="id"
-                files={import.meta.glob('/lang/*.json', { eager: true })}
-            >
-                {app}
-            </LaravelReactI18nProvider>
-        );
-    },
     progress: {
         color: 'var(--primary)',
     },

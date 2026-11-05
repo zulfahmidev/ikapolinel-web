@@ -30,13 +30,13 @@ class AlumniVerificationController extends Controller
     {
         $this->verification->submit($request->user(), $request->emails());
 
-        return back()->with('success', __('alumni.submitted'));
+        return back()->with('success', 'Permintaan rekomendasi terkirim. Beri tahu alumni yang Anda pilih agar login ke website IKAPNL.');
     }
 
     public function addRecommenders(RecommenderEmailsRequest $request): RedirectResponse
     {
         $this->verification->addRecommenders($request->user(), $request->emails());
 
-        return back()->with('success', __('alumni.recommenders_added'));
+        return back()->with('success', 'Perekomendasi berhasil ditambahkan.');
     }
 }

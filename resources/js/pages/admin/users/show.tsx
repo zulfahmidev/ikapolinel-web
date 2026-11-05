@@ -1,5 +1,4 @@
 import { Head } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { ExternalLink } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { AlumniActions } from '@/components/admin/alumni-actions';
@@ -17,6 +16,12 @@ import { formatDate } from '@/lib/utils';
 import admin from '@/routes/admin';
 import { show as alumniShow } from '@/routes/alumni';
 import type { ProfileData } from '@/types';
+import { genderLabels, studyLevelLabels } from '@/lib/labels';
+
+const verifiedVia: Record<string, string> = {
+    recommendation: 'lewat rekomendasi',
+    admin: 'oleh admin',
+};
 
 type Props = {
     profile: ProfileData;
@@ -48,7 +53,6 @@ export default function UserShow({
     requests,
     actions,
 }: Props) {
-    const { t } = useLaravelReactI18n();
     const getInitials = useInitials();
     const pnl = profile.pnl_education;
     const status = profile.alumni_status ?? 'unverified';
@@ -67,7 +71,7 @@ export default function UserShow({
                             rel="noreferrer"
                         >
                             <ExternalLink />
-                            {t('admin.users.view_profile')}
+                            Lihat profil
                         </a>
                     </Button>
                 }
@@ -103,40 +107,38 @@ export default function UserShow({
                     </CardHeader>
                     <CardContent className="px-5">
                         <dl className="divide-y divide-border">
-                            <Row label={t('admin.users.email')}>
+                            <Row label="Email">
                                 {account.email}{' '}
                                 {account.email_verified_at ? (
                                     <Badge variant="outline" className="ml-1">
-                                        {t('admin.users.email_verified')}
+                                        terverifikasi
                                     </Badge>
                                 ) : (
                                     <Badge
                                         variant="outline"
                                         className="ml-1 text-destructive"
                                     >
-                                        {t('admin.users.email_unverified')}
+                                        belum diverifikasi
                                     </Badge>
                                 )}
                             </Row>
-                            <Row label={t('profile.fields.phone')}>
-                                {profile.phone}
-                            </Row>
-                            <Row label={t('profile.fields.city')}>
+                            <Row label="No. HP/WhatsApp">{profile.phone}</Row>
+                            <Row label="Kota domisili">
                                 {[profile.city, profile.province]
                                     .filter(Boolean)
                                     .join(', ')}
                             </Row>
-                            <Row label={t('profile.fields.gender')}>
+                            <Row label="Jenis kelamin">
                                 {profile.gender
-                                    ? t(`enums.gender.${profile.gender}`)
+                                    ? genderLabels[profile.gender]
                                     : null}
                             </Row>
-                            <Row label={t('profile.fields.birth_date')}>
+                            <Row label="Tanggal lahir">
                                 {profile.birth_date
                                     ? formatDate(profile.birth_date)
                                     : null}
                             </Row>
-                            <Row label={t('admin.users.registered_at')}>
+                            <Row label="Terdaftar">
                                 {formatDate(account.created_at)}
                             </Row>
                         </dl>
@@ -145,7 +147,7 @@ export default function UserShow({
 
                 <Card className="gap-4 py-5">
                     <CardHeader className="px-5">
-                        <CardTitle>{t('profile.pnl.title')}</CardTitle>
+                        <CardTitle>Pendidikan di PNL</CardTitle>
                     </CardHeader>
                     <CardContent className="px-5">
                         <AlumniActions
@@ -157,40 +159,30 @@ export default function UserShow({
                     <CardContent className="px-5">
                         {pnl ? (
                             <dl className="divide-y divide-border">
-                                <Row label={t('profile.fields.major_id')}>
-                                    {pnl.major}
-                                </Row>
-                                <Row
-                                    label={t('profile.fields.study_program_id')}
-                                >
+                                <Row label="Jurusan">{pnl.major}</Row>
+                                <Row label="Program studi">
                                     {pnl.study_program} (
-                                    {t(`enums.study_level.${pnl.level}`)})
+                                    {studyLevelLabels[pnl.level]})
                                 </Row>
-                                <Row label={t('profile.fields.entry_year')}>
-                                    {pnl.entry_year}
-                                </Row>
-                                <Row
-                                    label={t('profile.fields.graduation_year')}
-                                >
+                                <Row label="Tahun masuk">{pnl.entry_year}</Row>
+                                <Row label="Tahun lulus">
                                     {pnl.graduation_year}
                                 </Row>
-                                <Row label={t('profile.fields.nim')}>
-                                    {profile.nim}
-                                </Row>
-                                <Row label={t('admin.users.submitted_at')}>
+                                <Row label="NIM">{profile.nim}</Row>
+                                <Row label="Diajukan">
                                     {account.submitted_at
                                         ? formatDate(account.submitted_at)
                                         : null}
                                 </Row>
-                                <Row label={t('admin.users.verified_at')}>
+                                <Row label="Terverifikasi">
                                     {account.verified_at
-                                        ? `${formatDate(account.verified_at)}${account.verified_via ? ` · ${t(`admin.users.verified_via.${account.verified_via}`)}` : ''}`
+                                        ? `${formatDate(account.verified_at)}${account.verified_via ? ` · ${verifiedVia[account.verified_via]}` : ''}`
                                         : null}
                                 </Row>
                             </dl>
                         ) : (
                             <p className="text-sm text-muted-foreground">
-                                {t('admin.users.no_pnl')}
+                                Pendidikan di PNL belum diisi.
                             </p>
                         )}
                     </CardContent>
@@ -199,9 +191,7 @@ export default function UserShow({
                 {requests.length > 0 && (
                     <Card className="gap-4 py-5">
                         <CardHeader className="px-5">
-                            <CardTitle>
-                                {t('admin.alumni.recommenders')}
-                            </CardTitle>
+                            <CardTitle>Perekomendasi</CardTitle>
                         </CardHeader>
                         <CardContent className="px-5">
                             <RecommendationHistory requests={requests} />
@@ -211,7 +201,7 @@ export default function UserShow({
 
                 <Card className="gap-4 py-5">
                     <CardHeader className="px-5">
-                        <CardTitle>{t('profile.experience.title')}</CardTitle>
+                        <CardTitle>Pengalaman Kerja</CardTitle>
                     </CardHeader>
                     <CardContent className="px-5">
                         {profile.work_experiences.length > 0 ? (
@@ -224,9 +214,7 @@ export default function UserShow({
                                         <p className="text-muted-foreground">
                                             {e.start_date} –{' '}
                                             {e.is_current
-                                                ? t(
-                                                      'profile.experience.present',
-                                                  )
+                                                ? 'Sekarang'
                                                 : e.end_date}
                                         </p>
                                     </li>
@@ -243,7 +231,5 @@ export default function UserShow({
 }
 
 UserShow.layout = {
-    breadcrumbs: [
-        { title: 'admin.users.title', href: admin.users.index.url() },
-    ],
+    breadcrumbs: [{ title: 'Pengguna', href: admin.users.index.url() }],
 };

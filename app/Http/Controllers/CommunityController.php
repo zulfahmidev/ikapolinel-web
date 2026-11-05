@@ -101,7 +101,7 @@ class CommunityController extends Controller
             'newsCategories' => NewsCategory::query()->orderBy('name')->get(['name', 'slug'])
                 ->map(fn (NewsCategory $c) => ['value' => $c->slug, 'label' => $c->name]),
             'locationTypes' => collect(LocationType::cases())
-                ->map(fn (LocationType $type) => ['value' => $type->value, 'label' => __('enums.location_type.'.$type->value)]),
+                ->map(fn (LocationType $type) => ['value' => $type->value, 'label' => $type->label()]),
         ]);
     }
 }

@@ -1,5 +1,4 @@
 import { Head, useForm } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { ExternalLink, Save } from 'lucide-react';
 import type { FormEvent, ReactNode } from 'react';
 import { ImageUpload } from '@/components/admin/image-upload';
@@ -19,6 +18,8 @@ import {
 } from '@/components/ui/select';
 import admin from '@/routes/admin';
 import { show as jobShow } from '@/routes/jobs';
+import { statusLabels } from '@/components/admin/status-badge';
+import { employmentTypeLabels, workArrangementLabels } from '@/lib/labels';
 
 type JobStatus = 'draft' | 'published' | 'closed';
 
@@ -77,6 +78,24 @@ type TextKey =
     | 'apply_email'
     | 'deadline';
 
+const fieldLabels: Record<
+    TextKey | 'employment_type' | 'work_arrangement' | 'status',
+    string
+> = {
+    title: 'Posisi',
+    slug: 'Slug',
+    company_name: 'Nama perusahaan',
+    location: 'Lokasi',
+    employment_type: 'Tipe kerja',
+    work_arrangement: 'Sistem kerja',
+    salary_min: 'Gaji minimum',
+    salary_max: 'Gaji maksimum',
+    apply_url: 'Tautan lamaran',
+    apply_email: 'Email lamaran',
+    deadline: 'Batas waktu',
+    status: 'Status',
+};
+
 /** Label + control + error, the admin form field layout. */
 function FormField({
     id,
@@ -107,7 +126,6 @@ export default function JobForm({
     workArrangements,
     statuses,
 }: Props) {
-    const { t } = useLaravelReactI18n();
     const form = useForm<FormData>({
         title: job?.title ?? '',
         slug: job?.slug ?? '',
@@ -126,9 +144,7 @@ export default function JobForm({
         remove_company_logo: false,
     });
     const errors = form.errors as Record<string, string | undefined>;
-    const title = job
-        ? t('admin.jobs.edit_title')
-        : t('admin.jobs.create_title');
+    const title = job ? 'Ubah Lowongan' : 'Tambah Lowongan';
 
     const submit = (event: FormEvent) => {
         event.preventDefault();
@@ -161,7 +177,7 @@ export default function JobForm({
     ) => (
         <FormField
             id={key}
-            label={t(`admin.jobs.fields.${key}`)}
+            label={fieldLabels[key]}
             error={errors[key]}
             help={props.help}
         >
@@ -182,13 +198,9 @@ export default function JobForm({
     const select = (
         key: 'employment_type' | 'work_arrangement' | 'status',
         values: string[],
-        labelKey: (value: string) => string,
+        labels: Record<string, string>,
     ) => (
-        <FormField
-            id={key}
-            label={t(`admin.jobs.fields.${key}`)}
-            error={errors[key]}
-        >
+        <FormField id={key} label={fieldLabels[key]} error={errors[key]}>
             <Select
                 value={form.data[key]}
                 onValueChange={(value) =>
@@ -201,7 +213,7 @@ export default function JobForm({
                 <SelectContent>
                     {values.map((value) => (
                         <SelectItem key={value} value={value}>
-                            {t(labelKey(value))}
+                            {labels[value]}
                         </SelectItem>
                     ))}
                 </SelectContent>
@@ -229,7 +241,7 @@ export default function JobForm({
                                         rel="noreferrer"
                                     >
                                         <ExternalLink />
-                                        {t('admin.jobs.view_public')}
+                                        Lihat di situs
                                     </a>
                                 </Button>
                             )}
@@ -239,7 +251,7 @@ export default function JobForm({
                                 disabled={form.processing}
                             >
                                 <Save />
-                                {t('admin.common.save')}
+                                Simpan
                             </Button>
                         </>
                     }
@@ -254,12 +266,12 @@ export default function JobForm({
                                         'h-11 text-base font-semibold md:h-10',
                                 })}
                                 {input('slug', {
-                                    help: t('admin.jobs.slug_help'),
+                                    help: 'Bagian URL lowongan. Kosongkan untuk dibuat otomatis dari judul.',
                                     className: 'h-11 font-mono text-sm md:h-9',
                                 })}
                                 <FormField
                                     id="description"
-                                    label={t('admin.jobs.fields.description')}
+                                    label="Deskripsi & kualifikasi"
                                     error={errors.description}
                                 >
                                     <RichTextEditor
@@ -276,9 +288,7 @@ export default function JobForm({
 
                         <Card className="gap-4 py-5">
                             <CardHeader className="px-5">
-                                <CardTitle>
-                                    {t('admin.jobs.details_card')}
-                                </CardTitle>
+                                <CardTitle>Detail pekerjaan</CardTitle>
                             </CardHeader>
                             <CardContent className="grid gap-4 px-5 sm:grid-cols-2">
                                 <div className="sm:col-span-2">
@@ -287,13 +297,12 @@ export default function JobForm({
                                 {select(
                                     'employment_type',
                                     employmentTypes,
-                                    (value) => `enums.employment_type.${value}`,
+                                    employmentTypeLabels,
                                 )}
                                 {select(
                                     'work_arrangement',
                                     workArrangements,
-                                    (value) =>
-                                        `enums.work_arrangement.${value}`,
+                                    workArrangementLabels,
                                 )}
                                 {input('salary_min', {
                                     type: 'number',
@@ -306,16 +315,14 @@ export default function JobForm({
                                     placeholder: '8000000',
                                 })}
                                 <p className="text-xs text-muted-foreground sm:col-span-2">
-                                    {t('admin.jobs.salary_help')}
+                                    Opsional, dalam rupiah per bulan.
                                 </p>
                             </CardContent>
                         </Card>
 
                         <Card className="gap-4 py-5">
                             <CardHeader className="px-5">
-                                <CardTitle>
-                                    {t('admin.jobs.apply_card')}
-                                </CardTitle>
+                                <CardTitle>Cara melamar</CardTitle>
                             </CardHeader>
                             <CardContent className="grid gap-4 px-5 sm:grid-cols-2">
                                 {input('apply_url', {
@@ -328,7 +335,7 @@ export default function JobForm({
                                     inputMode: 'email',
                                 })}
                                 <p className="text-xs text-muted-foreground sm:col-span-2">
-                                    {t('admin.jobs.apply_help')}
+                                    Isi salah satu: tautan lamaran atau email.
                                 </p>
                             </CardContent>
                         </Card>
@@ -337,36 +344,28 @@ export default function JobForm({
                     <div className="flex min-w-0 flex-col gap-6">
                         <Card className="gap-4 py-5">
                             <CardHeader className="px-5">
-                                <CardTitle>
-                                    {t('admin.jobs.settings_card')}
-                                </CardTitle>
+                                <CardTitle>Status & batas waktu</CardTitle>
                             </CardHeader>
                             <CardContent className="flex flex-col gap-4 px-5">
-                                {select(
-                                    'status',
-                                    statuses,
-                                    (value) => `admin.status.${value}`,
-                                )}
+                                {select('status', statuses, statusLabels)}
                                 {input('deadline', {
                                     type: 'date',
-                                    help: t('admin.jobs.deadline_help'),
+                                    help: 'Lowongan tetap dibuka sampai akhir hari batas waktu.',
                                 })}
                             </CardContent>
                         </Card>
 
                         <Card className="gap-4 py-5">
                             <CardHeader className="px-5">
-                                <CardTitle>
-                                    {t('admin.jobs.company_card')}
-                                </CardTitle>
+                                <CardTitle>Perusahaan</CardTitle>
                             </CardHeader>
                             <CardContent className="flex flex-col gap-4 px-5">
                                 {input('company_name')}
                                 <FormField
                                     id="company_logo"
-                                    label={t('admin.jobs.fields.company_logo')}
+                                    label="Logo perusahaan"
                                     error={errors.company_logo}
-                                    help={t('admin.jobs.logo_hint')}
+                                    help="Rasio 1:1, JPG/PNG/WebP, maksimal 2 MB."
                                 >
                                     <div className="w-32">
                                         <ImageUpload
@@ -401,7 +400,7 @@ export default function JobForm({
                         disabled={form.processing}
                     >
                         <Save />
-                        {t('admin.common.save')}
+                        Simpan
                     </Button>
                 </div>
             </form>
@@ -410,5 +409,5 @@ export default function JobForm({
 }
 
 JobForm.layout = {
-    breadcrumbs: [{ title: 'admin.jobs.title', href: admin.jobs.index.url() }],
+    breadcrumbs: [{ title: 'Lowongan', href: admin.jobs.index.url() }],
 };

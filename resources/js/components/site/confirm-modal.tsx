@@ -1,4 +1,3 @@
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/site/button';
 import { Modal, ModalClose } from '@/components/site/modal';
@@ -31,8 +30,6 @@ export function ConfirmModal({
     onConfirm,
     children,
 }: ConfirmModalProps) {
-    const { t } = useLaravelReactI18n();
-
     return (
         <Modal
             open={open}
@@ -44,7 +41,7 @@ export function ConfirmModal({
                 <>
                     <ModalClose asChild>
                         <Button variant="outline" disabled={processing}>
-                            {cancelLabel ?? t('common.cancel')}
+                            {cancelLabel ?? 'Batal'}
                         </Button>
                     </ModalClose>
                     <Button

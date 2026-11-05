@@ -4,7 +4,6 @@ import {
     useReactTable,
 } from '@tanstack/react-table';
 import type { ColumnDef, RowData } from '@tanstack/react-table';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { DataTablePagination } from '@/components/admin/data-table-pagination';
@@ -57,7 +56,6 @@ export function DataTable<T>({
     toolbar,
     onRowClick,
 }: DataTableProps<T>) {
-    const { t } = useLaravelReactI18n();
     const table = useReactTable({
         data: data.data,
         columns,
@@ -175,7 +173,7 @@ export function DataTable<T>({
                                     colSpan={columns.length}
                                     className="h-24 text-center text-muted-foreground"
                                 >
-                                    {t('admin.common.no_results')}
+                                    Tidak ada data.
                                 </TableCell>
                             </TableRow>
                         )}

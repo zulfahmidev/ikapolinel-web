@@ -27,6 +27,6 @@ class PasswordController extends Controller
             'must_change_password' => false,
         ])->save();
 
-        return back()->with('success', __('settings.password.updated'));
+        return back()->with('success', 'Password berhasil diganti.');
     }
 }

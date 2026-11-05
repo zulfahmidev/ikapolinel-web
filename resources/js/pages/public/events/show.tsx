@@ -1,5 +1,4 @@
 import { Link } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import {
     ArrowLeft,
     CalendarDays,
@@ -22,6 +21,7 @@ import { show as communityShow } from '@/routes/communities';
 import { index as eventsIndex } from '@/routes/events';
 import type { EventCardData } from '@/types';
 import { presetSize } from '@/lib/image';
+import { locationTypeLabels } from '@/lib/labels';
 
 type Props = {
     event: EventCardData & {
@@ -41,7 +41,6 @@ const iconProps = {
 } as const;
 
 export default function EventShow({ event }: Props) {
-    const { t } = useLaravelReactI18n();
     const schedule = useEventSchedule();
     const physical = event.location_type !== 'online';
     const virtual = event.location_type !== 'offline';
@@ -65,7 +64,7 @@ export default function EventShow({ event }: Props) {
                         strokeWidth={1.75}
                         aria-hidden="true"
                     />
-                    {t('events.back')}
+                    Kembali ke Acara
                 </Link>
 
                 {event.cover_url && (
@@ -89,19 +88,21 @@ export default function EventShow({ event }: Props) {
                                 </h1>
                                 {inProgress && (
                                     <span className="self-start rounded-full bg-success/10 px-3 py-1 text-sm font-semibold text-ink">
-                                        {t('events.in_progress')}
+                                        Sedang berlangsung
                                     </span>
                                 )}
                             </div>
                         </div>
                         {event.has_ended && (
-                            <Alert variant="info">{t('events.ended')}</Alert>
+                            <Alert variant="info">
+                                Acara ini sudah selesai.
+                            </Alert>
                         )}
                         <ProseContent html={event.description} />
                         {event.communities.length > 0 && (
                             <div className="flex flex-col gap-3 border-t border-border pt-6">
                                 <p className="font-semibold text-ink">
-                                    {t('events.from_communities')}
+                                    Dari komunitas
                                 </p>
                                 <div className="flex flex-wrap gap-2">
                                     {event.communities.map((community) => (
@@ -121,9 +122,7 @@ export default function EventShow({ event }: Props) {
                         <div className="flex gap-3">
                             <CalendarDays {...iconProps} />
                             <div>
-                                <p className="text-sm text-body">
-                                    {t('events.when')}
-                                </p>
+                                <p className="text-sm text-body">Waktu</p>
                                 <p className="font-semibold text-ink">
                                     {formatDayDate(event.starts_at)}
                                 </p>
@@ -148,10 +147,8 @@ export default function EventShow({ event }: Props) {
                             )}
                             <div className="flex min-w-0 flex-col gap-1">
                                 <p className="text-sm text-body">
-                                    {t('events.where')} ·{' '}
-                                    {t(
-                                        `enums.location_type.${event.location_type}`,
-                                    )}
+                                    Lokasi ·{' '}
+                                    {locationTypeLabels[event.location_type]}
                                 </p>
                                 {physical && event.location_name && (
                                     <p className="font-semibold text-ink">
@@ -172,7 +169,7 @@ export default function EventShow({ event }: Props) {
                                             rel="noopener noreferrer nofollow"
                                             className="inline-flex min-h-11 items-center gap-2 font-semibold text-ink underline decoration-primary decoration-2 underline-offset-4"
                                         >
-                                            {t('events.join_online')}
+                                            Buka tautan acara
                                             <ExternalLink
                                                 className="size-4"
                                                 strokeWidth={1.75}
@@ -189,7 +186,7 @@ export default function EventShow({ event }: Props) {
                                     target="_blank"
                                     rel="noopener noreferrer nofollow"
                                 >
-                                    {t('events.register')}
+                                    Daftar
                                     <ExternalLink aria-hidden="true" />
                                 </a>
                             </Button>

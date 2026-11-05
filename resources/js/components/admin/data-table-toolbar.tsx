@@ -1,4 +1,3 @@
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { Search, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -16,7 +15,6 @@ export function DataTableToolbar({
     searchPlaceholder?: string;
     children?: ReactNode;
 }) {
-    const { t } = useLaravelReactI18n();
     const initial = String(filters.search ?? '');
     const [search, setSearch] = useState(initial);
     const filtersRef = useRef(filters);
@@ -74,7 +72,7 @@ export function DataTableToolbar({
                     }}
                 >
                     <X />
-                    {t('admin.common.reset')}
+                    Atur ulang
                 </Button>
             )}
         </div>

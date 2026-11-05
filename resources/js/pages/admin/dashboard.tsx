@@ -1,5 +1,4 @@
 import { Head } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import {
     BadgeCheck,
     Briefcase,
@@ -27,46 +26,40 @@ type Props = {
 };
 
 export default function Dashboard({ stats, chart }: Props) {
-    const { t } = useLaravelReactI18n();
-
     return (
         <>
-            <Head title={t('admin.dashboard.title')} />
-            <PageHeader title={t('admin.dashboard.title')} />
+            <Head title="Dashboard" />
+            <PageHeader title="Dashboard" />
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <StatCard
-                    label={t('admin.dashboard.verified_alumni')}
+                    label="Alumni terverifikasi"
                     value={stats.verified_alumni}
                     icon={BadgeCheck}
                 />
                 <StatCard
-                    label={t('admin.dashboard.pending_applications')}
+                    label="Pengajuan menunggu"
                     value={stats.pending_applications}
                     icon={ClipboardCheck}
                 />
                 <StatCard
-                    label={t('admin.dashboard.users')}
+                    label="Pengguna terdaftar"
                     value={stats.users}
-                    description={t('admin.dashboard.admins_count', {
-                        count: String(stats.admins),
-                    })}
+                    description={`${String(stats.admins)} admin`}
                     icon={Users}
                 />
                 <StatCard
-                    label={t('admin.dashboard.news')}
+                    label="Berita"
                     value={stats.news}
-                    description={t('admin.dashboard.news_published', {
-                        count: String(stats.news_published),
-                    })}
+                    description={`${String(stats.news_published)} terbit`}
                     icon={Newspaper}
                 />
                 <StatCard
-                    label={t('admin.dashboard.events_upcoming')}
+                    label="Acara akan datang"
                     value={stats.events_upcoming}
                     icon={CalendarDays}
                 />
                 <StatCard
-                    label={t('admin.dashboard.jobs_open')}
+                    label="Lowongan dibuka"
                     value={stats.jobs_open}
                     icon={Briefcase}
                 />
@@ -74,16 +67,16 @@ export default function Dashboard({ stats, chart }: Props) {
             {/* Two small charts on one shared shape instead of a dual-series chart. */}
             <div className="grid gap-4 lg:grid-cols-2">
                 <MonthlyBarChart
-                    title={t('admin.dashboard.chart_registrations')}
-                    unit={t('admin.dashboard.unit_registrations')}
+                    title="Pendaftaran akun per bulan"
+                    unit="pendaftaran"
                     data={chart.map((m) => ({
                         month: m.month,
                         value: m.registrations,
                     }))}
                 />
                 <MonthlyBarChart
-                    title={t('admin.dashboard.chart_verifications')}
-                    unit={t('admin.dashboard.unit_verifications')}
+                    title="Verifikasi alumni per bulan"
+                    unit="verifikasi"
                     data={chart.map((m) => ({
                         month: m.month,
                         value: m.verifications,

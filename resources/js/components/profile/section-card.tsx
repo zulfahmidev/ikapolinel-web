@@ -1,4 +1,3 @@
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { Pencil, Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Card } from '@/components/site/card';
@@ -23,8 +22,6 @@ export function SectionCard({
     className,
     children,
 }: SectionCardProps) {
-    const { t } = useLaravelReactI18n();
-
     return (
         <Card className={cn('p-5 md:p-6', className)}>
             <div className="mb-4 flex items-center justify-between gap-2">
@@ -35,16 +32,14 @@ export function SectionCard({
                     {onAdd && (
                         <IconButton
                             icon={Plus}
-                            label={t('profile.add_to', { section: title })}
+                            label={`Tambah ke ${title}`}
                             onClick={onAdd}
                         />
                     )}
                     {onEdit && (
                         <IconButton
                             icon={Pencil}
-                            label={t('profile.edit_section', {
-                                section: title,
-                            })}
+                            label={`Edit ${title}`}
                             onClick={onEdit}
                         />
                     )}

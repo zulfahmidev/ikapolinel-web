@@ -1,4 +1,3 @@
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { BookOpen, Pencil } from 'lucide-react';
 import { useState } from 'react';
 import { EducationEditModal } from '@/components/profile/education-edit-modal';
@@ -15,7 +14,6 @@ export function EducationSection({
     profile: ProfileData;
     editable?: boolean;
 }) {
-    const { t } = useLaravelReactI18n();
     const [editing, setEditing] = useState<{
         entry: EducationData | null;
         key: number;
@@ -31,7 +29,7 @@ export function EducationSection({
 
     return (
         <SectionCard
-            title={t('profile.education.title')}
+            title="Pendidikan Lain"
             onAdd={editable ? () => open(null) : undefined}
         >
             {entries.length > 0 ? (
@@ -62,17 +60,14 @@ export function EducationSection({
                                 {(entry.start_year || entry.end_year) && (
                                     <p className="text-sm text-body">
                                         {entry.start_year ?? '…'} –{' '}
-                                        {entry.end_year ??
-                                            t('profile.experience.present')}
+                                        {entry.end_year ?? 'Sekarang'}
                                     </p>
                                 )}
                             </div>
                             {editable && (
                                 <IconButton
                                     icon={Pencil}
-                                    label={t('profile.education.edit_entry', {
-                                        institution: entry.institution,
-                                    })}
+                                    label={`Edit ${entry.institution}`}
                                     onClick={() => open(entry)}
                                     className="-mt-2 -mr-2"
                                 />
@@ -83,14 +78,14 @@ export function EducationSection({
             ) : (
                 <EmptyState
                     icon={BookOpen}
-                    title={t('profile.education.empty')}
+                    title="Belum ada pendidikan lain."
                     action={
                         <Button
                             variant="outline"
                             size="sm"
                             onClick={() => open(null)}
                         >
-                            {t('profile.education.add')}
+                            Tambahkan
                         </Button>
                     }
                 />

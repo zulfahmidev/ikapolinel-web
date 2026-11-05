@@ -29,6 +29,6 @@ class AccountController extends Controller
 
         $user->save();
 
-        return to_route('settings.account.edit')->with('success', __('settings.account.updated'));
+        return to_route('settings.account.edit')->with('success', 'Akun berhasil diperbarui.');
     }
 }

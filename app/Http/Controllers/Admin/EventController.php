@@ -85,7 +85,7 @@ class EventController extends Controller
             return $event;
         });
 
-        return to_route('admin.events.edit', $event)->with('success', __('admin.events.created'));
+        return to_route('admin.events.edit', $event)->with('success', 'Acara berhasil dibuat.');
     }
 
     public function edit(Event $event): Response
@@ -135,14 +135,14 @@ class EventController extends Controller
             $this->images->delete($oldCover);
         }
 
-        return back()->with('success', __('admin.events.updated'));
+        return back()->with('success', 'Acara berhasil diperbarui.');
     }
 
     public function destroy(Event $event): RedirectResponse
     {
         $event->delete();
 
-        return to_route('admin.events.index')->with('success', __('admin.events.deleted'));
+        return to_route('admin.events.index')->with('success', 'Acara berhasil dihapus.');
     }
 
     /**

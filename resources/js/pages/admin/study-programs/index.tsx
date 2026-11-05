@@ -1,6 +1,5 @@
 import { Head, router, useForm } from '@inertiajs/react';
 import type { ColumnDef } from '@tanstack/react-table';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
@@ -31,6 +30,7 @@ import {
 import { Switch } from '@/components/ui/switch';
 import admin from '@/routes/admin';
 import type { Option, Paginated } from '@/types';
+import { studyLevelLabels } from '@/lib/labels';
 
 type StudyProgram = {
     id: number;
@@ -69,7 +69,6 @@ export default function StudyProgramsIndex({
     levels,
     filters,
 }: Props) {
-    const { t } = useLaravelReactI18n();
     const [editing, setEditing] = useState<StudyProgram | 'new' | null>(null);
     const [deleting, setDeleting] = useState<StudyProgram | null>(null);
     const form = useForm<FormData>(emptyForm);
@@ -111,7 +110,7 @@ export default function StudyProgramsIndex({
     const columns: ColumnDef<StudyProgram>[] = [
         {
             accessorKey: 'name',
-            header: t('admin.study_programs.name'),
+            header: 'Nama program studi',
             cell: ({ row }) => (
                 <div className="min-w-0">
                     <p className="font-medium text-ink">{row.original.name}</p>
@@ -123,18 +122,18 @@ export default function StudyProgramsIndex({
         },
         {
             accessorKey: 'major_name',
-            header: t('admin.study_programs.major'),
+            header: 'Jurusan',
             meta: { className: 'hidden md:table-cell' },
         },
         {
             accessorKey: 'level',
-            header: t('admin.study_programs.level'),
+            header: 'Jenjang',
             meta: { className: 'hidden sm:table-cell' },
-            cell: ({ row }) => t(`enums.study_level.${row.original.level}`),
+            cell: ({ row }) => studyLevelLabels[row.original.level],
         },
         {
             accessorKey: 'is_active',
-            header: t('admin.study_programs.status'),
+            header: 'Status',
             cell: ({ row }) => (
                 <StatusBadge
                     status={row.original.is_active ? 'active' : 'inactive'}
@@ -143,20 +142,18 @@ export default function StudyProgramsIndex({
         },
         {
             id: 'actions',
-            header: () => (
-                <span className="sr-only">{t('admin.common.actions')}</span>
-            ),
+            header: () => <span className="sr-only">Aksi</span>,
             meta: { className: 'w-12 text-right' },
             cell: ({ row }) => (
                 <DataTableRowActions
                     actions={[
                         {
-                            label: t('admin.common.edit'),
+                            label: 'Ubah',
                             icon: Pencil,
                             onSelect: () => open(row.original),
                         },
                         {
-                            label: t('admin.common.delete'),
+                            label: 'Hapus',
                             icon: Trash2,
                             destructive: true,
                             onSelect: () => setDeleting(row.original),
@@ -169,14 +166,14 @@ export default function StudyProgramsIndex({
 
     return (
         <>
-            <Head title={t('admin.study_programs.title')} />
+            <Head title="Program Studi" />
             <PageHeader
-                title={t('admin.study_programs.title')}
-                description={t('admin.study_programs.description')}
+                title="Program Studi"
+                description="Prodi lama tetap disimpan (nonaktif) karena alumni lama lulus dari prodi tersebut."
                 actions={
                     <Button className="h-11 md:h-9" onClick={() => open('new')}>
                         <Plus />
-                        {t('admin.study_programs.add')}
+                        Tambah Prodi
                     </Button>
                 }
             />
@@ -185,7 +182,7 @@ export default function StudyProgramsIndex({
                 columns={columns}
                 data={studyPrograms}
                 filters={filters}
-                searchPlaceholder={t('admin.study_programs.search')}
+                searchPlaceholder="Cari prodi..."
                 toolbar={
                     <>
                         <Select
@@ -202,13 +199,13 @@ export default function StudyProgramsIndex({
                         >
                             <SelectTrigger
                                 className="h-11 w-full md:h-9 md:w-56"
-                                aria-label={t('admin.study_programs.major')}
+                                aria-label="Jurusan"
                             >
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem value={ALL}>
-                                    {t('admin.study_programs.all_majors')}
+                                    Semua jurusan
                                 </SelectItem>
                                 {majors.map((major) => (
                                     <SelectItem
@@ -230,19 +227,15 @@ export default function StudyProgramsIndex({
                         >
                             <SelectTrigger
                                 className="h-11 w-full md:h-9 md:w-40"
-                                aria-label={t('admin.study_programs.status')}
+                                aria-label="Status"
                             >
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value={ALL}>
-                                    {t('admin.common.all')}
-                                </SelectItem>
-                                <SelectItem value="active">
-                                    {t('admin.status.active')}
-                                </SelectItem>
+                                <SelectItem value={ALL}>Semua</SelectItem>
+                                <SelectItem value="active">Aktif</SelectItem>
                                 <SelectItem value="inactive">
-                                    {t('admin.status.inactive')}
+                                    Nonaktif
                                 </SelectItem>
                             </SelectContent>
                         </Select>
@@ -259,14 +252,12 @@ export default function StudyProgramsIndex({
                         <DialogHeader>
                             <DialogTitle>
                                 {editing === 'new'
-                                    ? t('admin.study_programs.add')
-                                    : t('admin.study_programs.edit')}
+                                    ? 'Tambah Prodi'
+                                    : 'Ubah Prodi'}
                             </DialogTitle>
                         </DialogHeader>
                         <div className="grid gap-2">
-                            <Label htmlFor="program-major">
-                                {t('admin.study_programs.major')}
-                            </Label>
+                            <Label htmlFor="program-major">Jurusan</Label>
                             <Select
                                 value={form.data.major_id}
                                 onValueChange={(value) =>
@@ -278,11 +269,7 @@ export default function StudyProgramsIndex({
                                     className="h-11 w-full md:h-9"
                                     aria-invalid={!!form.errors.major_id}
                                 >
-                                    <SelectValue
-                                        placeholder={t(
-                                            'admin.common.select_placeholder',
-                                        )}
-                                    />
+                                    <SelectValue placeholder="Pilih..." />
                                 </SelectTrigger>
                                 <SelectContent>
                                     {majors.map((major) => (
@@ -299,7 +286,7 @@ export default function StudyProgramsIndex({
                         </div>
                         <div className="grid gap-2">
                             <Label htmlFor="program-name">
-                                {t('admin.study_programs.name')}
+                                Nama program studi
                             </Label>
                             <Input
                                 id="program-name"
@@ -314,9 +301,7 @@ export default function StudyProgramsIndex({
                             <InputError message={form.errors.name} />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="program-level">
-                                {t('admin.study_programs.level')}
-                            </Label>
+                            <Label htmlFor="program-level">Jenjang</Label>
                             <Select
                                 value={form.data.level}
                                 onValueChange={(value) =>
@@ -328,16 +313,12 @@ export default function StudyProgramsIndex({
                                     className="h-11 w-full md:h-9"
                                     aria-invalid={!!form.errors.level}
                                 >
-                                    <SelectValue
-                                        placeholder={t(
-                                            'admin.common.select_placeholder',
-                                        )}
-                                    />
+                                    <SelectValue placeholder="Pilih..." />
                                 </SelectTrigger>
                                 <SelectContent>
                                     {levels.map((level) => (
                                         <SelectItem key={level} value={level}>
-                                            {t(`enums.study_level.${level}`)}
+                                            {studyLevelLabels[level]}
                                         </SelectItem>
                                     ))}
                                 </SelectContent>
@@ -346,11 +327,10 @@ export default function StudyProgramsIndex({
                         </div>
                         <div className="flex items-start justify-between gap-4 rounded-lg border border-border p-3">
                             <div>
-                                <Label htmlFor="program-active">
-                                    {t('admin.study_programs.is_active')}
-                                </Label>
+                                <Label htmlFor="program-active">Aktif</Label>
                                 <p className="mt-1 text-xs text-muted-foreground">
-                                    {t('admin.study_programs.is_active_help')}
+                                    Prodi nonaktif tidak bisa dipilih pemohon
+                                    baru.
                                 </p>
                             </div>
                             <Switch
@@ -368,14 +348,14 @@ export default function StudyProgramsIndex({
                                 className="h-11 sm:h-9"
                                 onClick={() => setEditing(null)}
                             >
-                                {t('admin.common.cancel')}
+                                Batal
                             </Button>
                             <Button
                                 type="submit"
                                 className="h-11 sm:h-9"
                                 disabled={form.processing}
                             >
-                                {t('admin.common.save')}
+                                Simpan
                             </Button>
                         </DialogFooter>
                     </form>
@@ -385,9 +365,9 @@ export default function StudyProgramsIndex({
             <ConfirmDialog
                 open={deleting !== null}
                 onOpenChange={(isOpen) => !isOpen && setDeleting(null)}
-                title={t('admin.common.delete_confirm_title')}
-                description={t('admin.common.delete_confirm_description')}
-                confirmLabel={t('admin.common.delete')}
+                title="Hapus data ini?"
+                description="Data yang dihapus tidak dapat dikembalikan."
+                confirmLabel="Hapus"
                 destructive
                 onConfirm={() => {
                     if (deleting) {
@@ -404,5 +384,5 @@ export default function StudyProgramsIndex({
 }
 
 StudyProgramsIndex.layout = {
-    breadcrumbs: [{ title: 'admin.study_programs.title' }],
+    breadcrumbs: [{ title: 'Program Studi' }],
 };

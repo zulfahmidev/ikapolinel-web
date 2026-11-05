@@ -1,5 +1,4 @@
 import { Link, usePage } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { GraduationCap, PartyPopper, X } from 'lucide-react';
 import { useState } from 'react';
 import { RecommenderEmailModal } from '@/components/alumni/recommender-email-modal';
@@ -36,6 +35,12 @@ const statusBadge: Record<
     unavailable: 'neutral',
 };
 
+const statusLabel: Record<ApplicantRequest['display_status'], string> = {
+    approved: 'Sudah merekomendasikan',
+    pending: 'Belum merespons',
+    unavailable: 'Tidak dapat merekomendasikan',
+};
+
 /**
  * Verification status card on Profil Saya (DESIGN.md 3.5): PNL education
  * missing, ready to apply, pending, newly verified, rejected or revoked.
@@ -48,7 +53,6 @@ export function VerificationBanner({
     /** Opens the "Pendidikan di PNL" modal. */
     onCompletePnl: () => void;
 }) {
-    const { t } = useLaravelReactI18n();
     const userId = usePage().props.auth.user?.id ?? 0;
     const [modal, setModal] = useState<'submit' | 'add' | null>(null);
     const [dismissed, setDismissed] = useState(() => readDismissed(userId));
@@ -82,7 +86,7 @@ export function VerificationBanner({
             <Card className="relative flex flex-col gap-4 border-primary bg-primary p-5 md:p-6">
                 <IconButton
                     icon={X}
-                    label={t('components.close')}
+                    label="Tutup"
                     className="absolute top-2 right-2 hover:bg-primary-dark"
                     onClick={() => {
                         setDismissed(true);
@@ -104,16 +108,17 @@ export function VerificationBanner({
                     />
                     <div>
                         <h2 className="text-lg font-bold text-ink">
-                            {t('alumni.banner.verified_title')}
+                            Selamat! Anda kini Alumni Terverifikasi.
                         </h2>
                         <p className="text-ink">
-                            {t('alumni.banner.verified_text')}
+                            Direktori dan jejaring alumni PNL kini terbuka untuk
+                            Anda.
                         </p>
                     </div>
                 </div>
                 <div>
                     <Button asChild variant="dark">
-                        <Link href="/alumni">{t('alumni.banner.explore')}</Link>
+                        <Link href="/alumni">Jelajahi Direktori Alumni</Link>
                     </Button>
                 </div>
             </Card>
@@ -124,18 +129,19 @@ export function VerificationBanner({
         return (
             <Alert
                 variant="warning"
-                title={t('alumni.banner.revoked_title')}
+                title="Status alumni dicabut"
                 action={
                     verification.contact_email ? (
                         <Button asChild variant="outline" size="sm">
                             <a href={`mailto:${verification.contact_email}`}>
-                                {t('alumni.banner.contact_admin')}
+                                Hubungi Admin
                             </a>
                         </Button>
                     ) : undefined
                 }
             >
-                {t('alumni.banner.revoked_text')}
+                Status alumni terverifikasi Anda telah dicabut oleh admin.
+                Hubungi admin untuk informasi lebih lanjut.
             </Alert>
         );
     }
@@ -150,9 +156,12 @@ export function VerificationBanner({
                         aria-hidden="true"
                     />
                 </span>
-                <p className="flex-1 text-ink">{t('alumni.banner.need_pnl')}</p>
+                <p className="flex-1 text-ink">
+                    Lengkapi data pendidikan di PNL untuk mengajukan verifikasi
+                    alumni.
+                </p>
                 <Button variant="outline" onClick={onCompletePnl}>
-                    {t('alumni.banner.complete_pnl')}
+                    Lengkapi Data
                 </Button>
             </Card>
         );
@@ -170,20 +179,15 @@ export function VerificationBanner({
             <Card className="flex flex-col gap-5 p-5 md:p-6">
                 <div className="flex flex-col gap-2">
                     <h2 className="text-lg font-bold text-ink">
-                        {t('alumni.banner.pending_title')}
+                        Menunggu rekomendasi
                     </h2>
                     <p className="text-body">
-                        {t('alumni.banner.pending_progress', {
-                            count: String(verification.approved_count),
-                            required: String(verification.required),
-                        })}
+                        {String(verification.approved_count)} dari{' '}
+                        {String(verification.required)} rekomendasi diterima
                     </p>
                     <ProgressBar
                         value={percent}
-                        label={t('alumni.banner.pending_progress', {
-                            count: String(verification.approved_count),
-                            required: String(verification.required),
-                        })}
+                        label={`${String(verification.approved_count)} dari ${String(verification.required)} rekomendasi diterima`}
                     />
                 </div>
                 <ul className="flex flex-col divide-y divide-border">
@@ -210,17 +214,12 @@ export function VerificationBanner({
                                             statusBadge[request.display_status]
                                         }
                                     >
-                                        {t(
-                                            `alumni.request_status.${request.display_status}`,
-                                        )}
+                                        {statusLabel[request.display_status]}
                                     </Badge>
                                     {request.display_status === 'pending' && (
                                         <span className="text-xs text-body">
-                                            {t('alumni.banner.expires_on', {
-                                                date: formatDate(
-                                                    request.expires_at,
-                                                ),
-                                            })}
+                                            Berlaku sampai{' '}
+                                            {formatDate(request.expires_at)}
                                         </span>
                                     )}
                                 </span>
@@ -232,7 +231,7 @@ export function VerificationBanner({
                                         size="sm"
                                         onClick={() => setModal('add')}
                                     >
-                                        {t('alumni.banner.replace')}
+                                        Ganti
                                     </Button>
                                 )}
                         </li>
@@ -245,11 +244,14 @@ export function VerificationBanner({
                             size="sm"
                             onClick={() => setModal('add')}
                         >
-                            {t('alumni.banner.add_more')}
+                            Tambah perekomendasi
                         </Button>
                     </div>
                 )}
-                <p className="text-sm text-body">{t('alumni.modal.hint')}</p>
+                <p className="text-sm text-body">
+                    Beri tahu mereka agar login ke website IKAPNL untuk
+                    memberikan rekomendasi.
+                </p>
                 {emailModal}
             </Card>
         );
@@ -261,26 +263,31 @@ export function VerificationBanner({
             {status === 'rejected' && (
                 <Alert
                     variant="warning"
-                    title={t('alumni.banner.rejected_title')}
+                    title="Pengajuan verifikasi ditolak"
                     className="mb-4"
                 >
-                    {t('alumni.banner.rejected_text')}
+                    Admin menolak pengajuan Anda. Periksa kembali data
+                    Pendidikan di PNL, lalu ajukan ulang dengan alumni lain yang
+                    mengenal Anda.
                 </Alert>
             )}
             <Card className="flex flex-col gap-4 border-l-4 border-l-primary p-5 sm:flex-row sm:items-center md:p-6">
                 <div className="flex-1">
                     <h2 className="text-lg font-bold text-ink">
-                        {t('alumni.banner.ready_title')}
+                        Verifikasi status alumni Anda
                     </h2>
-                    <p className="text-body">{t('alumni.banner.ready_text')}</p>
+                    <p className="text-body">
+                        Verifikasi status alumni Anda untuk mengakses direktori
+                        & jejaring alumni.
+                    </p>
                 </div>
                 <Button
                     onClick={() => setModal('submit')}
                     disabled={!verification.can_apply}
                 >
                     {status === 'rejected'
-                        ? t('alumni.banner.resubmit')
-                        : t('alumni.banner.apply')}
+                        ? 'Ajukan Ulang'
+                        : 'Ajukan Verifikasi'}
                 </Button>
             </Card>
             {emailModal}

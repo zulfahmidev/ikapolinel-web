@@ -24,7 +24,7 @@ class EnsurePasswordChanged
         }
 
         if ($request->expectsJson()) {
-            abort(403, __('settings.password.must_change'));
+            abort(403, 'Akun ini masih memakai password awal. Demi keamanan, buat password baru sebelum melanjutkan.');
         }
 
         return redirect()->route('settings.password.edit');

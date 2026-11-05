@@ -1,5 +1,4 @@
 import * as Dialog from '@radix-ui/react-dialog';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { X } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
@@ -39,8 +38,6 @@ export function Modal({
     className,
     children,
 }: ModalProps) {
-    const { t } = useLaravelReactI18n();
-
     return (
         <Dialog.Root open={open} onOpenChange={onOpenChange}>
             {trigger && <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>}
@@ -68,7 +65,7 @@ export function Modal({
                         </div>
                         <Dialog.Close
                             className="-mr-2 grid size-11 shrink-0 place-items-center rounded-lg text-ink transition-colors hover:bg-surface"
-                            aria-label={t('components.close')}
+                            aria-label="Tutup"
                         >
                             <X
                                 className="size-5"

@@ -22,15 +22,15 @@ class AdminManagementService
         $user = User::query()->with('roles')->where('email', strtolower(trim($email)))->first();
 
         if (! $user) {
-            throw ValidationException::withMessages(['email' => __('admin.admins.not_registered')]);
+            throw ValidationException::withMessages(['email' => 'Akun dengan email ini belum terdaftar. Minta yang bersangkutan untuk registrasi terlebih dahulu.']);
         }
 
         if (! $user->hasVerifiedEmail()) {
-            throw ValidationException::withMessages(['email' => __('admin.admins.not_verified')]);
+            throw ValidationException::withMessages(['email' => 'Email akun ini belum diverifikasi. Minta yang bersangkutan untuk memverifikasi emailnya terlebih dahulu.']);
         }
 
         if ($user->isAdmin()) {
-            throw ValidationException::withMessages(['email' => __('admin.admins.already_admin')]);
+            throw ValidationException::withMessages(['email' => 'Akun ini sudah menjadi admin.']);
         }
 
         DB::transaction(function () use ($user) {
@@ -47,7 +47,7 @@ class AdminManagementService
     public function revokeAdmin(User $user): void
     {
         if ($user->isSuperAdmin()) {
-            throw new AuthorizationException(__('admin.admins.cannot_revoke_superadmin'));
+            throw new AuthorizationException('Superadmin tidak dapat dicabut lewat admin panel.');
         }
 
         if (! $user->hasRole(RoleName::Admin)) {

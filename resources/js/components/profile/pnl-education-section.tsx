@@ -1,4 +1,3 @@
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { GraduationCap } from 'lucide-react';
 import { useState } from 'react';
 import { PnlEducationEditModal } from '@/components/profile/pnl-education-edit-modal';
@@ -6,6 +5,7 @@ import { SectionCard } from '@/components/profile/section-card';
 import { Button } from '@/components/site/button';
 import { EmptyState } from '@/components/site/empty-state';
 import type { Option, ProfileData } from '@/types';
+import { studyLevelLabels } from '@/lib/labels';
 
 export function PnlEducationSection({
     profile,
@@ -24,7 +24,6 @@ export function PnlEducationSection({
     open?: boolean;
     onOpenChange?: (open: boolean) => void;
 }) {
-    const { t } = useLaravelReactI18n();
     const [localOpen, setLocalOpen] = useState(false);
     const open = controlledOpen ?? localOpen;
     const setOpen = onOpenChange ?? setLocalOpen;
@@ -36,7 +35,7 @@ export function PnlEducationSection({
 
     return (
         <SectionCard
-            title={t('profile.pnl.title')}
+            title="Pendidikan di PNL"
             onEdit={editable && !locked ? () => setOpen(true) : undefined}
         >
             {pnl ? (
@@ -50,26 +49,19 @@ export function PnlEducationSection({
                     </span>
                     <div className="flex min-w-0 flex-col gap-0.5">
                         <p className="font-semibold text-ink">
-                            {t('profile.pnl.institution')}
+                            Politeknik Negeri Lhokseumawe
                         </p>
                         <p className="text-ink">
-                            {pnl.study_program} ·{' '}
-                            {t(`enums.study_level.${pnl.level}`)}
+                            {pnl.study_program} · {studyLevelLabels[pnl.level]}
                         </p>
+                        <p className="text-sm text-body">Jurusan {pnl.major}</p>
                         <p className="text-sm text-body">
-                            {t('profile.pnl.major_line', { major: pnl.major })}
-                        </p>
-                        <p className="text-sm text-body">
-                            {t('profile.pnl.years', {
-                                entry: String(pnl.entry_year),
-                                graduation: String(pnl.graduation_year),
-                            })}
+                            {String(pnl.entry_year)} –{' '}
+                            {String(pnl.graduation_year)}
                         </p>
                         {profile.nim && (
                             <p className="text-sm text-body">
-                                {t('profile.pnl.nim_line', {
-                                    nim: profile.nim,
-                                })}
+                                NIM {profile.nim}
                             </p>
                         )}
                     </div>
@@ -77,15 +69,15 @@ export function PnlEducationSection({
             ) : (
                 <EmptyState
                     icon={GraduationCap}
-                    title={t('profile.pnl.empty')}
-                    description={t('profile.pnl.empty_hint')}
+                    title="Pendidikan di PNL belum diisi."
+                    description="Data ini diperlukan untuk mengajukan verifikasi alumni."
                     action={
                         <Button
                             variant="outline"
                             size="sm"
                             onClick={() => setOpen(true)}
                         >
-                            {t('profile.pnl.add')}
+                            Lengkapi data
                         </Button>
                     }
                 />

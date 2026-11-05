@@ -76,7 +76,7 @@ class JobVacancyController extends Controller
 
         $job->save();
 
-        return to_route('admin.jobs.edit', $job)->with('success', __('admin.jobs.created'));
+        return to_route('admin.jobs.edit', $job)->with('success', 'Lowongan berhasil dibuat.');
     }
 
     public function edit(JobVacancy $jobVacancy): Response
@@ -125,14 +125,14 @@ class JobVacancyController extends Controller
             $this->images->delete($oldLogo);
         }
 
-        return back()->with('success', __('admin.jobs.updated'));
+        return back()->with('success', 'Lowongan berhasil diperbarui.');
     }
 
     public function destroy(JobVacancy $jobVacancy): RedirectResponse
     {
         $jobVacancy->delete();
 
-        return to_route('admin.jobs.index')->with('success', __('admin.jobs.deleted'));
+        return to_route('admin.jobs.index')->with('success', 'Lowongan berhasil dihapus.');
     }
 
     /**

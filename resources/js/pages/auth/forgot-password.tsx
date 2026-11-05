@@ -1,5 +1,4 @@
 import { Form, Head } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { Alert } from '@/components/site/alert';
 import { Button } from '@/components/site/button';
 import { Field } from '@/components/site/field';
@@ -9,11 +8,9 @@ import { login } from '@/routes';
 import { email } from '@/routes/password';
 
 export default function ForgotPassword({ status }: { status?: string }) {
-    const { t } = useLaravelReactI18n();
-
     return (
         <>
-            <Head title={t('auth.forgot.title')} />
+            <Head title="Lupa password" />
 
             {status && (
                 <Alert variant="success" className="mb-6">
@@ -24,11 +21,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
             <Form {...email.form()} className="grid gap-5">
                 {({ processing, errors }) => (
                     <>
-                        <Field
-                            id="email"
-                            label={t('auth.fields.email')}
-                            error={errors.email}
-                        >
+                        <Field id="email" label="Email" error={errors.email}>
                             <TextInput
                                 type="email"
                                 name="email"
@@ -44,12 +37,12 @@ export default function ForgotPassword({ status }: { status?: string }) {
                             className="w-full"
                             loading={processing}
                         >
-                            {t('auth.forgot.submit')}
+                            Kirim tautan reset password
                         </Button>
 
                         <p className="text-center text-sm text-body">
-                            {t('auth.forgot.back')}{' '}
-                            <TextLink href={login()}>{t('nav.login')}</TextLink>
+                            Ingat password Anda?{' '}
+                            <TextLink href={login()}>Masuk</TextLink>
                         </p>
                     </>
                 )}
@@ -59,6 +52,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
 }
 
 ForgotPassword.layout = {
-    title: 'auth.forgot.title',
-    description: 'auth.forgot.description',
+    title: 'Lupa password',
+    description:
+        'Masukkan email akun Anda. Kami akan mengirim tautan untuk membuat password baru.',
 };

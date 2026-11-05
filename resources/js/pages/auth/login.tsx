@@ -1,5 +1,4 @@
 import { Form, Head } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { Alert } from '@/components/site/alert';
 import { Button } from '@/components/site/button';
 import { Checkbox } from '@/components/site/checkbox';
@@ -17,11 +16,9 @@ type Props = {
 };
 
 export default function Login({ status, canResetPassword }: Props) {
-    const { t } = useLaravelReactI18n();
-
     return (
         <>
-            <Head title={t('auth.login.title')} />
+            <Head title="Masuk ke akun Anda" />
 
             {status && (
                 <Alert variant="success" className="mb-6">
@@ -36,11 +33,7 @@ export default function Login({ status, canResetPassword }: Props) {
             >
                 {({ processing, errors }) => (
                     <>
-                        <Field
-                            id="email"
-                            label={t('auth.fields.email')}
-                            error={errors.email}
-                        >
+                        <Field id="email" label="Email" error={errors.email}>
                             <TextInput
                                 type="email"
                                 name="email"
@@ -53,7 +46,7 @@ export default function Login({ status, canResetPassword }: Props) {
 
                         <Field
                             id="password"
-                            label={t('auth.fields.password')}
+                            label="Password"
                             error={errors.password}
                             labelAction={
                                 canResetPassword && (
@@ -61,7 +54,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                         href={request()}
                                         className="text-sm"
                                     >
-                                        {t('auth.login.forgot')}
+                                        Lupa password?
                                     </TextLink>
                                 )
                             }
@@ -76,7 +69,7 @@ export default function Login({ status, canResetPassword }: Props) {
                         <Checkbox
                             id="remember"
                             name="remember"
-                            label={t('auth.login.remember')}
+                            label="Ingat saya"
                         />
 
                         <Button
@@ -84,14 +77,12 @@ export default function Login({ status, canResetPassword }: Props) {
                             className="w-full"
                             loading={processing}
                         >
-                            {t('auth.login.submit')}
+                            Masuk
                         </Button>
 
                         <p className="text-center text-sm text-body">
-                            {t('auth.login.no_account')}{' '}
-                            <TextLink href={register()}>
-                                {t('nav.register')}
-                            </TextLink>
+                            Belum punya akun?{' '}
+                            <TextLink href={register()}>Daftar</TextLink>
                         </p>
                     </>
                 )}
@@ -101,6 +92,6 @@ export default function Login({ status, canResetPassword }: Props) {
 }
 
 Login.layout = {
-    title: 'auth.login.title',
-    description: 'auth.login.description',
+    title: 'Masuk ke akun Anda',
+    description: 'Masukkan email dan password yang Anda daftarkan.',
 };

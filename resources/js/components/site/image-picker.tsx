@@ -1,4 +1,3 @@
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { ImagePlus } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { Area } from 'react-easy-crop';
@@ -37,7 +36,6 @@ export function ImagePicker({
     disabled,
     className,
 }: ImagePickerProps) {
-    const { t } = useLaravelReactI18n();
     const fallbackId = useId();
     const fieldProps = useFieldControlProps({ id });
     const inputId = fieldProps.id ?? fallbackId;
@@ -158,9 +156,7 @@ export function ImagePicker({
                     disabled={disabled}
                     onClick={() => inputRef.current?.click()}
                 >
-                    {shown
-                        ? t('components.image_picker.change')
-                        : t('components.image_picker.choose')}
+                    {shown ? 'Ganti gambar' : 'Pilih gambar'}
                 </Button>
                 {shown && (
                     <Button
@@ -169,7 +165,7 @@ export function ImagePicker({
                         disabled={disabled}
                         onClick={remove}
                     >
-                        {t('components.image_picker.remove')}
+                        Hapus
                     </Button>
                 )}
             </div>
@@ -177,16 +173,16 @@ export function ImagePicker({
             <Modal
                 open={source !== null}
                 onOpenChange={(open) => !open && setSource(null)}
-                title={t('components.image_picker.crop_title')}
+                title="Sesuaikan gambar"
                 footer={
                     <>
                         <ModalClose asChild>
                             <Button variant="outline" disabled={busy}>
-                                {t('common.cancel')}
+                                Batal
                             </Button>
                         </ModalClose>
                         <Button onClick={apply} loading={busy}>
-                            {t('components.image_picker.apply')}
+                            Gunakan gambar
                         </Button>
                     </>
                 }
@@ -196,7 +192,7 @@ export function ImagePicker({
                         image={source.url}
                         aspect={aspect}
                         round={shape === 'round'}
-                        zoomLabel={t('components.image_picker.zoom')}
+                        zoomLabel="Perbesar"
                         onAreaChange={setArea}
                     />
                 )}

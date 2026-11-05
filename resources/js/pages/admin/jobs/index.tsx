@@ -1,6 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
 import type { ColumnDef } from '@tanstack/react-table';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { ExternalLink, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { ConfirmDialog } from '@/components/admin/confirm-dialog';
@@ -43,13 +42,12 @@ type Props = {
 const ALL = 'all';
 
 export default function JobsIndex({ jobs, filters }: Props) {
-    const { t } = useLaravelReactI18n();
     const [deleting, setDeleting] = useState<JobRow | null>(null);
 
     const columns: ColumnDef<JobRow>[] = [
         {
             accessorKey: 'title',
-            header: t('admin.jobs.fields.title'),
+            header: 'Posisi',
             meta: { className: 'whitespace-normal' },
             cell: ({ row }) => (
                 <div className="flex flex-col gap-0.5">
@@ -67,23 +65,23 @@ export default function JobsIndex({ jobs, filters }: Props) {
         },
         {
             accessorKey: 'deadline',
-            header: t('admin.jobs.fields.deadline'),
+            header: 'Batas waktu',
             meta: { className: 'hidden md:table-cell' },
             cell: ({ row }) =>
                 row.original.deadline
                     ? formatDate(row.original.deadline)
-                    : t('admin.jobs.no_deadline'),
+                    : 'Tanpa batas waktu',
         },
         {
             accessorKey: 'status',
-            header: t('admin.jobs.fields.status'),
+            header: 'Status',
             cell: ({ row }) =>
                 row.original.status === 'published' && !row.original.is_open ? (
                     <Badge
                         variant="outline"
                         className="border-ink/20 bg-ink/5 text-ink"
                     >
-                        {t('admin.jobs.expired')}
+                        Kedaluwarsa
                     </Badge>
                 ) : (
                     <StatusBadge status={row.original.status} />
@@ -91,15 +89,13 @@ export default function JobsIndex({ jobs, filters }: Props) {
         },
         {
             id: 'actions',
-            header: () => (
-                <span className="sr-only">{t('admin.common.actions')}</span>
-            ),
+            header: () => <span className="sr-only">Aksi</span>,
             meta: { className: 'w-12 text-right' },
             cell: ({ row }) => (
                 <DataTableRowActions
                     actions={[
                         {
-                            label: t('admin.common.edit'),
+                            label: 'Ubah',
                             icon: Pencil,
                             onSelect: () =>
                                 router.visit(
@@ -109,7 +105,7 @@ export default function JobsIndex({ jobs, filters }: Props) {
                         ...(row.original.status !== 'draft'
                             ? [
                                   {
-                                      label: t('admin.jobs.view_public'),
+                                      label: 'Lihat di situs',
                                       icon: ExternalLink,
                                       onSelect: () =>
                                           window.open(
@@ -120,7 +116,7 @@ export default function JobsIndex({ jobs, filters }: Props) {
                               ]
                             : []),
                         {
-                            label: t('admin.common.delete'),
+                            label: 'Hapus',
                             icon: Trash2,
                             destructive: true,
                             onSelect: () => setDeleting(row.original),
@@ -133,15 +129,15 @@ export default function JobsIndex({ jobs, filters }: Props) {
 
     return (
         <>
-            <Head title={t('admin.jobs.title')} />
+            <Head title="Lowongan" />
             <PageHeader
-                title={t('admin.jobs.title')}
-                description={t('admin.jobs.description')}
+                title="Lowongan"
+                description="Lowongan yang melewati batas waktu otomatis ditutup."
                 actions={
                     <Button className="h-11 md:h-9" asChild>
                         <Link href={admin.jobs.create.url()}>
                             <Plus />
-                            {t('admin.jobs.add')}
+                            Tambah Lowongan
                         </Link>
                     </Button>
                 }
@@ -151,7 +147,7 @@ export default function JobsIndex({ jobs, filters }: Props) {
                 columns={columns}
                 data={jobs}
                 filters={filters}
-                searchPlaceholder={t('admin.jobs.search')}
+                searchPlaceholder="Cari posisi atau perusahaan..."
                 toolbar={
                     <>
                         <Select
@@ -164,23 +160,19 @@ export default function JobsIndex({ jobs, filters }: Props) {
                         >
                             <SelectTrigger
                                 className="h-11 w-full md:h-9 md:w-44"
-                                aria-label={t('admin.jobs.fields.status')}
+                                aria-label="Status"
                             >
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem value={ALL}>
-                                    {t('admin.jobs.all_statuses')}
+                                    Semua status
                                 </SelectItem>
                                 <SelectItem value="published">
-                                    {t('admin.status.published')}
+                                    Terbit
                                 </SelectItem>
-                                <SelectItem value="draft">
-                                    {t('admin.status.draft')}
-                                </SelectItem>
-                                <SelectItem value="closed">
-                                    {t('admin.status.closed')}
-                                </SelectItem>
+                                <SelectItem value="draft">Draf</SelectItem>
+                                <SelectItem value="closed">Ditutup</SelectItem>
                             </SelectContent>
                         </Select>
                     </>
@@ -190,9 +182,9 @@ export default function JobsIndex({ jobs, filters }: Props) {
             <ConfirmDialog
                 open={deleting !== null}
                 onOpenChange={(isOpen) => !isOpen && setDeleting(null)}
-                title={t('admin.common.delete_confirm_title')}
-                description={t('admin.common.delete_confirm_description')}
-                confirmLabel={t('admin.common.delete')}
+                title="Hapus data ini?"
+                description="Data yang dihapus tidak dapat dikembalikan."
+                confirmLabel="Hapus"
                 destructive
                 onConfirm={() => {
                     if (deleting) {
@@ -208,5 +200,5 @@ export default function JobsIndex({ jobs, filters }: Props) {
 }
 
 JobsIndex.layout = {
-    breadcrumbs: [{ title: 'admin.jobs.title' }],
+    breadcrumbs: [{ title: 'Lowongan' }],
 };

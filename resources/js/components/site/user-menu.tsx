@@ -1,5 +1,4 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import {
     ChevronDown,
     LogOut,
@@ -44,7 +43,6 @@ export function visibleAccountNav(user: AuthUser): AccountNavItem[] {
 
 /** Desktop avatar dropdown (Profil Saya, Permintaan Rekomendasi, Pengaturan, Admin Panel, Keluar). */
 export function UserMenu({ user }: { user: AuthUser }) {
-    const { t } = useLaravelReactI18n();
     const pending =
         usePage().props.auth.user?.has_pending_recommendations ?? false;
 
@@ -52,13 +50,13 @@ export function UserMenu({ user }: { user: AuthUser }) {
         <Dropdown modal={false}>
             <DropdownTrigger
                 className="inline-flex min-h-11 items-center gap-1.5 rounded-full p-1 pr-2 transition-colors hover:bg-surface"
-                aria-label={t('site.account_menu')}
+                aria-label="Menu akun"
             >
                 <span className="relative">
                     <Avatar src={user.avatar_url} name={user.name} size="sm" />
                     {pending && (
                         <IndicatorDot
-                            label={t('site.pending_recommendations')}
+                            label="Ada permintaan rekomendasi yang menunggu tanggapan Anda"
                             className="absolute top-0 right-0"
                         />
                     )}
@@ -89,13 +87,9 @@ export function UserMenu({ user }: { user: AuthUser }) {
                         <DropdownItem key={item.key} asChild>
                             <Link href={item.href}>
                                 <Icon strokeWidth={1.75} aria-hidden="true" />
-                                <span className="flex-1">{t(item.title)}</span>
+                                <span className="flex-1">{item.title}</span>
                                 {item.key === 'recommendations' && pending && (
-                                    <IndicatorDot
-                                        label={t(
-                                            'site.pending_recommendations',
-                                        )}
-                                    />
+                                    <IndicatorDot label="Ada permintaan rekomendasi yang menunggu tanggapan Anda" />
                                 )}
                             </Link>
                         </DropdownItem>
@@ -109,7 +103,7 @@ export function UserMenu({ user }: { user: AuthUser }) {
                         onClick={() => router.flushAll()}
                     >
                         <LogOut strokeWidth={1.75} aria-hidden="true" />
-                        {t('nav.logout')}
+                        Keluar
                     </Link>
                 </DropdownItem>
             </DropdownContent>

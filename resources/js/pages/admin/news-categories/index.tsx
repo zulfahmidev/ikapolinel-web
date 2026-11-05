@@ -1,6 +1,5 @@
 import { Head, router, useForm } from '@inertiajs/react';
 import type { ColumnDef } from '@tanstack/react-table';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
@@ -35,7 +34,6 @@ type Props = {
 };
 
 export default function NewsCategoriesIndex({ categories, filters }: Props) {
-    const { t } = useLaravelReactI18n();
     const [editing, setEditing] = useState<Category | 'new' | null>(null);
     const [deleting, setDeleting] = useState<Category | null>(null);
     const form = useForm({ name: '' });
@@ -63,7 +61,7 @@ export default function NewsCategoriesIndex({ categories, filters }: Props) {
     const columns: ColumnDef<Category>[] = [
         {
             accessorKey: 'name',
-            header: t('admin.news_categories.name'),
+            header: 'Nama kategori',
             cell: ({ row }) => (
                 <span className="font-medium text-ink">
                     {row.original.name}
@@ -72,30 +70,28 @@ export default function NewsCategoriesIndex({ categories, filters }: Props) {
         },
         {
             accessorKey: 'slug',
-            header: t('admin.news_categories.slug'),
+            header: 'Slug',
             meta: { className: 'hidden sm:table-cell font-mono text-xs' },
         },
         {
             accessorKey: 'news_count',
-            header: t('admin.news_categories.news_count'),
+            header: 'Jumlah berita',
             meta: { className: 'hidden md:table-cell' },
         },
         {
             id: 'actions',
-            header: () => (
-                <span className="sr-only">{t('admin.common.actions')}</span>
-            ),
+            header: () => <span className="sr-only">Aksi</span>,
             meta: { className: 'w-12 text-right' },
             cell: ({ row }) => (
                 <DataTableRowActions
                     actions={[
                         {
-                            label: t('admin.common.edit'),
+                            label: 'Ubah',
                             icon: Pencil,
                             onSelect: () => open(row.original),
                         },
                         {
-                            label: t('admin.common.delete'),
+                            label: 'Hapus',
                             icon: Trash2,
                             destructive: true,
                             onSelect: () => setDeleting(row.original),
@@ -108,14 +104,14 @@ export default function NewsCategoriesIndex({ categories, filters }: Props) {
 
     return (
         <>
-            <Head title={t('admin.news_categories.title')} />
+            <Head title="Kategori Berita" />
             <PageHeader
-                title={t('admin.news_categories.title')}
-                description={t('admin.news_categories.description')}
+                title="Kategori Berita"
+                description="Kategori dipakai untuk menyaring berita di situs."
                 actions={
                     <Button className="h-11 md:h-9" onClick={() => open('new')}>
                         <Plus />
-                        {t('admin.news_categories.add')}
+                        Tambah Kategori
                     </Button>
                 }
             />
@@ -124,7 +120,7 @@ export default function NewsCategoriesIndex({ categories, filters }: Props) {
                 columns={columns}
                 data={categories}
                 filters={filters}
-                searchPlaceholder={t('admin.news_categories.search')}
+                searchPlaceholder="Cari kategori..."
             />
 
             <Dialog
@@ -136,14 +132,12 @@ export default function NewsCategoriesIndex({ categories, filters }: Props) {
                         <DialogHeader>
                             <DialogTitle>
                                 {editing === 'new'
-                                    ? t('admin.news_categories.add')
-                                    : t('admin.news_categories.edit')}
+                                    ? 'Tambah Kategori'
+                                    : 'Ubah Kategori'}
                             </DialogTitle>
                         </DialogHeader>
                         <div className="grid gap-2">
-                            <Label htmlFor="category-name">
-                                {t('admin.news_categories.name')}
-                            </Label>
+                            <Label htmlFor="category-name">Nama kategori</Label>
                             <Input
                                 id="category-name"
                                 className="h-11 md:h-9"
@@ -163,14 +157,14 @@ export default function NewsCategoriesIndex({ categories, filters }: Props) {
                                 className="h-11 sm:h-9"
                                 onClick={() => setEditing(null)}
                             >
-                                {t('admin.common.cancel')}
+                                Batal
                             </Button>
                             <Button
                                 type="submit"
                                 className="h-11 sm:h-9"
                                 disabled={form.processing}
                             >
-                                {t('admin.common.save')}
+                                Simpan
                             </Button>
                         </DialogFooter>
                     </form>
@@ -180,9 +174,9 @@ export default function NewsCategoriesIndex({ categories, filters }: Props) {
             <ConfirmDialog
                 open={deleting !== null}
                 onOpenChange={(isOpen) => !isOpen && setDeleting(null)}
-                title={t('admin.common.delete_confirm_title')}
-                description={t('admin.news_categories.delete_description')}
-                confirmLabel={t('admin.common.delete')}
+                title="Hapus data ini?"
+                description="Berita dalam kategori ini tetap ada, tetapi menjadi tanpa kategori."
+                confirmLabel="Hapus"
                 destructive
                 onConfirm={() => {
                     if (deleting) {
@@ -201,5 +195,5 @@ export default function NewsCategoriesIndex({ categories, filters }: Props) {
 }
 
 NewsCategoriesIndex.layout = {
-    breadcrumbs: [{ title: 'admin.news_categories.title' }],
+    breadcrumbs: [{ title: 'Kategori Berita' }],
 };

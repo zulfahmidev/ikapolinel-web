@@ -1,5 +1,4 @@
 import { useForm } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { EditModal } from '@/components/profile/edit-modal';
 import { Field } from '@/components/site/field';
 import { ImagePicker } from '@/components/site/image-picker';
@@ -7,6 +6,7 @@ import { Select } from '@/components/site/select';
 import { TextInput } from '@/components/site/text-input';
 import { update as updateSection } from '@/routes/profile/sections';
 import type { ProfileData } from '@/types';
+import { genderLabels } from '@/lib/labels';
 
 type FormData = {
     name: string;
@@ -30,7 +30,6 @@ export function HeaderEditModal({
     open: boolean;
     onOpenChange: (open: boolean) => void;
 }) {
-    const { t } = useLaravelReactI18n();
     const form = useForm<FormData>({
         name: profile.name,
         headline: profile.headline ?? '',
@@ -66,15 +65,15 @@ export function HeaderEditModal({
         <EditModal
             open={open}
             onOpenChange={onOpenChange}
-            title={t('profile.header.edit_title')}
+            title="Edit profil"
             processing={form.processing}
             onSubmit={submit}
             size="lg"
         >
             <Field
                 id="profile-cover"
-                label={t('profile.fields.cover')}
-                hint={t('profile.header.cover_hint')}
+                label="Foto sampul"
+                hint="Rasio 4:1, JPG/PNG/WebP, maksimal 4 MB."
                 error={form.errors.cover}
             >
                 <ImagePicker
@@ -91,8 +90,8 @@ export function HeaderEditModal({
             </Field>
             <Field
                 id="profile-photo"
-                label={t('profile.fields.photo')}
-                hint={t('profile.header.photo_hint')}
+                label="Foto profil"
+                hint="Rasio 1:1, JPG/PNG/WebP, maksimal 2 MB. Foto yang jelas membantu perekomendasi mengenali Anda."
                 error={form.errors.photo}
             >
                 <ImagePicker
@@ -111,7 +110,7 @@ export function HeaderEditModal({
             </Field>
             <Field
                 id="profile-name"
-                label={t('profile.fields.name')}
+                label="Nama lengkap"
                 error={form.errors.name}
                 required
             >
@@ -125,8 +124,10 @@ export function HeaderEditModal({
             </Field>
             <Field
                 id="profile-headline"
-                label={t('profile.fields.headline')}
-                hint={t('profile.header.headline_hint')}
+                label="Headline"
+                hint={
+                    'Mis. "Site Engineer di PT Wijaya Karya". Maksimal 150 karakter.'
+                }
                 error={form.errors.headline}
             >
                 <TextInput
@@ -140,7 +141,7 @@ export function HeaderEditModal({
             <div className="grid gap-5 sm:grid-cols-2">
                 <Field
                     id="profile-city"
-                    label={t('profile.fields.city')}
+                    label="Kota domisili"
                     error={form.errors.city}
                 >
                     <TextInput
@@ -153,7 +154,7 @@ export function HeaderEditModal({
                 </Field>
                 <Field
                     id="profile-province"
-                    label={t('profile.fields.province')}
+                    label="Provinsi"
                     error={form.errors.province}
                 >
                     <TextInput
@@ -166,16 +167,16 @@ export function HeaderEditModal({
                 </Field>
                 <Field
                     id="profile-gender"
-                    label={t('profile.fields.gender')}
-                    hint={t('profile.private_hint')}
+                    label="Jenis kelamin"
+                    hint="Hanya terlihat oleh Anda dan admin."
                     error={form.errors.gender}
                 >
                     <Select
                         value={form.data.gender}
-                        placeholder={t('profile.header.gender_none')}
+                        placeholder="Tidak disebutkan"
                         options={['male', 'female'].map((value) => ({
                             value,
-                            label: t(`enums.gender.${value}`),
+                            label: genderLabels[value],
                         }))}
                         onChange={(event) =>
                             form.setData('gender', event.target.value)
@@ -184,8 +185,8 @@ export function HeaderEditModal({
                 </Field>
                 <Field
                     id="profile-birth-date"
-                    label={t('profile.fields.birth_date')}
-                    hint={t('profile.private_hint')}
+                    label="Tanggal lahir"
+                    hint="Hanya terlihat oleh Anda dan admin."
                     error={form.errors.birth_date}
                 >
                     <TextInput

@@ -1,19 +1,18 @@
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { CircleCheck, Circle } from 'lucide-react';
 import { Card } from '@/components/site/card';
 import { ProgressBar } from '@/components/site/progress-bar';
 import { cn } from '@/lib/utils';
 import type { ProfileCompletenessData } from '@/types';
 
-const ITEMS = [
-    'photo',
-    'headline',
-    'city',
-    'about',
-    'pnl_education',
-    'work_experience',
-    'skills',
-];
+const ITEMS: Record<string, string> = {
+    photo: 'Tambah foto profil',
+    headline: 'Tulis headline',
+    city: 'Isi kota domisili',
+    about: 'Tulis ringkasan diri',
+    pnl_education: 'Lengkapi pendidikan di PNL',
+    work_experience: 'Tambah pengalaman kerja',
+    skills: 'Tambah keahlian',
+};
 
 /** "Profil 60% lengkap" with the steps still to do. */
 export function ProfileCompleteness({
@@ -23,27 +22,21 @@ export function ProfileCompleteness({
     completeness: ProfileCompletenessData;
     className?: string;
 }) {
-    const { t } = useLaravelReactI18n();
-
     return (
         <Card className={cn('flex flex-col gap-4 p-5', className)}>
             <div className="flex items-baseline justify-between gap-2">
-                <h2 className="font-bold text-ink">
-                    {t('profile.completeness.title')}
-                </h2>
+                <h2 className="font-bold text-ink">Kelengkapan Profil</h2>
                 <span className="text-sm font-semibold text-ink tabular-nums">
                     {completeness.percent}%
                 </span>
             </div>
             <ProgressBar
                 value={completeness.percent}
-                label={t('profile.completeness.label', {
-                    percent: String(completeness.percent),
-                })}
+                label={`Profil ${String(completeness.percent)}% lengkap`}
             />
             {completeness.missing.length > 0 ? (
                 <ul className="flex flex-col gap-2 text-sm">
-                    {ITEMS.map((item) => {
+                    {Object.entries(ITEMS).map(([item, label]) => {
                         const done = !completeness.missing.includes(item);
                         const Icon = done ? CircleCheck : Circle;
 
@@ -65,22 +58,16 @@ export function ProfileCompleteness({
                                     strokeWidth={1.75}
                                     aria-hidden="true"
                                 />
-                                <span>
-                                    {t(`profile.completeness.items.${item}`)}
-                                </span>
+                                <span>{label}</span>
                                 <span className="sr-only">
-                                    {done
-                                        ? t('profile.completeness.done')
-                                        : t('profile.completeness.todo')}
+                                    {done ? '(sudah)' : '(belum)'}
                                 </span>
                             </li>
                         );
                     })}
                 </ul>
             ) : (
-                <p className="text-sm text-body">
-                    {t('profile.completeness.complete')}
-                </p>
+                <p className="text-sm text-body">Profil Anda sudah lengkap.</p>
             )}
         </Card>
     );

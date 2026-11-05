@@ -1,6 +1,5 @@
 import { Head, router, useForm } from '@inertiajs/react';
 import type { ColumnDef } from '@tanstack/react-table';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { Plus, ShieldOff } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
@@ -39,7 +38,6 @@ type Props = {
 };
 
 export default function AdminsIndex({ admins, filters }: Props) {
-    const { t } = useLaravelReactI18n();
     const [adding, setAdding] = useState(false);
     const [revoking, setRevoking] = useState<AdminRow | null>(null);
     const form = useForm({ email: '' });
@@ -58,7 +56,7 @@ export default function AdminsIndex({ admins, filters }: Props) {
     const columns: ColumnDef<AdminRow>[] = [
         {
             accessorKey: 'name',
-            header: t('admin.admins.name'),
+            header: 'Nama',
             cell: ({ row }) => (
                 <div className="min-w-0">
                     <p className="font-medium text-ink">{row.original.name}</p>
@@ -70,7 +68,7 @@ export default function AdminsIndex({ admins, filters }: Props) {
         },
         {
             id: 'role',
-            header: t('admin.admins.role'),
+            header: 'Peran',
             cell: ({ row }) => (
                 <StatusBadge
                     status={
@@ -81,7 +79,7 @@ export default function AdminsIndex({ admins, filters }: Props) {
         },
         {
             accessorKey: 'granted_at',
-            header: t('admin.admins.granted_at'),
+            header: 'Sejak',
             meta: { className: 'hidden md:table-cell' },
             cell: ({ row }) =>
                 row.original.granted_at
@@ -93,16 +91,14 @@ export default function AdminsIndex({ admins, filters }: Props) {
         },
         {
             id: 'actions',
-            header: () => (
-                <span className="sr-only">{t('admin.common.actions')}</span>
-            ),
+            header: () => <span className="sr-only">Aksi</span>,
             meta: { className: 'w-12 text-right' },
             cell: ({ row }) =>
                 row.original.is_super_admin ? null : (
                     <DataTableRowActions
                         actions={[
                             {
-                                label: t('admin.admins.revoke'),
+                                label: 'Cabut admin',
                                 icon: ShieldOff,
                                 destructive: true,
                                 onSelect: () => setRevoking(row.original),
@@ -115,17 +111,17 @@ export default function AdminsIndex({ admins, filters }: Props) {
 
     return (
         <>
-            <Head title={t('admin.admins.title')} />
+            <Head title="Kelola Admin" />
             <PageHeader
-                title={t('admin.admins.title')}
-                description={t('admin.admins.description')}
+                title="Kelola Admin"
+                description="Admin dapat mengelola konten, master data, pengaturan, dan verifikasi alumni."
                 actions={
                     <Button
                         className="h-11 md:h-9"
                         onClick={() => setAdding(true)}
                     >
                         <Plus />
-                        {t('admin.admins.add')}
+                        Tambah Admin
                     </Button>
                 }
             />
@@ -134,7 +130,7 @@ export default function AdminsIndex({ admins, filters }: Props) {
                 columns={columns}
                 data={admins}
                 filters={filters}
-                searchPlaceholder={t('admin.admins.search')}
+                searchPlaceholder="Cari nama atau email..."
             />
 
             <Dialog
@@ -150,15 +146,14 @@ export default function AdminsIndex({ admins, filters }: Props) {
                 <DialogContent>
                     <form onSubmit={submit} className="flex flex-col gap-4">
                         <DialogHeader>
-                            <DialogTitle>{t('admin.admins.add')}</DialogTitle>
+                            <DialogTitle>Tambah Admin</DialogTitle>
                             <DialogDescription>
-                                {t('admin.admins.add_description')}
+                                Masukkan email akun yang sudah registrasi dan
+                                memverifikasi emailnya.
                             </DialogDescription>
                         </DialogHeader>
                         <div className="grid gap-2">
-                            <Label htmlFor="admin-email">
-                                {t('admin.admins.email')}
-                            </Label>
+                            <Label htmlFor="admin-email">Email</Label>
                             <Input
                                 id="admin-email"
                                 type="email"
@@ -180,14 +175,14 @@ export default function AdminsIndex({ admins, filters }: Props) {
                                 className="h-11 sm:h-9"
                                 onClick={() => setAdding(false)}
                             >
-                                {t('admin.common.cancel')}
+                                Batal
                             </Button>
                             <Button
                                 type="submit"
                                 className="h-11 sm:h-9"
                                 disabled={form.processing}
                             >
-                                {t('admin.admins.add')}
+                                Tambah Admin
                             </Button>
                         </DialogFooter>
                     </form>
@@ -197,11 +192,9 @@ export default function AdminsIndex({ admins, filters }: Props) {
             <ConfirmDialog
                 open={revoking !== null}
                 onOpenChange={(open) => !open && setRevoking(null)}
-                title={t('admin.admins.revoke_title')}
-                description={t('admin.admins.revoke_description', {
-                    name: revoking?.name ?? '',
-                })}
-                confirmLabel={t('admin.admins.revoke')}
+                title="Cabut akses admin?"
+                description={`${revoking?.name ?? ''} akan kembali menjadi pengguna biasa. Profil dan status alumninya tidak berubah.`}
+                confirmLabel="Cabut admin"
                 destructive
                 onConfirm={() => {
                     if (revoking) {
@@ -217,5 +210,5 @@ export default function AdminsIndex({ admins, filters }: Props) {
 }
 
 AdminsIndex.layout = {
-    breadcrumbs: [{ title: 'admin.admins.title' }],
+    breadcrumbs: [{ title: 'Kelola Admin' }],
 };

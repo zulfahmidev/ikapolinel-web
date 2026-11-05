@@ -1,6 +1,5 @@
 import { Head, router, useForm } from '@inertiajs/react';
 import type { ColumnDef } from '@tanstack/react-table';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
@@ -35,7 +34,6 @@ type Props = {
 };
 
 export default function MajorsIndex({ majors, filters }: Props) {
-    const { t } = useLaravelReactI18n();
     const [editing, setEditing] = useState<Major | 'new' | null>(null);
     const [deleting, setDeleting] = useState<Major | null>(null);
     const form = useForm({ name: '', code: '' });
@@ -67,7 +65,7 @@ export default function MajorsIndex({ majors, filters }: Props) {
     const columns: ColumnDef<Major>[] = [
         {
             accessorKey: 'name',
-            header: t('admin.majors.name'),
+            header: 'Nama jurusan',
             cell: ({ row }) => (
                 <span className="font-medium text-ink">
                     {row.original.name}
@@ -76,31 +74,29 @@ export default function MajorsIndex({ majors, filters }: Props) {
         },
         {
             accessorKey: 'code',
-            header: t('admin.majors.code'),
+            header: 'Kode',
             meta: { className: 'hidden sm:table-cell' },
             cell: ({ row }) => row.original.code ?? '—',
         },
         {
             accessorKey: 'study_programs_count',
-            header: t('admin.majors.study_programs_count'),
+            header: 'Jumlah prodi',
             meta: { className: 'hidden md:table-cell' },
         },
         {
             id: 'actions',
-            header: () => (
-                <span className="sr-only">{t('admin.common.actions')}</span>
-            ),
+            header: () => <span className="sr-only">Aksi</span>,
             meta: { className: 'w-12 text-right' },
             cell: ({ row }) => (
                 <DataTableRowActions
                     actions={[
                         {
-                            label: t('admin.common.edit'),
+                            label: 'Ubah',
                             icon: Pencil,
                             onSelect: () => open(row.original),
                         },
                         {
-                            label: t('admin.common.delete'),
+                            label: 'Hapus',
                             icon: Trash2,
                             destructive: true,
                             onSelect: () => setDeleting(row.original),
@@ -113,14 +109,14 @@ export default function MajorsIndex({ majors, filters }: Props) {
 
     return (
         <>
-            <Head title={t('admin.majors.title')} />
+            <Head title="Jurusan" />
             <PageHeader
-                title={t('admin.majors.title')}
-                description={t('admin.majors.description')}
+                title="Jurusan"
+                description="Daftar jurusan di Politeknik Negeri Lhokseumawe."
                 actions={
                     <Button className="h-11 md:h-9" onClick={() => open('new')}>
                         <Plus />
-                        {t('admin.majors.add')}
+                        Tambah Jurusan
                     </Button>
                 }
             />
@@ -129,7 +125,7 @@ export default function MajorsIndex({ majors, filters }: Props) {
                 columns={columns}
                 data={majors}
                 filters={filters}
-                searchPlaceholder={t('admin.majors.search')}
+                searchPlaceholder="Cari jurusan..."
             />
 
             <Dialog
@@ -141,14 +137,12 @@ export default function MajorsIndex({ majors, filters }: Props) {
                         <DialogHeader>
                             <DialogTitle>
                                 {editing === 'new'
-                                    ? t('admin.majors.add')
-                                    : t('admin.majors.edit')}
+                                    ? 'Tambah Jurusan'
+                                    : 'Ubah Jurusan'}
                             </DialogTitle>
                         </DialogHeader>
                         <div className="grid gap-2">
-                            <Label htmlFor="major-name">
-                                {t('admin.majors.name')}
-                            </Label>
+                            <Label htmlFor="major-name">Nama jurusan</Label>
                             <Input
                                 id="major-name"
                                 className="h-11 md:h-9"
@@ -162,9 +156,7 @@ export default function MajorsIndex({ majors, filters }: Props) {
                             <InputError message={form.errors.name} />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="major-code">
-                                {t('admin.majors.code')}
-                            </Label>
+                            <Label htmlFor="major-code">Kode</Label>
                             <Input
                                 id="major-code"
                                 className="h-11 w-40 md:h-9"
@@ -183,14 +175,14 @@ export default function MajorsIndex({ majors, filters }: Props) {
                                 className="h-11 sm:h-9"
                                 onClick={() => setEditing(null)}
                             >
-                                {t('admin.common.cancel')}
+                                Batal
                             </Button>
                             <Button
                                 type="submit"
                                 className="h-11 sm:h-9"
                                 disabled={form.processing}
                             >
-                                {t('admin.common.save')}
+                                Simpan
                             </Button>
                         </DialogFooter>
                     </form>
@@ -200,9 +192,9 @@ export default function MajorsIndex({ majors, filters }: Props) {
             <ConfirmDialog
                 open={deleting !== null}
                 onOpenChange={(isOpen) => !isOpen && setDeleting(null)}
-                title={t('admin.common.delete_confirm_title')}
-                description={t('admin.common.delete_confirm_description')}
-                confirmLabel={t('admin.common.delete')}
+                title="Hapus data ini?"
+                description="Data yang dihapus tidak dapat dikembalikan."
+                confirmLabel="Hapus"
                 destructive
                 onConfirm={() => {
                     if (deleting) {
@@ -218,5 +210,5 @@ export default function MajorsIndex({ majors, filters }: Props) {
 }
 
 MajorsIndex.layout = {
-    breadcrumbs: [{ title: 'admin.majors.title' }],
+    breadcrumbs: [{ title: 'Jurusan' }],
 };

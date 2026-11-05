@@ -1,5 +1,4 @@
 import { router } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { BadgeCheck, Ban, XCircle } from 'lucide-react';
 import { useState } from 'react';
 import { ConfirmDialog } from '@/components/admin/confirm-dialog';
@@ -13,6 +12,30 @@ export type AlumniActionFlags = {
 };
 
 type Action = 'verify' | 'reject' | 'revoke';
+
+const dialog: Record<
+    Action,
+    { title: string; description: (name: string) => string; confirm: string }
+> = {
+    verify: {
+        title: 'Verifikasi sebagai alumni?',
+        description: (name) =>
+            `${name} akan menjadi alumni terverifikasi. Permintaan rekomendasi yang belum direspons dibatalkan.`,
+        confirm: 'Verifikasi',
+    },
+    reject: {
+        title: 'Tolak pengajuan?',
+        description: (name) =>
+            `Pengajuan ${name} ditolak dan permintaan yang belum direspons dibatalkan. Pengguna dapat mengajukan ulang.`,
+        confirm: 'Tolak',
+    },
+    revoke: {
+        title: 'Cabut status alumni?',
+        description: (name) =>
+            `${name} tidak lagi menjadi alumni terverifikasi. Permintaan rekomendasi yang menunggu jawabannya dibatalkan.`,
+        confirm: 'Cabut status alumni',
+    },
+};
 
 /**
  * Manual verification buttons (Verifikasi / Tolak / Cabut), each confirmed
@@ -29,7 +52,6 @@ export function AlumniActions({
     actions: AlumniActionFlags;
     onDone?: () => void;
 }) {
-    const { t } = useLaravelReactI18n();
     const [action, setAction] = useState<Action | null>(null);
     const [processing, setProcessing] = useState(false);
 
@@ -71,7 +93,7 @@ export function AlumniActions({
                     onClick={() => setAction('verify')}
                 >
                     <BadgeCheck />
-                    {t('admin.alumni.verify')}
+                    Verifikasi
                 </Button>
             )}
             {actions.can_reject && (
@@ -81,7 +103,7 @@ export function AlumniActions({
                     onClick={() => setAction('reject')}
                 >
                     <XCircle />
-                    {t('admin.alumni.reject')}
+                    Tolak
                 </Button>
             )}
             {actions.can_revoke && (
@@ -91,21 +113,17 @@ export function AlumniActions({
                     onClick={() => setAction('revoke')}
                 >
                     <Ban />
-                    {t('admin.alumni.revoke')}
+                    Cabut status alumni
                 </Button>
             )}
             <ConfirmDialog
                 open={action !== null}
                 onOpenChange={(open) => !open && setAction(null)}
-                title={action ? t(`admin.alumni.${action}_title`) : ''}
+                title={action ? dialog[action].title : ''}
                 description={
-                    action
-                        ? t(`admin.alumni.${action}_description`, {
-                              name: userName,
-                          })
-                        : undefined
+                    action ? dialog[action].description(userName) : undefined
                 }
-                confirmLabel={action ? t(`admin.alumni.${action}`) : ''}
+                confirmLabel={action ? dialog[action].confirm : ''}
                 destructive={action === 'revoke' || action === 'reject'}
                 processing={processing}
                 onConfirm={run}

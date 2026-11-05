@@ -81,7 +81,7 @@ class CommunityController extends Controller
 
         $community->save();
 
-        return to_route('admin.communities.edit', $community)->with('success', __('admin.communities.created'));
+        return to_route('admin.communities.edit', $community)->with('success', 'Komunitas berhasil dibuat.');
     }
 
     public function edit(Community $community): Response
@@ -131,7 +131,7 @@ class CommunityController extends Controller
             }
         }
 
-        return back()->with('success', __('admin.communities.updated'));
+        return back()->with('success', 'Komunitas berhasil diperbarui.');
     }
 
     /**
@@ -141,7 +141,7 @@ class CommunityController extends Controller
     {
         $community->delete();
 
-        return to_route('admin.communities.index')->with('success', __('admin.communities.deleted'));
+        return to_route('admin.communities.index')->with('success', 'Komunitas berhasil dihapus.');
     }
 
     /**

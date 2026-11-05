@@ -1,5 +1,4 @@
 import { Link } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { ArrowLeft, Eye, Pencil } from 'lucide-react';
 import { useState } from 'react';
 import { PendingRecommendationsPreview } from '@/components/alumni/pending-recommendations-preview';
@@ -64,7 +63,6 @@ export default function MyProfile({
     pendingRecommendations,
     pendingRecommendationsCount,
 }: Props) {
-    const { t } = useLaravelReactI18n();
     const [editingHeader, setEditingHeader] = useState(false);
     const [editingPnl, setEditingPnl] = useState(false);
     const previewing = viewAs === 'alumni';
@@ -72,23 +70,24 @@ export default function MyProfile({
 
     return (
         <>
-            <SeoHead title={t('profile.title')} noindex />
+            <SeoHead title="Profil Saya" noindex />
             <Container className="py-6 md:py-10">
                 {previewing && (
                     <Alert
                         variant="info"
                         className="mb-6"
-                        title={t('profile.view_as.banner_title')}
+                        title="Mode pratinjau"
                         action={
                             <Button asChild variant="dark" size="sm">
                                 <Link href={profileShow()}>
                                     <ArrowLeft aria-hidden="true" />
-                                    {t('profile.view_as.back')}
+                                    Kembali ke profil saya
                                 </Link>
                             </Button>
                         }
                     >
-                        {t('profile.view_as.banner')}
+                        Anda melihat profil seperti dilihat alumni lain. Data
+                        privat disembunyikan.
                     </Alert>
                 )}
 
@@ -104,7 +103,7 @@ export default function MyProfile({
                                         onClick={() => setEditingHeader(true)}
                                     >
                                         <Pencil aria-hidden="true" />
-                                        {t('profile.edit')}
+                                        Edit profil
                                     </Button>
                                 ) : undefined
                             }
@@ -168,7 +167,7 @@ export default function MyProfile({
                             <Button asChild variant="outline">
                                 <Link href={profileShow()}>
                                     <Eye aria-hidden="true" />
-                                    {t('profile.view_as.back')}
+                                    Kembali ke profil saya
                                 </Link>
                             </Button>
                         )}

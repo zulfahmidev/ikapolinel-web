@@ -1,4 +1,3 @@
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { Chip } from '@/components/site/chip';
@@ -25,7 +24,6 @@ export function TagInput({
     disabled,
     className,
 }: TagInputProps) {
-    const { t } = useLaravelReactI18n();
     const fieldProps = useFieldControlProps({ id });
     const inputRef = useRef<HTMLInputElement>(null);
     const [text, setText] = useState('');
@@ -71,9 +69,7 @@ export function TagInput({
                 {value.map((tag) => (
                     <Chip
                         key={tag}
-                        removeLabel={t('components.chip.remove', {
-                            label: tag,
-                        })}
+                        removeLabel={`Hapus ${tag}`}
                         onRemove={() =>
                             onChange(value.filter((item) => item !== tag))
                         }
@@ -95,10 +91,7 @@ export function TagInput({
                 />
             </div>
             <p className="mt-1 text-right text-sm text-body" aria-live="polite">
-                {t('components.tag_input.count', {
-                    count: String(value.length),
-                    max: String(max),
-                })}
+                {String(value.length)}/{String(max)}
             </p>
         </div>
     );

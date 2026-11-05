@@ -1,5 +1,4 @@
 import { Link } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { cn } from '@/lib/utils';
 import { home } from '@/routes';
 
@@ -11,8 +10,6 @@ type SiteLogoProps = {
 
 /** PNL emblem + "IKATAN ALUMNI" (large) / "POLITEKNIK NEGERI LHOKSEUMAWE" (small). */
 export function SiteLogo({ inverted = false, className }: SiteLogoProps) {
-    const { t } = useLaravelReactI18n();
-
     return (
         <Link
             href={home()}
@@ -20,7 +17,7 @@ export function SiteLogo({ inverted = false, className }: SiteLogoProps) {
                 'inline-flex min-h-11 min-w-0 shrink-0 items-center gap-2.5 rounded-lg',
                 className,
             )}
-            aria-label={t('app.home_link')}
+            aria-label="Ikatan Alumni Politeknik Negeri Lhokseumawe — ke beranda"
         >
             <LogoMark className="size-10 md:size-11" />
             <span
@@ -33,7 +30,7 @@ export function SiteLogo({ inverted = false, className }: SiteLogoProps) {
                         inverted ? 'text-background' : 'text-ink',
                     )}
                 >
-                    {t('app.logo_title')}
+                    Ikatan Alumni
                 </span>
                 <span
                     className={cn(
@@ -41,7 +38,7 @@ export function SiteLogo({ inverted = false, className }: SiteLogoProps) {
                         inverted ? 'text-surface' : 'text-body',
                     )}
                 >
-                    {t('app.logo_subtitle')}
+                    Politeknik Negeri Lhokseumawe
                 </span>
             </span>
         </Link>

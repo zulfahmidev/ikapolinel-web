@@ -61,17 +61,17 @@ class CommunityRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'name' => __('admin.communities.fields.name'),
-            'slug' => __('admin.communities.fields.slug'),
-            'community_category_id' => __('admin.communities.fields.category'),
-            'summary' => __('admin.communities.fields.summary'),
-            'content' => __('admin.communities.fields.content'),
-            'contact_email' => __('admin.communities.fields.contact_email'),
-            'contact_phone' => __('admin.communities.fields.contact_phone'),
-            'social_links' => __('admin.communities.fields.social_links'),
-            'social_links.*' => __('admin.communities.fields.social_link'),
-            'profile_photo' => __('admin.communities.fields.profile_photo'),
-            'cover' => __('admin.communities.fields.cover'),
+            'name' => 'Nama komunitas',
+            'slug' => 'Slug',
+            'community_category_id' => 'Kategori',
+            'summary' => 'Deskripsi singkat',
+            'content' => 'Konten profil',
+            'contact_email' => 'Email kontak',
+            'contact_phone' => 'Telepon kontak',
+            'social_links' => 'Media sosial',
+            'social_links.*' => 'Tautan media sosial',
+            'profile_photo' => 'Foto profil',
+            'cover' => 'Gambar sampul',
         ];
     }
 

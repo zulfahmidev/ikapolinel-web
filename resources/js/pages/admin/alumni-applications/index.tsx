@@ -1,6 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
 import type { ColumnDef } from '@tanstack/react-table';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
@@ -22,6 +21,7 @@ import { useInitials } from '@/hooks/use-initials';
 import { formatDate } from '@/lib/utils';
 import admin from '@/routes/admin';
 import type { Paginated } from '@/types';
+import { studyLevelLabels } from '@/lib/labels';
 
 type Application = {
     id: number;
@@ -64,7 +64,6 @@ export default function AlumniApplicationsIndex({
     applications,
     filters,
 }: Props) {
-    const { t } = useLaravelReactI18n();
     const getInitials = useInitials();
     const [selectedId, setSelectedId] = useState<number | null>(null);
     const selected =
@@ -77,16 +76,14 @@ export default function AlumniApplicationsIndex({
                 className="gap-1 border-destructive/30 bg-destructive/10 text-destructive"
             >
                 <TriangleAlert className="size-3" />
-                {t('admin.alumni.nim_duplicate', {
-                    count: String(app.nim_duplicates),
-                })}
+                NIM sama dengan {String(app.nim_duplicates)} alumni lain
             </Badge>
         );
 
     const columns: ColumnDef<Application>[] = [
         {
             id: 'applicant',
-            header: t('admin.alumni.applicant'),
+            header: 'Pemohon',
             meta: { className: 'whitespace-normal' },
             cell: ({ row }) => (
                 <div className="flex items-center gap-3">
@@ -117,7 +114,7 @@ export default function AlumniApplicationsIndex({
         },
         {
             id: 'program',
-            header: t('admin.users.study_program'),
+            header: 'Prodi & angkatan',
             meta: { className: 'hidden lg:table-cell whitespace-normal' },
             cell: ({ row }) => (
                 <div className="flex flex-col gap-1">
@@ -131,14 +128,14 @@ export default function AlumniApplicationsIndex({
         },
         {
             id: 'progress',
-            header: t('admin.alumni.progress'),
+            header: 'Rekomendasi',
             meta: { className: 'whitespace-nowrap' },
             cell: ({ row }) =>
                 `${row.original.approved_count}/${row.original.required}`,
         },
         {
             accessorKey: 'submitted_at',
-            header: t('admin.users.submitted_at'),
+            header: 'Diajukan',
             meta: { className: 'hidden md:table-cell whitespace-nowrap' },
             cell: ({ row }) => formatDate(row.original.submitted_at),
         },
@@ -146,16 +143,16 @@ export default function AlumniApplicationsIndex({
 
     return (
         <>
-            <Head title={t('admin.alumni.title')} />
+            <Head title="Pengajuan Alumni" />
             <PageHeader
-                title={t('admin.alumni.title')}
-                description={t('admin.alumni.description')}
+                title="Pengajuan Alumni"
+                description="Pengajuan verifikasi yang sedang menunggu rekomendasi. Klik baris untuk melihat riwayatnya."
             />
             <DataTable
                 columns={columns}
                 data={applications}
                 filters={filters}
-                searchPlaceholder={t('admin.users.search')}
+                searchPlaceholder="Cari nama, email, atau username..."
                 onRowClick={(row) => setSelectedId(row.id)}
             />
 
@@ -184,52 +181,33 @@ export default function AlumniApplicationsIndex({
                                     onDone={() => setSelectedId(null)}
                                 />
                                 <dl className="grid gap-3 sm:grid-cols-2">
-                                    <Detail
-                                        label={t('profile.fields.major_id')}
-                                    >
+                                    <Detail label="Jurusan">
                                         {selected.major}
                                     </Detail>
-                                    <Detail
-                                        label={t(
-                                            'profile.fields.study_program_id',
-                                        )}
-                                    >
+                                    <Detail label="Program studi">
                                         {selected.study_program} (
-                                        {t(
-                                            `enums.study_level.${selected.level}`,
-                                        )}
-                                        )
+                                        {studyLevelLabels[selected.level]})
                                     </Detail>
-                                    <Detail
-                                        label={t('profile.fields.entry_year')}
-                                    >
+                                    <Detail label="Tahun masuk">
                                         {selected.entry_year}
                                     </Detail>
-                                    <Detail
-                                        label={t(
-                                            'profile.fields.graduation_year',
-                                        )}
-                                    >
+                                    <Detail label="Tahun lulus">
                                         {selected.graduation_year}
                                     </Detail>
-                                    <Detail label={t('profile.fields.nim')}>
+                                    <Detail label="NIM">
                                         <span className="flex flex-wrap items-center gap-2">
                                             {selected.nim ?? '—'}{' '}
                                             {nimFlag(selected)}
                                         </span>
                                     </Detail>
-                                    <Detail label={t('admin.alumni.progress')}>
-                                        {t('admin.alumni.progress_text', {
-                                            count: String(
-                                                selected.approved_count,
-                                            ),
-                                            required: String(selected.required),
-                                        })}
+                                    <Detail label="Rekomendasi">
+                                        {String(selected.approved_count)} dari{' '}
+                                        {String(selected.required)}
                                     </Detail>
                                 </dl>
                                 <section className="flex flex-col gap-2">
                                     <h3 className="font-semibold text-ink">
-                                        {t('admin.alumni.recommenders')}
+                                        Perekomendasi
                                     </h3>
                                     <RecommendationHistory
                                         requests={selected.requests}
@@ -241,7 +219,7 @@ export default function AlumniApplicationsIndex({
                                     )}
                                     className="text-sm font-medium text-ink underline underline-offset-4"
                                 >
-                                    {t('admin.alumni.open_user')}
+                                    Buka detail pengguna
                                 </Link>
                             </div>
                         </>
@@ -253,5 +231,5 @@ export default function AlumniApplicationsIndex({
 }
 
 AlumniApplicationsIndex.layout = {
-    breadcrumbs: [{ title: 'admin.alumni.title' }],
+    breadcrumbs: [{ title: 'Pengajuan Alumni' }],
 };

@@ -1,6 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
 import type { ColumnDef } from '@tanstack/react-table';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { ExternalLink, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { ConfirmDialog } from '@/components/admin/confirm-dialog';
@@ -46,14 +45,13 @@ export default function CommunitiesIndex({
     filters,
     categories,
 }: Props) {
-    const { t } = useLaravelReactI18n();
     const getInitials = useInitials();
     const [deleting, setDeleting] = useState<CommunityRow | null>(null);
 
     const columns: ColumnDef<CommunityRow>[] = [
         {
             accessorKey: 'name',
-            header: t('admin.communities.fields.name'),
+            header: 'Nama komunitas',
             // Long titles wrap instead of widening the table.
             meta: { className: 'whitespace-normal' },
             cell: ({ row }) => (
@@ -85,19 +83,18 @@ export default function CommunitiesIndex({
         },
         {
             accessorKey: 'category',
-            header: t('admin.communities.fields.category'),
+            header: 'Kategori',
             meta: { className: 'hidden sm:table-cell' },
-            cell: ({ row }) =>
-                row.original.category ?? t('admin.communities.no_category'),
+            cell: ({ row }) => row.original.category ?? 'Tanpa kategori',
         },
         {
             accessorKey: 'news_count',
-            header: t('admin.communities.news_count'),
+            header: 'Berita',
             meta: { className: 'hidden md:table-cell' },
         },
         {
             accessorKey: 'updated_at',
-            header: t('admin.communities.fields.updated_at'),
+            header: 'Diperbarui',
             meta: { className: 'hidden lg:table-cell whitespace-nowrap' },
             cell: ({ row }) =>
                 row.original.updated_at
@@ -109,15 +106,13 @@ export default function CommunitiesIndex({
         },
         {
             id: 'actions',
-            header: () => (
-                <span className="sr-only">{t('admin.common.actions')}</span>
-            ),
+            header: () => <span className="sr-only">Aksi</span>,
             meta: { className: 'w-12 text-right' },
             cell: ({ row }) => (
                 <DataTableRowActions
                     actions={[
                         {
-                            label: t('admin.common.edit'),
+                            label: 'Ubah',
                             icon: Pencil,
                             onSelect: () =>
                                 router.visit(
@@ -125,7 +120,7 @@ export default function CommunitiesIndex({
                                 ),
                         },
                         {
-                            label: t('admin.communities.view_public'),
+                            label: 'Lihat di situs',
                             icon: ExternalLink,
                             onSelect: () =>
                                 window.open(
@@ -134,7 +129,7 @@ export default function CommunitiesIndex({
                                 ),
                         },
                         {
-                            label: t('admin.common.delete'),
+                            label: 'Hapus',
                             icon: Trash2,
                             destructive: true,
                             onSelect: () => setDeleting(row.original),
@@ -147,15 +142,15 @@ export default function CommunitiesIndex({
 
     return (
         <>
-            <Head title={t('admin.communities.title')} />
+            <Head title="Komunitas" />
             <PageHeader
-                title={t('admin.communities.title')}
-                description={t('admin.communities.description')}
+                title="Komunitas"
+                description="Komunitas langsung tampil di situs setelah disimpan."
                 actions={
                     <Button className="h-11 md:h-9" asChild>
                         <Link href={admin.communities.create.url()}>
                             <Plus />
-                            {t('admin.communities.add')}
+                            Tambah Komunitas
                         </Link>
                     </Button>
                 }
@@ -165,7 +160,7 @@ export default function CommunitiesIndex({
                 columns={columns}
                 data={communities}
                 filters={filters}
-                searchPlaceholder={t('admin.communities.search')}
+                searchPlaceholder="Cari komunitas..."
                 toolbar={
                     <Select
                         value={
@@ -179,14 +174,12 @@ export default function CommunitiesIndex({
                     >
                         <SelectTrigger
                             className="h-11 w-full md:h-9 md:w-52"
-                            aria-label={t('admin.communities.fields.category')}
+                            aria-label="Kategori"
                         >
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value={ALL}>
-                                {t('admin.communities.all_categories')}
-                            </SelectItem>
+                            <SelectItem value={ALL}>Semua kategori</SelectItem>
                             {categories.map((category) => (
                                 <SelectItem
                                     key={category.value}
@@ -203,9 +196,9 @@ export default function CommunitiesIndex({
             <ConfirmDialog
                 open={deleting !== null}
                 onOpenChange={(isOpen) => !isOpen && setDeleting(null)}
-                title={t('admin.common.delete_confirm_title')}
-                description={t('admin.communities.delete_description')}
-                confirmLabel={t('admin.common.delete')}
+                title="Hapus data ini?"
+                description="Komunitas disembunyikan dari situs. Berita dan acara yang terkait tetap ada."
+                confirmLabel="Hapus"
                 destructive
                 onConfirm={() => {
                     if (deleting) {
@@ -222,5 +215,5 @@ export default function CommunitiesIndex({
 }
 
 CommunitiesIndex.layout = {
-    breadcrumbs: [{ title: 'admin.communities.title' }],
+    breadcrumbs: [{ title: 'Komunitas' }],
 };

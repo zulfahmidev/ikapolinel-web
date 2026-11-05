@@ -1,5 +1,4 @@
 import { Link } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { CalendarDays, Clock, MapPin, Video } from 'lucide-react';
 import { Card } from '@/components/site/card';
 import { presetSize } from '@/lib/image';
@@ -12,23 +11,14 @@ import {
 } from '@/lib/utils';
 import { show as eventShow } from '@/routes/events';
 import type { EventCardData } from '@/types';
+import { locationTypeLabels } from '@/lib/labels';
 
 /** "Sab, 12 Des 2026 09.00 – 12.00 WIB" style schedule line. */
 export function useEventSchedule() {
-    const { t } = useLaravelReactI18n();
-
     return (event: Pick<EventCardData, 'starts_at' | 'ends_at'>) =>
         isSameDay(event.starts_at, event.ends_at)
-            ? t('events.time_suffix', {
-                  time: t('events.time_range', {
-                      start: formatTime(event.starts_at),
-                      end: formatTime(event.ends_at),
-                  }),
-              })
-            : t('events.time_range', {
-                  start: `${formatDate(event.starts_at)} ${formatTime(event.starts_at)}`,
-                  end: `${formatDate(event.ends_at)} ${formatTime(event.ends_at)}`,
-              });
+            ? `${formatTime(event.starts_at)} – ${formatTime(event.ends_at)} WIB`
+            : `${formatDate(event.starts_at)} ${formatTime(event.starts_at)} – ${formatDate(event.ends_at)} ${formatTime(event.ends_at)}`;
 }
 
 /** Event teaser: cover, title, date, time, place. The whole card is the link. */
@@ -39,30 +29,20 @@ export function EventCard({
     event: EventCardData;
     className?: string;
 }) {
-    const { t } = useLaravelReactI18n();
     const sameDay = isSameDay(event.starts_at, event.ends_at);
     const date = sameDay
         ? formatDayDate(event.starts_at)
-        : t('events.time_range', {
-              start: formatDate(event.starts_at),
-              end: formatDate(event.ends_at),
-          });
-    const time = t('events.time_suffix', {
-        time: t('events.time_range', {
-            start: formatTime(event.starts_at),
-            end: formatTime(event.ends_at),
-        }),
-    });
+        : `${formatDate(event.starts_at)} – ${formatDate(event.ends_at)}`;
+    const time = `${formatTime(event.starts_at)} – ${formatTime(event.ends_at)} WIB`;
     const place =
         event.location_type === 'online'
-            ? t('events.online')
+            ? 'Daring'
             : [
                   event.location_name,
-                  event.location_type === 'hybrid' ? t('events.online') : null,
+                  event.location_type === 'hybrid' ? 'Daring' : null,
               ]
                   .filter(Boolean)
-                  .join(' · ') ||
-              t(`enums.location_type.${event.location_type}`);
+                  .join(' · ') || locationTypeLabels[event.location_type];
     const PlaceIcon = event.location_type === 'online' ? Video : MapPin;
     const details = [
         { icon: CalendarDays, text: date },

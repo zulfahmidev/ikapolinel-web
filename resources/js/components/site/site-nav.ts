@@ -4,7 +4,7 @@ import { index as recommendationsIndex } from '@/routes/recommendations';
 import { edit as accountEdit } from '@/routes/settings/account';
 
 export type SiteNavItem = {
-    /** Translation key. */
+    /** Display label. */
     title: string;
     href: string;
 };
@@ -14,12 +14,12 @@ export type SiteNavItem = {
  * directory, others an invitation page.
  */
 export const mainNav: SiteNavItem[] = [
-    { title: 'nav.news', href: '/news' },
-    { title: 'nav.events', href: '/events' },
-    { title: 'nav.communities', href: '/communities' },
-    { title: 'nav.jobs', href: '/jobs' },
-    { title: 'nav.alumni', href: '/alumni' },
-    { title: 'nav.about', href: '/about' },
+    { title: 'Berita', href: '/news' },
+    { title: 'Acara', href: '/events' },
+    { title: 'Komunitas', href: '/communities' },
+    { title: 'Lowongan', href: '/jobs' },
+    { title: 'Alumni', href: '/alumni' },
+    { title: 'Tentang', href: '/about' },
 ];
 
 export type AccountNavItem = SiteNavItem & {
@@ -33,27 +33,27 @@ export type AccountNavItem = SiteNavItem & {
 export const accountNav: AccountNavItem[] = [
     {
         key: 'profile',
-        title: 'nav.my_profile',
+        title: 'Profil Saya',
         href: profileShow.url(),
         enabled: true,
     },
     // Verified alumni (and anyone with a waiting request) only.
     {
         key: 'recommendations',
-        title: 'nav.recommendations',
+        title: 'Permintaan Rekomendasi',
         href: recommendationsIndex.url(),
         enabled: true,
         alumniOnly: true,
     },
     {
         key: 'settings',
-        title: 'nav.settings',
+        title: 'Pengaturan',
         href: accountEdit.url(),
         enabled: true,
     },
     {
         key: 'admin',
-        title: 'nav.admin_panel',
+        title: 'Admin Panel',
         href: adminDashboard.url(),
         enabled: true,
         adminOnly: true,

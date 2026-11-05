@@ -39,7 +39,7 @@ class EventController extends Controller
                 'search' => $search,
             ],
             'locationTypes' => collect(LocationType::cases())
-                ->map(fn (LocationType $type) => ['value' => $type->value, 'label' => __('enums.location_type.'.$type->value)]),
+                ->map(fn (LocationType $type) => ['value' => $type->value, 'label' => $type->label()]),
         ]);
     }
 

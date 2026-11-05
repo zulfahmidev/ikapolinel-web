@@ -1,5 +1,4 @@
 import { Link, useForm } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { EditModal } from '@/components/profile/edit-modal';
 import { Alert } from '@/components/site/alert';
 import { Field } from '@/components/site/field';
@@ -7,6 +6,7 @@ import { TextInput } from '@/components/site/text-input';
 import { update as updateSection } from '@/routes/profile/sections';
 import { edit as privacyEdit } from '@/routes/settings/privacy';
 import type { ProfileData } from '@/types';
+import { socialNetworkLabels } from '@/lib/labels';
 
 export const SOCIAL_NETWORKS = [
     'instagram',
@@ -33,7 +33,6 @@ export function ContactEditModal({
     open: boolean;
     onOpenChange: (open: boolean) => void;
 }) {
-    const { t } = useLaravelReactI18n();
     const form = useForm<FormData>({
         phone: profile.phone ?? '',
         linkedin_url: profile.linkedin_url ?? '',
@@ -51,7 +50,7 @@ export function ContactEditModal({
         <EditModal
             open={open}
             onOpenChange={onOpenChange}
-            title={t('profile.contact.edit_title')}
+            title="Edit Kontak & Tautan"
             processing={form.processing}
             onSubmit={() =>
                 form.put(updateSection.url('contact'), {
@@ -62,18 +61,19 @@ export function ContactEditModal({
             size="lg"
         >
             <Alert variant="info">
-                {t('profile.contact.privacy_note')}{' '}
+                Email dan No. HP hanya terlihat oleh alumni lain bila Anda
+                mengizinkannya.{' '}
                 <Link
                     href={privacyEdit()}
                     className="font-semibold text-ink underline underline-offset-4"
                 >
-                    {t('profile.privacy.manage')}
+                    Atur privasi
                 </Link>
             </Alert>
             <Field
                 id="profile-phone"
-                label={t('profile.fields.phone')}
-                hint={t('profile.contact.phone_hint')}
+                label="No. HP/WhatsApp"
+                hint="Dipakai untuk tombol WhatsApp bila Anda mengizinkan No. HP ditampilkan."
                 error={errors.phone}
             >
                 <TextInput
@@ -87,11 +87,16 @@ export function ContactEditModal({
                 />
             </Field>
             <div className="grid gap-5 sm:grid-cols-2">
-                {(['linkedin_url', 'website_url'] as const).map((key) => (
+                {(
+                    [
+                        ['linkedin_url', 'LinkedIn'],
+                        ['website_url', 'Website'],
+                    ] as const
+                ).map(([key, label]) => (
                     <Field
                         key={key}
                         id={`profile-${key}`}
-                        label={t(`profile.fields.${key}`)}
+                        label={label}
                         error={errors[key]}
                     >
                         <TextInput
@@ -109,7 +114,7 @@ export function ContactEditModal({
                     <Field
                         key={network}
                         id={`profile-social-${network}`}
-                        label={t(`profile.social.${network}`)}
+                        label={socialNetworkLabels[network]}
                         error={errors[`social_links.${network}`]}
                     >
                         <TextInput

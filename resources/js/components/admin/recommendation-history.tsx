@@ -1,4 +1,3 @@
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { Badge } from '@/components/ui/badge';
 import { cn, formatDate } from '@/lib/utils';
 
@@ -18,18 +17,24 @@ const tone: Record<AdminRecommendationRequest['status'], string> = {
     cancelled: 'border-border bg-surface text-body',
 };
 
+const statusLabel: Record<AdminRecommendationRequest['status'], string> = {
+    pending: 'Menunggu',
+    approved: 'Merekomendasikan',
+    skipped: 'Melewati',
+    expired: 'Kedaluwarsa',
+    cancelled: 'Dibatalkan',
+};
+
 /** Who recommended, skipped, let it expire or was cancelled (admins see the raw status). */
 export function RecommendationHistory({
     requests,
 }: {
     requests: AdminRecommendationRequest[];
 }) {
-    const { t } = useLaravelReactI18n();
-
     if (requests.length === 0) {
         return (
             <p className="text-sm text-muted-foreground">
-                {t('admin.alumni.no_requests')}
+                Belum ada permintaan rekomendasi.
             </p>
         );
     }
@@ -54,15 +59,13 @@ export function RecommendationHistory({
                             variant="outline"
                             className={cn('font-medium', tone[request.status])}
                         >
-                            {t(`admin.alumni.request_status.${request.status}`)}
+                            {statusLabel[request.status]}
                         </Badge>
                         <span className="text-xs text-muted-foreground">
                             {request.responded_at
                                 ? formatDate(request.responded_at)
                                 : request.status === 'pending'
-                                  ? t('admin.alumni.expires_on', {
-                                        date: formatDate(request.expires_at),
-                                    })
+                                  ? `s.d. ${formatDate(request.expires_at)}`
                                   : null}
                         </span>
                     </div>

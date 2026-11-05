@@ -1,5 +1,4 @@
 import { Head, useForm } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { ExternalLink, Save } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { ImageUpload } from '@/components/admin/image-upload';
@@ -21,6 +20,7 @@ import { Textarea } from '@/components/ui/textarea';
 import admin from '@/routes/admin';
 import { show as communityShow } from '@/routes/communities';
 import type { Option } from '@/types';
+import { socialNetworkLabels } from '@/lib/labels';
 
 type CommunityData = {
     id: number;
@@ -59,12 +59,23 @@ type FormData = {
 
 const SUMMARY_MAX = 300;
 
+const textFieldLabels = {
+    name: 'Nama komunitas',
+    slug: 'Slug',
+    contact_email: 'Email kontak',
+    contact_phone: 'Telepon kontak',
+};
+
+const socialLabels: Record<string, string> = {
+    ...socialNetworkLabels,
+    x: 'X (Twitter)',
+};
+
 export default function CommunityForm({
     community,
     categories,
     socialNetworks,
 }: Props) {
-    const { t } = useLaravelReactI18n();
     const form = useForm<FormData>({
         name: community?.name ?? '',
         slug: community?.slug ?? '',
@@ -85,9 +96,7 @@ export default function CommunityForm({
         remove_cover: false,
     });
     const errors = form.errors as Record<string, string | undefined>;
-    const title = community
-        ? t('admin.communities.edit_title')
-        : t('admin.communities.create_title');
+    const title = community ? 'Ubah Komunitas' : 'Tambah Komunitas';
 
     const submit = (event: FormEvent) => {
         event.preventDefault();
@@ -113,7 +122,7 @@ export default function CommunityForm({
     };
 
     const textField = (
-        key: 'name' | 'slug' | 'contact_email' | 'contact_phone',
+        key: keyof typeof textFieldLabels,
         options: {
             type?: string;
             help?: string;
@@ -122,7 +131,7 @@ export default function CommunityForm({
         } = {},
     ) => (
         <div className="grid gap-2">
-            <Label htmlFor={key}>{t(`admin.communities.fields.${key}`)}</Label>
+            <Label htmlFor={key}>{textFieldLabels[key]}</Label>
             <Input
                 id={key}
                 type={options.type ?? 'text'}
@@ -159,7 +168,7 @@ export default function CommunityForm({
                                         rel="noreferrer"
                                     >
                                         <ExternalLink />
-                                        {t('admin.communities.view_public')}
+                                        Lihat di situs
                                     </a>
                                 </Button>
                             )}
@@ -169,7 +178,7 @@ export default function CommunityForm({
                                 disabled={form.processing}
                             >
                                 <Save />
-                                {t('admin.common.save')}
+                                Simpan
                             </Button>
                         </>
                     }
@@ -183,12 +192,12 @@ export default function CommunityForm({
                                     'h-11 text-base font-semibold md:h-10',
                             })}
                             {textField('slug', {
-                                help: t('admin.communities.slug_help'),
+                                help: 'Bagian URL komunitas. Kosongkan untuk dibuat otomatis dari nama.',
                                 className: 'h-11 font-mono text-sm md:h-9',
                             })}
                             <div className="grid gap-2">
                                 <Label htmlFor="community_category_id">
-                                    {t('admin.communities.fields.category')}
+                                    Kategori
                                 </Label>
                                 <Select
                                     value={
@@ -213,11 +222,7 @@ export default function CommunityForm({
                                             !!errors.community_category_id
                                         }
                                     >
-                                        <SelectValue
-                                            placeholder={t(
-                                                'admin.communities.choose_category',
-                                            )}
-                                        />
+                                        <SelectValue placeholder="Pilih kategori" />
                                     </SelectTrigger>
                                     <SelectContent>
                                         {categories.map((category) => (
@@ -237,7 +242,7 @@ export default function CommunityForm({
                             <div className="grid gap-2">
                                 <div className="flex items-center justify-between gap-2">
                                     <Label htmlFor="summary">
-                                        {t('admin.communities.fields.summary')}
+                                        Deskripsi singkat
                                     </Label>
                                     <span className="text-xs text-muted-foreground tabular-nums">
                                         {form.data.summary.length}/{SUMMARY_MAX}
@@ -259,9 +264,7 @@ export default function CommunityForm({
                                 <InputError message={errors.summary} />
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="content">
-                                    {t('admin.communities.fields.content')}
-                                </Label>
+                                <Label htmlFor="content">Konten profil</Label>
                                 <RichTextEditor
                                     id="content"
                                     value={form.data.content}
@@ -278,16 +281,12 @@ export default function CommunityForm({
                     <div className="flex min-w-0 flex-col gap-6">
                         <Card className="gap-4 py-5">
                             <CardHeader className="px-5">
-                                <CardTitle>
-                                    {t('admin.communities.profile_card')}
-                                </CardTitle>
+                                <CardTitle>Foto & sampul</CardTitle>
                             </CardHeader>
                             <CardContent className="flex flex-col gap-5 px-5">
                                 <div className="grid gap-2">
                                     <Label htmlFor="profile_photo">
-                                        {t(
-                                            'admin.communities.fields.profile_photo',
-                                        )}
+                                        Foto profil
                                     </Label>
                                     <div className="w-40">
                                         <ImageUpload
@@ -310,18 +309,14 @@ export default function CommunityForm({
                                         />
                                     </div>
                                     <p className="text-xs text-muted-foreground">
-                                        {t(
-                                            'admin.communities.profile_photo_hint',
-                                        )}
+                                        Rasio 1:1, JPG/PNG/WebP, maksimal 2 MB.
                                     </p>
                                     <InputError
                                         message={errors.profile_photo}
                                     />
                                 </div>
                                 <div className="grid gap-2">
-                                    <Label htmlFor="cover">
-                                        {t('admin.communities.fields.cover')}
-                                    </Label>
+                                    <Label htmlFor="cover">Gambar sampul</Label>
                                     <ImageUpload
                                         id="cover"
                                         preset="community_cover"
@@ -345,9 +340,7 @@ export default function CommunityForm({
 
                         <Card className="gap-4 py-5">
                             <CardHeader className="px-5">
-                                <CardTitle>
-                                    {t('admin.communities.contact_card')}
-                                </CardTitle>
+                                <CardTitle>Kontak & media sosial</CardTitle>
                             </CardHeader>
                             <CardContent className="flex flex-col gap-4 px-5">
                                 {textField('contact_email', {
@@ -361,9 +354,7 @@ export default function CommunityForm({
                                 {socialNetworks.map((network) => (
                                     <div key={network} className="grid gap-2">
                                         <Label htmlFor={`social-${network}`}>
-                                            {t(
-                                                `admin.communities.social.${network}`,
-                                            )}
+                                            {socialLabels[network]}
                                         </Label>
                                         <Input
                                             id={`social-${network}`}
@@ -411,7 +402,7 @@ export default function CommunityForm({
                         disabled={form.processing}
                     >
                         <Save />
-                        {t('admin.common.save')}
+                        Simpan
                     </Button>
                 </div>
             </form>
@@ -422,7 +413,7 @@ export default function CommunityForm({
 CommunityForm.layout = {
     breadcrumbs: [
         {
-            title: 'admin.communities.title',
+            title: 'Komunitas',
             href: admin.communities.index.url(),
         },
     ],

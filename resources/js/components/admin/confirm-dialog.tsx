@@ -1,4 +1,3 @@
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import type { ReactNode } from 'react';
 import {
     AlertDialog,
@@ -40,8 +39,6 @@ export function ConfirmDialog({
     processing = false,
     children,
 }: ConfirmDialogProps) {
-    const { t } = useLaravelReactI18n();
-
     return (
         <AlertDialog open={open} onOpenChange={onOpenChange}>
             {trigger && (
@@ -59,7 +56,7 @@ export function ConfirmDialog({
                 {children}
                 <AlertDialogFooter>
                     <AlertDialogCancel className="h-11 sm:h-9">
-                        {t('admin.common.cancel')}
+                        Batal
                     </AlertDialogCancel>
                     <AlertDialogAction
                         disabled={processing}

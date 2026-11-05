@@ -39,14 +39,14 @@ class CommunityCategoryController extends Controller
     {
         CommunityCategory::query()->create($this->validated($request));
 
-        return back()->with('success', __('admin.community_categories.created'));
+        return back()->with('success', 'Kategori berhasil ditambahkan.');
     }
 
     public function update(Request $request, CommunityCategory $communityCategory): RedirectResponse
     {
         $communityCategory->update($this->validated($request, $communityCategory));
 
-        return back()->with('success', __('admin.community_categories.updated'));
+        return back()->with('success', 'Kategori berhasil diperbarui.');
     }
 
     /**
@@ -56,7 +56,7 @@ class CommunityCategoryController extends Controller
     {
         $communityCategory->delete();
 
-        return back()->with('success', __('admin.community_categories.deleted'));
+        return back()->with('success', 'Kategori berhasil dihapus.');
     }
 
     /**
@@ -68,7 +68,7 @@ class CommunityCategoryController extends Controller
         return $request->validate([
             'name' => ['required', 'string', 'max:100', Rule::unique('community_categories', 'name')->ignore($category?->id)],
         ], attributes: [
-            'name' => __('admin.community_categories.name'),
+            'name' => 'Nama kategori',
         ]);
     }
 }

@@ -39,14 +39,14 @@ class NewsCategoryController extends Controller
     {
         NewsCategory::query()->create($this->validated($request));
 
-        return back()->with('success', __('admin.news_categories.created'));
+        return back()->with('success', 'Kategori berhasil ditambahkan.');
     }
 
     public function update(Request $request, NewsCategory $newsCategory): RedirectResponse
     {
         $newsCategory->update($this->validated($request, $newsCategory));
 
-        return back()->with('success', __('admin.news_categories.updated'));
+        return back()->with('success', 'Kategori berhasil diperbarui.');
     }
 
     /**
@@ -56,7 +56,7 @@ class NewsCategoryController extends Controller
     {
         $newsCategory->delete();
 
-        return back()->with('success', __('admin.news_categories.deleted'));
+        return back()->with('success', 'Kategori berhasil dihapus.');
     }
 
     /**
@@ -68,7 +68,7 @@ class NewsCategoryController extends Controller
         return $request->validate([
             'name' => ['required', 'string', 'max:100', Rule::unique('news_categories', 'name')->ignore($category?->id)],
         ], attributes: [
-            'name' => __('admin.news_categories.name'),
+            'name' => 'Nama kategori',
         ]);
     }
 }

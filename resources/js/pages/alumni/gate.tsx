@@ -1,5 +1,4 @@
 import { Link } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { BadgeCheck, Lock, UsersRound } from 'lucide-react';
 import { Button } from '@/components/site/button';
 import { Container } from '@/components/site/container';
@@ -14,12 +13,11 @@ type Props = {
 
 /** Invitation shown instead of the directory to guests and unverified users. */
 export default function AlumniGate({ reason, alumniStatus }: Props) {
-    const { t } = useLaravelReactI18n();
     const pending = alumniStatus === 'pending';
 
     return (
         <>
-            <SeoHead title={t('directory.title')} noindex />
+            <SeoHead title="Direktori Alumni" noindex />
             <section className="bg-ink">
                 <Container className="flex flex-col items-start gap-6 py-16 md:py-24">
                     <span className="grid size-14 place-items-center rounded-full bg-primary text-ink">
@@ -30,25 +28,23 @@ export default function AlumniGate({ reason, alumniStatus }: Props) {
                         />
                     </span>
                     <h1 className="max-w-3xl text-3xl font-extrabold tracking-tight text-background md:text-5xl">
-                        {t('directory.gate.title_before')}{' '}
+                        Direktori khusus{' '}
                         <span className="text-primary">
-                            {t('directory.gate.title_highlight')}
+                            alumni terverifikasi
                         </span>
                     </h1>
                     <p className="max-w-2xl text-lg text-surface">
                         {reason === 'guest'
-                            ? t('directory.gate.guest_text')
+                            ? 'Masuk atau daftar untuk melengkapi profil dan mengajukan verifikasi alumni. Setelah terverifikasi, Anda dapat menemukan teman seangkatan dan seprodi.'
                             : pending
-                              ? t('directory.gate.pending_text')
-                              : t('directory.gate.unverified_text')}
+                              ? 'Pengajuan verifikasi Anda sedang menunggu rekomendasi. Direktori terbuka setelah Anda terverifikasi.'
+                              : 'Ajukan verifikasi alumni dari halaman Profil Saya. Setelah terverifikasi, direktori alumni terbuka untuk Anda.'}
                     </p>
                     <div className="flex flex-col gap-3 sm:flex-row">
                         {reason === 'guest' ? (
                             <>
                                 <Button asChild size="lg">
-                                    <Link href={register()}>
-                                        {t('directory.gate.register')}
-                                    </Link>
+                                    <Link href={register()}>Daftar</Link>
                                 </Button>
                                 <Button
                                     asChild
@@ -56,17 +52,15 @@ export default function AlumniGate({ reason, alumniStatus }: Props) {
                                     variant="outline"
                                     className="border-background text-background hover:bg-body"
                                 >
-                                    <Link href={login()}>
-                                        {t('directory.gate.login')}
-                                    </Link>
+                                    <Link href={login()}>Masuk</Link>
                                 </Button>
                             </>
                         ) : (
                             <Button asChild size="lg">
                                 <Link href={profileShow()}>
                                     {pending
-                                        ? t('directory.gate.see_status')
-                                        : t('directory.gate.apply')}
+                                        ? 'Lihat status pengajuan'
+                                        : 'Ajukan verifikasi'}
                                 </Link>
                             </Button>
                         )}
@@ -82,10 +76,11 @@ export default function AlumniGate({ reason, alumniStatus }: Props) {
                     />
                     <div>
                         <h2 className="font-bold text-ink">
-                            {t('directory.gate.why_title')}
+                            Kenapa harus terverifikasi?
                         </h2>
                         <p className="text-body">
-                            {t('directory.gate.why_text')}
+                            Agar data alumni hanya dilihat oleh sesama alumni
+                            PNL yang sudah dikonfirmasi.
                         </p>
                     </div>
                 </div>
@@ -97,10 +92,12 @@ export default function AlumniGate({ reason, alumniStatus }: Props) {
                     />
                     <div>
                         <h2 className="font-bold text-ink">
-                            {t('directory.gate.privacy_title')}
+                            Privasi tetap terjaga
                         </h2>
                         <p className="text-body">
-                            {t('directory.gate.privacy_text')}
+                            NIM dan tanggal lahir tidak pernah ditampilkan;
+                            email dan nomor HP hanya terlihat bila pemiliknya
+                            mengizinkan.
                         </p>
                     </div>
                 </div>

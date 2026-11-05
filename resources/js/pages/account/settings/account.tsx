@@ -1,5 +1,4 @@
 import { Form, Head, usePage } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { Alert } from '@/components/site/alert';
 import { Button } from '@/components/site/button';
 import { Card } from '@/components/site/card';
@@ -9,7 +8,6 @@ import { update } from '@/routes/settings/account';
 import { send } from '@/routes/verification';
 
 export default function AccountSettings({ status }: { status?: string }) {
-    const { t } = useLaravelReactI18n();
     const user = usePage().props.auth.user;
 
     if (!user) {
@@ -18,21 +16,19 @@ export default function AccountSettings({ status }: { status?: string }) {
 
     return (
         <>
-            <Head title={t('settings.account.title')} />
+            <Head title="Akun" />
 
             <Card className="p-5 md:p-6">
-                <h2 className="text-xl font-bold text-ink">
-                    {t('settings.account.title')}
-                </h2>
+                <h2 className="text-xl font-bold text-ink">Akun</h2>
                 <p className="mt-1 text-body">
-                    {t('settings.account.description')}
+                    Perbarui nama dan alamat email akun Anda.
                 </p>
 
                 {user.email_verified_at === null && (
                     <Alert
                         variant="warning"
                         className="mt-6"
-                        title={t('settings.account.unverified')}
+                        title="Email Anda belum diverifikasi."
                         action={
                             <Form
                                 {...send.form()}
@@ -45,15 +41,15 @@ export default function AccountSettings({ status }: { status?: string }) {
                                         size="sm"
                                         loading={processing}
                                     >
-                                        {t('auth.verify.resend')}
+                                        Kirim ulang email verifikasi
                                     </Button>
                                 )}
                             </Form>
                         }
                     >
                         {status === 'verification-link-sent'
-                            ? t('auth.verify.sent')
-                            : t('settings.account.unverified_hint')}
+                            ? 'Tautan verifikasi baru sudah dikirim ke email Anda.'
+                            : 'Klik tautan di email verifikasi, atau kirim ulang emailnya.'}
                     </Alert>
                 )}
 
@@ -66,7 +62,7 @@ export default function AccountSettings({ status }: { status?: string }) {
                         <>
                             <Field
                                 id="name"
-                                label={t('auth.fields.name')}
+                                label="Nama lengkap"
                                 error={errors.name}
                             >
                                 <TextInput
@@ -79,10 +75,8 @@ export default function AccountSettings({ status }: { status?: string }) {
 
                             <Field
                                 id="username"
-                                label={t('settings.account.username')}
-                                hint={t('settings.account.username_hint', {
-                                    url: `${window.location.origin}/alumni/${user.username ?? ''}`,
-                                })}
+                                label="Username"
+                                hint={`Huruf kecil, angka, - atau _. Alamat profil Anda: ${window.location.origin}/alumni/${user.username ?? ''}`}
                                 error={errors.username}
                             >
                                 <TextInput
@@ -100,8 +94,8 @@ export default function AccountSettings({ status }: { status?: string }) {
 
                             <Field
                                 id="email"
-                                label={t('auth.fields.email')}
-                                hint={t('settings.account.email_hint')}
+                                label="Email"
+                                hint="Jika email diganti, Anda perlu memverifikasi email baru."
                                 error={errors.email}
                             >
                                 <TextInput
@@ -120,7 +114,7 @@ export default function AccountSettings({ status }: { status?: string }) {
                                     className="w-full sm:w-auto"
                                     loading={processing}
                                 >
-                                    {t('common.save')}
+                                    Simpan
                                 </Button>
                             </div>
                         </>

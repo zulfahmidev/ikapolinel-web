@@ -1,16 +1,13 @@
 import { Form, Head } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { Button } from '@/components/site/button';
 import { Field } from '@/components/site/field';
 import { PasswordInput } from '@/components/site/password-input';
 import { store } from '@/routes/password/confirm';
 
 export default function ConfirmPassword() {
-    const { t } = useLaravelReactI18n();
-
     return (
         <>
-            <Head title={t('auth.confirm.title')} />
+            <Head title="Konfirmasi password" />
 
             <Form
                 {...store.form()}
@@ -21,7 +18,7 @@ export default function ConfirmPassword() {
                     <>
                         <Field
                             id="password"
-                            label={t('auth.fields.password')}
+                            label="Password"
                             error={errors.password}
                         >
                             <PasswordInput
@@ -37,7 +34,7 @@ export default function ConfirmPassword() {
                             className="w-full"
                             loading={processing}
                         >
-                            {t('auth.confirm.submit')}
+                            Konfirmasi
                         </Button>
                     </>
                 )}
@@ -47,6 +44,6 @@ export default function ConfirmPassword() {
 }
 
 ConfirmPassword.layout = {
-    title: 'auth.confirm.title',
-    description: 'auth.confirm.description',
+    title: 'Konfirmasi password',
+    description: 'Demi keamanan, masukkan password Anda sebelum melanjutkan.',
 };

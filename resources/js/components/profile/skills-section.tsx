@@ -1,4 +1,3 @@
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { SectionCard } from '@/components/profile/section-card';
@@ -15,7 +14,6 @@ export function SkillsSection({
     profile: ProfileData;
     editable?: boolean;
 }) {
-    const { t } = useLaravelReactI18n();
     const [open, setOpen] = useState(false);
 
     if (!editable && profile.skills.length === 0) {
@@ -24,7 +22,7 @@ export function SkillsSection({
 
     return (
         <SectionCard
-            title={t('profile.skills.title')}
+            title="Keahlian"
             onEdit={editable ? () => setOpen(true) : undefined}
         >
             {profile.skills.length > 0 ? (
@@ -38,14 +36,14 @@ export function SkillsSection({
             ) : (
                 <EmptyState
                     icon={Sparkles}
-                    title={t('profile.skills.empty')}
+                    title="Belum ada keahlian."
                     action={
                         <Button
                             variant="outline"
                             size="sm"
                             onClick={() => setOpen(true)}
                         >
-                            {t('profile.skills.add')}
+                            Tambah keahlian
                         </Button>
                     }
                 />

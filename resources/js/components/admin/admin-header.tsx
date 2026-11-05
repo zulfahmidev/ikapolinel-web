@@ -1,5 +1,4 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { ArrowLeft, LogOut, UserRound } from 'lucide-react';
 import { Fragment } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -28,7 +27,7 @@ import admin from '@/routes/admin';
 import { show as profileShow } from '@/routes/profile';
 
 export type AdminBreadcrumb = {
-    /** Translation key. */
+    /** Display label. */
     title: string;
     href?: string;
 };
@@ -38,11 +37,10 @@ export function AdminHeader({
 }: {
     breadcrumbs?: AdminBreadcrumb[];
 }) {
-    const { t } = useLaravelReactI18n();
     const { auth } = usePage().props;
     const getInitials = useInitials();
     const items: AdminBreadcrumb[] = [
-        { title: 'admin.panel', href: admin.dashboard.url() },
+        { title: 'Admin Panel', href: admin.dashboard.url() },
         ...breadcrumbs,
     ];
 
@@ -50,7 +48,7 @@ export function AdminHeader({
         <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-background px-4">
             <SidebarTrigger
                 className="-ml-1 size-11 md:size-9"
-                aria-label={t('admin.toggle_sidebar')}
+                aria-label="Buka/tutup menu"
             />
             <Separator orientation="vertical" className="mr-1 h-5!" />
 
@@ -70,12 +68,12 @@ export function AdminHeader({
                                 >
                                     {isLast || !item.href ? (
                                         <BreadcrumbPage className="truncate">
-                                            {t(item.title)}
+                                            {item.title}
                                         </BreadcrumbPage>
                                     ) : (
                                         <BreadcrumbLink asChild>
                                             <Link href={item.href}>
-                                                {t(item.title)}
+                                                {item.title}
                                             </Link>
                                         </BreadcrumbLink>
                                     )}
@@ -95,7 +93,7 @@ export function AdminHeader({
                         <Button
                             variant="ghost"
                             className="size-11 rounded-full p-0"
-                            aria-label={t('admin.account_menu')}
+                            aria-label="Menu akun"
                         >
                             <Avatar className="size-9">
                                 <AvatarImage
@@ -121,13 +119,13 @@ export function AdminHeader({
                         <DropdownMenuItem asChild>
                             <Link href={profileShow.url()} className="min-h-11">
                                 <UserRound />
-                                {t('admin.my_profile')}
+                                Profil Saya
                             </Link>
                         </DropdownMenuItem>
                         <DropdownMenuItem asChild>
                             <Link href={home.url()} className="min-h-11">
                                 <ArrowLeft />
-                                {t('admin.back_to_site')}
+                                Ke situs
                             </Link>
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
@@ -139,7 +137,7 @@ export function AdminHeader({
                                 onClick={() => router.flushAll()}
                             >
                                 <LogOut />
-                                {t('admin.logout')}
+                                Keluar
                             </Link>
                         </DropdownMenuItem>
                     </DropdownMenuContent>

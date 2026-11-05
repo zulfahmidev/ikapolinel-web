@@ -1,5 +1,4 @@
 import { Link } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import {
     ArrowLeft,
     Banknote,
@@ -22,6 +21,7 @@ import { Tag } from '@/components/site/tag';
 import { formatDate } from '@/lib/utils';
 import { index as jobsIndex } from '@/routes/jobs';
 import type { JobCardData } from '@/types';
+import { employmentTypeLabels, workArrangementLabels } from '@/lib/labels';
 
 type Props = {
     job: JobCardData & {
@@ -39,7 +39,6 @@ const iconProps = {
 } as const;
 
 export default function JobShow({ job }: Props) {
-    const { t } = useLaravelReactI18n();
     const salary = useSalaryText()(job);
 
     return (
@@ -59,7 +58,7 @@ export default function JobShow({ job }: Props) {
                         strokeWidth={1.75}
                         aria-hidden="true"
                     />
-                    {t('jobs.back')}
+                    Kembali ke Lowongan
                 </Link>
 
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
@@ -80,7 +79,7 @@ export default function JobShow({ job }: Props) {
                 </div>
 
                 {!job.is_open && (
-                    <Alert variant="warning">{t('jobs.closed')}</Alert>
+                    <Alert variant="warning">Lowongan ini sudah ditutup.</Alert>
                 )}
 
                 <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
@@ -100,14 +99,14 @@ export default function JobShow({ job }: Props) {
                             <Briefcase {...iconProps} />
                             <div className="flex flex-wrap gap-2">
                                 <Tag>
-                                    {t(
-                                        `enums.employment_type.${job.employment_type}`,
-                                    )}
+                                    {employmentTypeLabels[job.employment_type]}
                                 </Tag>
                                 <Tag>
-                                    {t(
-                                        `enums.work_arrangement.${job.work_arrangement}`,
-                                    )}
+                                    {
+                                        workArrangementLabels[
+                                            job.work_arrangement
+                                        ]
+                                    }
                                 </Tag>
                             </div>
                         </div>
@@ -119,7 +118,7 @@ export default function JobShow({ job }: Props) {
                                         {salary}
                                     </p>
                                     <p className="text-sm text-body">
-                                        {t('jobs.salary_per_month')}
+                                        per bulan
                                     </p>
                                 </div>
                             </div>
@@ -128,26 +127,22 @@ export default function JobShow({ job }: Props) {
                             <CalendarClock {...iconProps} />
                             <p className="font-semibold text-ink">
                                 {job.deadline
-                                    ? t('jobs.deadline', {
-                                          date: formatDate(job.deadline),
-                                      })
-                                    : t('jobs.no_deadline')}
+                                    ? `Batas waktu ${formatDate(job.deadline)}`
+                                    : 'Tanpa batas waktu'}
                             </p>
                         </div>
                         {job.created_at && (
                             <div className="flex gap-3">
                                 <Building2 {...iconProps} />
                                 <p className="text-sm text-body">
-                                    {t('jobs.posted_on', {
-                                        date: formatDate(job.created_at),
-                                    })}
+                                    Diumumkan {formatDate(job.created_at)}
                                 </p>
                             </div>
                         )}
                         {job.is_open && (job.apply_url || job.apply_email) && (
                             <div className="flex flex-col gap-2 border-t border-border pt-5">
                                 <p className="font-semibold text-ink">
-                                    {t('jobs.apply_title')}
+                                    Cara melamar
                                 </p>
                                 {job.apply_url && (
                                     <Button
@@ -160,7 +155,7 @@ export default function JobShow({ job }: Props) {
                                             target="_blank"
                                             rel="noopener noreferrer nofollow"
                                         >
-                                            {t('jobs.apply')}
+                                            Lamar sekarang
                                             <ExternalLink aria-hidden="true" />
                                         </a>
                                     </Button>
@@ -181,7 +176,7 @@ export default function JobShow({ job }: Props) {
                                             <span className="truncate">
                                                 {job.apply_url
                                                     ? job.apply_email
-                                                    : t('jobs.apply_email')}
+                                                    : 'Lamar lewat email'}
                                             </span>
                                         </a>
                                     </Button>

@@ -1,4 +1,3 @@
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
 import type { ComponentProps } from 'react';
@@ -10,12 +9,9 @@ export function PasswordInput({
     className,
     ...props
 }: Omit<ComponentProps<'input'>, 'type'>) {
-    const { t } = useLaravelReactI18n();
     const [visible, setVisible] = useState(false);
     const fieldProps = useFieldControlProps(props);
-    const label = visible
-        ? t('components.password.hide')
-        : t('components.password.show');
+    const label = visible ? 'Sembunyikan password' : 'Tampilkan password';
 
     return (
         <div className="relative">

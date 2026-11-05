@@ -1,6 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
 import type { ColumnDef } from '@tanstack/react-table';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { ExternalLink, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { ConfirmDialog } from '@/components/admin/confirm-dialog';
@@ -58,13 +57,12 @@ const formatDate = (value: string | null) =>
         : '—';
 
 export default function NewsIndex({ news, filters, categories }: Props) {
-    const { t } = useLaravelReactI18n();
     const [deleting, setDeleting] = useState<NewsRow | null>(null);
 
     const columns: ColumnDef<NewsRow>[] = [
         {
             accessorKey: 'title',
-            header: t('admin.news.fields.title'),
+            header: 'Judul',
             // Long titles wrap instead of widening the table.
             meta: { className: 'whitespace-normal' },
             cell: ({ row }) => (
@@ -76,25 +74,23 @@ export default function NewsIndex({ news, filters, categories }: Props) {
                         {row.original.title}
                     </Link>
                     <span className="text-xs text-muted-foreground">
-                        {row.original.category ?? t('admin.news.no_category')}
+                        {row.original.category ?? 'Tanpa kategori'}
                         {row.original.communities_count > 0 &&
-                            ` · ${t('admin.news.communities_count', {
-                                count: String(row.original.communities_count),
-                            })}`}
+                            ` · ${String(row.original.communities_count)} komunitas`}
                     </span>
                 </div>
             ),
         },
         {
             accessorKey: 'status',
-            header: t('admin.news.fields.status'),
+            header: 'Status',
             cell: ({ row }) =>
                 row.original.status === 'published' && !row.original.is_live ? (
                     <Badge
                         variant="outline"
                         className="border-primary bg-primary/25 text-ink"
                     >
-                        {t('admin.news.scheduled')}
+                        Terjadwal
                     </Badge>
                 ) : (
                     <StatusBadge status={row.original.status} />
@@ -102,27 +98,25 @@ export default function NewsIndex({ news, filters, categories }: Props) {
         },
         {
             accessorKey: 'published_at',
-            header: t('admin.news.fields.published_at'),
+            header: 'Tanggal terbit',
             meta: { className: 'hidden md:table-cell whitespace-nowrap' },
             cell: ({ row }) => formatDate(row.original.published_at),
         },
         {
             accessorKey: 'updated_at',
-            header: t('admin.news.fields.updated_at'),
+            header: 'Diperbarui',
             meta: { className: 'hidden lg:table-cell whitespace-nowrap' },
             cell: ({ row }) => formatDate(row.original.updated_at),
         },
         {
             id: 'actions',
-            header: () => (
-                <span className="sr-only">{t('admin.common.actions')}</span>
-            ),
+            header: () => <span className="sr-only">Aksi</span>,
             meta: { className: 'w-12 text-right' },
             cell: ({ row }) => (
                 <DataTableRowActions
                     actions={[
                         {
-                            label: t('admin.common.edit'),
+                            label: 'Ubah',
                             icon: Pencil,
                             onSelect: () =>
                                 router.visit(
@@ -132,7 +126,7 @@ export default function NewsIndex({ news, filters, categories }: Props) {
                         ...(row.original.is_live
                             ? [
                                   {
-                                      label: t('admin.news.view_public'),
+                                      label: 'Lihat di situs',
                                       icon: ExternalLink,
                                       onSelect: () =>
                                           window.open(
@@ -143,7 +137,7 @@ export default function NewsIndex({ news, filters, categories }: Props) {
                               ]
                             : []),
                         {
-                            label: t('admin.common.delete'),
+                            label: 'Hapus',
                             icon: Trash2,
                             destructive: true,
                             onSelect: () => setDeleting(row.original),
@@ -156,15 +150,15 @@ export default function NewsIndex({ news, filters, categories }: Props) {
 
     return (
         <>
-            <Head title={t('admin.news.title')} />
+            <Head title="Berita" />
             <PageHeader
-                title={t('admin.news.title')}
-                description={t('admin.news.description')}
+                title="Berita"
+                description="Berita tampil di halaman Berita dan di setiap komunitas yang dikaitkan."
                 actions={
                     <Button className="h-11 md:h-9" asChild>
                         <Link href={admin.news.create.url()}>
                             <Plus />
-                            {t('admin.news.add')}
+                            Tambah Berita
                         </Link>
                     </Button>
                 }
@@ -174,7 +168,7 @@ export default function NewsIndex({ news, filters, categories }: Props) {
                 columns={columns}
                 data={news}
                 filters={filters}
-                searchPlaceholder={t('admin.news.search')}
+                searchPlaceholder="Cari judul berita..."
                 toolbar={
                     <>
                         <Select
@@ -187,20 +181,18 @@ export default function NewsIndex({ news, filters, categories }: Props) {
                         >
                             <SelectTrigger
                                 className="h-11 w-full md:h-9 md:w-44"
-                                aria-label={t('admin.news.fields.status')}
+                                aria-label="Status"
                             >
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem value={ALL}>
-                                    {t('admin.news.all_statuses')}
+                                    Semua status
                                 </SelectItem>
                                 <SelectItem value="published">
-                                    {t('admin.status.published')}
+                                    Terbit
                                 </SelectItem>
-                                <SelectItem value="draft">
-                                    {t('admin.status.draft')}
-                                </SelectItem>
+                                <SelectItem value="draft">Draf</SelectItem>
                             </SelectContent>
                         </Select>
                         <Select
@@ -217,13 +209,13 @@ export default function NewsIndex({ news, filters, categories }: Props) {
                         >
                             <SelectTrigger
                                 className="h-11 w-full md:h-9 md:w-52"
-                                aria-label={t('admin.news.fields.category')}
+                                aria-label="Kategori"
                             >
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem value={ALL}>
-                                    {t('admin.news.all_categories')}
+                                    Semua kategori
                                 </SelectItem>
                                 {categories.map((category) => (
                                     <SelectItem
@@ -242,9 +234,9 @@ export default function NewsIndex({ news, filters, categories }: Props) {
             <ConfirmDialog
                 open={deleting !== null}
                 onOpenChange={(isOpen) => !isOpen && setDeleting(null)}
-                title={t('admin.common.delete_confirm_title')}
-                description={t('admin.common.delete_confirm_description')}
-                confirmLabel={t('admin.common.delete')}
+                title="Hapus data ini?"
+                description="Data yang dihapus tidak dapat dikembalikan."
+                confirmLabel="Hapus"
                 destructive
                 onConfirm={() => {
                     if (deleting) {
@@ -260,5 +252,5 @@ export default function NewsIndex({ news, filters, categories }: Props) {
 }
 
 NewsIndex.layout = {
-    breadcrumbs: [{ title: 'admin.news.title' }],
+    breadcrumbs: [{ title: 'Berita' }],
 };

@@ -1,5 +1,4 @@
 import { Link } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { ArrowLeft } from 'lucide-react';
 import { Container } from '@/components/site/container';
 import { NewsCard } from '@/components/site/news-card';
@@ -23,8 +22,6 @@ type Props = {
 };
 
 export default function NewsShow({ news, related }: Props) {
-    const { t } = useLaravelReactI18n();
-
     return (
         <>
             <SeoHead
@@ -43,7 +40,7 @@ export default function NewsShow({ news, related }: Props) {
                             strokeWidth={1.75}
                             aria-hidden="true"
                         />
-                        {t('news.back')}
+                        Kembali ke Berita
                     </Link>
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-body">
                         {news.category && (
@@ -57,9 +54,7 @@ export default function NewsShow({ news, related }: Props) {
                         )}
                         {news.published_at && (
                             <time dateTime={news.published_at}>
-                                {t('news.published_on', {
-                                    date: formatDate(news.published_at),
-                                })}
+                                Terbit {formatDate(news.published_at)}
                             </time>
                         )}
                     </div>
@@ -88,7 +83,7 @@ export default function NewsShow({ news, related }: Props) {
                     {news.communities.length > 0 && (
                         <div className="flex flex-col gap-3 border-t border-border pt-6">
                             <p className="font-semibold text-ink">
-                                {t('news.from_communities')}
+                                Dari komunitas
                             </p>
                             <div className="flex flex-wrap gap-2">
                                 {news.communities.map((community) => (
@@ -108,7 +103,7 @@ export default function NewsShow({ news, related }: Props) {
             {related.length > 0 && (
                 <section className="bg-surface py-12 md:py-16">
                     <Container className="flex flex-col gap-8">
-                        <SectionHeading title={t('news.related')} />
+                        <SectionHeading title="Berita terkait" />
                         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                             {related.map((item) => (
                                 <NewsCard key={item.id} news={item} />

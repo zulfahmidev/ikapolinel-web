@@ -1,4 +1,3 @@
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { MoreHorizontal } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -18,8 +17,6 @@ export type RowAction = {
 };
 
 export function DataTableRowActions({ actions }: { actions: RowAction[] }) {
-    const { t } = useLaravelReactI18n();
-
     if (actions.length === 0) {
         return null;
     }
@@ -34,7 +31,7 @@ export function DataTableRowActions({ actions }: { actions: RowAction[] }) {
                     variant="ghost"
                     size="icon"
                     className="size-11 md:size-8"
-                    aria-label={t('admin.common.open_menu')}
+                    aria-label="Buka menu"
                     onClick={(event) => event.stopPropagation()}
                 >
                     <MoreHorizontal />

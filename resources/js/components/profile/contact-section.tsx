@@ -1,4 +1,3 @@
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { AtSign, Globe, Link2, Mail, Phone } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useState } from 'react';
@@ -7,6 +6,7 @@ import { SectionCard } from '@/components/profile/section-card';
 import { Button } from '@/components/site/button';
 import { EmptyState } from '@/components/site/empty-state';
 import type { ProfileData } from '@/types';
+import { socialNetworkLabels } from '@/lib/labels';
 
 type Row = {
     key: string;
@@ -28,7 +28,6 @@ export function ContactSection({
     profile: ProfileData;
     editable?: boolean;
 }) {
-    const { t } = useLaravelReactI18n();
     const [open, setOpen] = useState(false);
 
     const rows: Row[] = [
@@ -37,7 +36,7 @@ export function ContactSection({
                   {
                       key: 'email',
                       icon: Mail,
-                      label: t('profile.fields.email'),
+                      label: 'Email',
                       value: profile.email,
                       href: `mailto:${profile.email}`,
                   },
@@ -48,7 +47,7 @@ export function ContactSection({
                   {
                       key: 'phone',
                       icon: Phone,
-                      label: t('profile.fields.phone'),
+                      label: 'No. HP/WhatsApp',
                       value: profile.phone,
                       href: `tel:${profile.phone.replace(/[^\d+]/g, '')}`,
                   },
@@ -59,7 +58,7 @@ export function ContactSection({
                   {
                       key: 'linkedin',
                       icon: Link2,
-                      label: t('profile.fields.linkedin_url'),
+                      label: 'LinkedIn',
                       value: shortUrl(profile.linkedin_url),
                       href: profile.linkedin_url,
                       external: true,
@@ -71,7 +70,7 @@ export function ContactSection({
                   {
                       key: 'website',
                       icon: Globe,
-                      label: t('profile.fields.website_url'),
+                      label: 'Website',
                       value: shortUrl(profile.website_url),
                       href: profile.website_url,
                       external: true,
@@ -81,7 +80,7 @@ export function ContactSection({
         ...Object.entries(profile.social_links).map(([network, url]) => ({
             key: network,
             icon: AtSign,
-            label: t(`profile.social.${network}`),
+            label: socialNetworkLabels[network],
             value: shortUrl(url),
             href: url,
             external: true,
@@ -94,7 +93,7 @@ export function ContactSection({
 
     return (
         <SectionCard
-            title={t('profile.contact.title')}
+            title="Kontak & Tautan"
             onEdit={editable ? () => setOpen(true) : undefined}
         >
             {rows.length > 0 ? (
@@ -131,14 +130,14 @@ export function ContactSection({
             ) : (
                 <EmptyState
                     icon={Phone}
-                    title={t('profile.contact.empty')}
+                    title="Belum ada kontak atau tautan."
                     action={
                         <Button
                             variant="outline"
                             size="sm"
                             onClick={() => setOpen(true)}
                         >
-                            {t('profile.contact.add')}
+                            Tambah kontak
                         </Button>
                     }
                 />

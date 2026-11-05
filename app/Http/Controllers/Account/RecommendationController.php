@@ -47,14 +47,14 @@ class RecommendationController extends Controller
         $name = $recommendationRequest->alumniProfile->user->name;
         $this->verification->approve($recommendationRequest, $request->user());
 
-        return back()->with('success', __('alumni.recommendation.approved', ['name' => $name]));
+        return back()->with('success', 'Terima kasih, rekomendasi untuk '.$name.' tercatat.');
     }
 
     public function skip(Request $request, RecommendationRequest $recommendationRequest): RedirectResponse
     {
         $this->verification->skip($recommendationRequest, $request->user());
 
-        return back()->with('success', __('alumni.recommendation.skipped'));
+        return back()->with('success', 'Permintaan dilewati.');
     }
 
     /**

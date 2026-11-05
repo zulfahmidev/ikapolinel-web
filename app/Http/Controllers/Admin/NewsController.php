@@ -91,7 +91,7 @@ class NewsController extends Controller
             return $news;
         });
 
-        return to_route('admin.news.edit', $news)->with('success', __('admin.news.created'));
+        return to_route('admin.news.edit', $news)->with('success', 'Berita berhasil dibuat.');
     }
 
     public function edit(News $news): Response
@@ -137,14 +137,14 @@ class NewsController extends Controller
             $this->images->delete($oldCover);
         }
 
-        return back()->with('success', __('admin.news.updated'));
+        return back()->with('success', 'Berita berhasil diperbarui.');
     }
 
     public function destroy(News $news): RedirectResponse
     {
         $news->delete();
 
-        return to_route('admin.news.index')->with('success', __('admin.news.deleted'));
+        return to_route('admin.news.index')->with('success', 'Berita berhasil dihapus.');
     }
 
     /**

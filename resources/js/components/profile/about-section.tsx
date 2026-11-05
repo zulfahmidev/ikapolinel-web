@@ -1,4 +1,3 @@
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { FileText } from 'lucide-react';
 import { useState } from 'react';
 import { AboutEditModal } from '@/components/profile/about-edit-modal';
@@ -14,7 +13,6 @@ export function AboutSection({
     profile: ProfileData;
     editable?: boolean;
 }) {
-    const { t } = useLaravelReactI18n();
     const [open, setOpen] = useState(false);
 
     if (!editable && !profile.about) {
@@ -23,7 +21,7 @@ export function AboutSection({
 
     return (
         <SectionCard
-            title={t('profile.about.title')}
+            title="Tentang"
             onEdit={editable ? () => setOpen(true) : undefined}
         >
             {profile.about ? (
@@ -31,14 +29,14 @@ export function AboutSection({
             ) : (
                 <EmptyState
                     icon={FileText}
-                    title={t('profile.about.empty')}
+                    title="Ceritakan sedikit tentang diri Anda."
                     action={
                         <Button
                             variant="outline"
                             size="sm"
                             onClick={() => setOpen(true)}
                         >
-                            {t('profile.about.add')}
+                            Tambah ringkasan
                         </Button>
                     }
                 />

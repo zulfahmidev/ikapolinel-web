@@ -1,5 +1,4 @@
 import { Link } from '@inertiajs/react';
-import { useLaravelReactI18n } from 'laravel-react-i18n';
 import { CalendarClock, MapPin } from 'lucide-react';
 import { Avatar } from '@/components/site/avatar';
 import { Badge } from '@/components/site/badge';
@@ -8,29 +7,25 @@ import { Tag } from '@/components/site/tag';
 import { cn, formatDate, formatRupiah } from '@/lib/utils';
 import { show as jobShow } from '@/routes/jobs';
 import type { JobCardData } from '@/types';
+import { employmentTypeLabels, workArrangementLabels } from '@/lib/labels';
 
 /** Salary text for a range where either end may be missing; null when both are. */
 export function useSalaryText() {
-    const { t } = useLaravelReactI18n();
-
     return (job: Pick<JobCardData, 'salary_min' | 'salary_max'>) => {
         const { salary_min: min, salary_max: max } = job;
 
         if (min !== null && max !== null) {
             return min === max
                 ? formatRupiah(min)
-                : t('jobs.salary_range', {
-                      min: formatRupiah(min),
-                      max: formatRupiah(max),
-                  });
+                : `${formatRupiah(min)} – ${formatRupiah(max)}`;
         }
 
         if (min !== null) {
-            return t('jobs.salary_from', { amount: formatRupiah(min) });
+            return `Mulai ${formatRupiah(min)}`;
         }
 
         if (max !== null) {
-            return t('jobs.salary_up_to', { amount: formatRupiah(max) });
+            return `Hingga ${formatRupiah(max)}`;
         }
 
         return null;
@@ -45,7 +40,6 @@ export function JobCard({
     job: JobCardData;
     className?: string;
 }) {
-    const { t } = useLaravelReactI18n();
     const salary = useSalaryText()(job);
 
     return (
@@ -86,11 +80,9 @@ export function JobCard({
                 </div>
             </div>
             <div className="flex flex-wrap gap-2">
-                <Tag>{t(`enums.employment_type.${job.employment_type}`)}</Tag>
-                <Tag>{t(`enums.work_arrangement.${job.work_arrangement}`)}</Tag>
-                {!job.is_open && (
-                    <Badge variant="danger">{t('jobs.closed_badge')}</Badge>
-                )}
+                <Tag>{employmentTypeLabels[job.employment_type]}</Tag>
+                <Tag>{workArrangementLabels[job.work_arrangement]}</Tag>
+                {!job.is_open && <Badge variant="danger">Ditutup</Badge>}
             </div>
             <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
                 {salary && (
@@ -103,8 +95,8 @@ export function JobCard({
                         aria-hidden="true"
                     />
                     {job.deadline
-                        ? t('jobs.deadline', { date: formatDate(job.deadline) })
-                        : t('jobs.no_deadline')}
+                        ? `Batas waktu ${formatDate(job.deadline)}`
+                        : 'Tanpa batas waktu'}
                 </span>
             </div>
         </Card>
