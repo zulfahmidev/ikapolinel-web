@@ -4,7 +4,7 @@
 
 Dokumen ini menggambarkan website IKAPNL **sebagaimana adanya saat ini**: fitur, alur, tampilan, data, dan aturan akses. Setiap perubahan fitur atau tampilan ikut memperbarui dokumen ini.
 
-Terakhir diperbarui: 1 November 2026
+Terakhir diperbarui: 5 November 2026
 
 ---
 
@@ -102,7 +102,7 @@ Prinsip:
 | Hero beranda | Foto kampus dengan lapisan hitam arang ±70% | Judul putih, subjudul `surface` | Kata kunci kuning; satu tombol kuning; angka statistik dengan garis kiri kuning |
 | Section halaman | Bergantian putih dan `surface` | Judul `ink`, paragraf `body` | Garis aksen kuning 40×4px di atas judul |
 | Section ajakan (CTA) | Kuning | `ink` | Tombol hitam arang |
-| Footer | Hitam arang | Teks `surface`, judul kolom kuning | Hover tautan: kuning |
+| Footer | Hitam arang | Teks `surface`, judul kolom kuning; di bawah logo tertulis "Mari tumbuh dengan terhubung sesama Alumni Politeknik Negeri Lhokseumawe" | Hover tautan: kuning |
 | Tombol utama | Kuning | `ink` | Hover `primary-dark`; disabled `surface` + teks `body` |
 | Tombol sekunder | Hitam arang | Putih | Hover `body` |
 | Tombol outline | Transparan, border `ink` | `ink` | Hover latar `surface` |
