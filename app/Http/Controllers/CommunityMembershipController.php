@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\CommunityMemberStatus;
 use App\Models\Community;
+use App\Models\CommunityMember;
 use App\Services\CommunityMembershipService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -34,5 +35,17 @@ class CommunityMembershipController extends Controller
         $this->memberships->leave($community, $request->user());
 
         return back()->with('success', 'Anda tidak lagi menjadi anggota komunitas ini.');
+    }
+
+    /**
+     * Community admin removes a member; anyone else gets 404.
+     */
+    public function remove(Community $community, CommunityMember $member): RedirectResponse
+    {
+        abort_unless(Gate::allows('removeMember', [$community, $member]), 404);
+
+        $this->memberships->remove($member);
+
+        return back()->with('success', 'Anggota dikeluarkan dari komunitas.');
     }
 }

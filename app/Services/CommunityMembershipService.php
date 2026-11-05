@@ -45,4 +45,12 @@ class CommunityMembershipService
     {
         $community->members()->where('user_id', $user->id)->delete();
     }
+
+    /**
+     * Remove a member (an admin may remove themselves).
+     */
+    public function remove(CommunityMember $member): void
+    {
+        $member->delete();
+    }
 }

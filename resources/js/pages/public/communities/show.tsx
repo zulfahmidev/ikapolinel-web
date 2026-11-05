@@ -1,4 +1,4 @@
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import {
     CalendarDays,
     ExternalLink,
@@ -13,6 +13,10 @@ import {
     JoinButton,
     type Membership,
 } from '@/components/community/join-button';
+import {
+    MemberList,
+    type MemberData,
+} from '@/components/community/member-list';
 import { Avatar } from '@/components/site/avatar';
 import { Button } from '@/components/site/button';
 import { Card } from '@/components/site/card';
@@ -41,7 +45,7 @@ import type {
 import { presetSize } from '@/lib/image';
 import { eventStatusLabels, socialNetworkLabels } from '@/lib/labels';
 
-type Tab = 'profile' | 'news' | 'events';
+type Tab = 'profile' | 'news' | 'events' | 'members';
 type EventStatus = '' | 'upcoming' | 'ongoing' | 'past';
 type Filters = {
     news: { search: string; category: string };
@@ -85,8 +89,10 @@ type Props = {
     news: Paginated<NewsCardData>;
     /** Without a status filter: upcoming events (soonest first), then past ones (latest first). */
     events: Paginated<EventCardData>;
+    /** Active members this viewer may see (community admins see everyone). */
+    members: Paginated<MemberData>;
     /** Unfiltered totals for the tab badges. */
-    counts: { news: number; events: number };
+    counts: { news: number; events: number; members: number };
     filters: Filters;
     newsCategories: Option[];
     locationTypes: Option[];
@@ -99,11 +105,13 @@ export default function CommunityShow({
     tab,
     news,
     events,
+    members,
     counts,
     filters,
     newsCategories,
     locationTypes,
 }: Props) {
+    const { auth } = usePage().props;
     const [activeTab, setActiveTab] = useState<Tab>(tab);
     const [newsSearch, setNewsSearch] = useState(filters.news.search);
     const [eventsSearch, setEventsSearch] = useState(filters.events.search);
@@ -450,6 +458,20 @@ export default function CommunityShow({
                             label: 'Acara',
                             count: counts.events,
                             content: eventsPanel,
+                        },
+                        {
+                            value: 'members',
+                            label: 'Anggota',
+                            count: counts.members,
+                            content: (
+                                <MemberList
+                                    slug={community.slug}
+                                    members={members}
+                                    total={counts.members}
+                                    canManage={can.manage}
+                                    isGuest={auth.user === null}
+                                />
+                            ),
                         },
                     ]}
                 />

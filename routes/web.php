@@ -60,6 +60,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Community membership (docs/DESIGN.md 4.4).
     Route::post('communities/{community:slug}/join', [CommunityMembershipController::class, 'store'])->name('communities.join');
     Route::delete('communities/{community:slug}/membership', [CommunityMembershipController::class, 'destroy'])->name('communities.leave');
+    Route::delete('communities/{community:slug}/members/{member}', [CommunityMembershipController::class, 'remove'])
+        ->scopeBindings()->name('communities.members.destroy');
 
     // Another user's profile; access via ProfilePolicy (404 when denied).
     Route::get('alumni/{user:username}', [AlumniProfileController::class, 'show'])->name('alumni.show');

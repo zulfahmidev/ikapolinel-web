@@ -2,12 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AlumniStatus;
 use App\Enums\LocationType;
 use App\Models\Community;
 use App\Models\CommunityCategory;
+use App\Models\CommunityMember;
 use App\Models\Event;
 use App\Models\News;
 use App\Models\NewsCategory;
+use App\Models\User;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -17,7 +21,7 @@ use Inertia\Response;
 class CommunityController extends Controller
 {
     /** Tabs on the community page. */
-    public const TABS = ['profile', 'news', 'events'];
+    public const TABS = ['profile', 'news', 'events', 'members'];
 
     public function index(Request $request): Response
     {
@@ -77,6 +81,7 @@ class CommunityController extends Controller
             ->through(fn (Event $event) => $event->toCardArray());
 
         $membership = $community->membershipOf($request->user());
+        $canManage = Gate::allows('manage', $community);
 
         return Inertia::render('public/communities/show', [
             'community' => [
@@ -93,15 +98,17 @@ class CommunityController extends Controller
             'membership' => $membership ? ['status' => $membership->status->value, 'role' => $membership->role->value] : null,
             'can' => [
                 'join' => Gate::allows('join', $community),
-                'manage' => Gate::allows('manage', $community),
+                'manage' => $canManage,
             ],
             'tab' => $tab,
             'news' => $news,
             'events' => $events,
+            'members' => $this->members($community, $request->user(), $canManage),
             // Tab badges count everything, regardless of the filters.
             'counts' => [
                 'news' => $community->news()->published()->count(),
                 'events' => $community->events()->published()->count(),
+                'members' => $community->members()->active()->count(),
             ],
             'filters' => [
                 'news' => ['search' => $newsSearch, 'category' => $newsCategory],
@@ -112,5 +119,38 @@ class CommunityController extends Controller
             'locationTypes' => collect(LocationType::cases())
                 ->map(fn (LocationType $type) => ['value' => $type->value, 'label' => $type->label()]),
         ]);
+    }
+
+    /**
+     * Active members, newest first. Community admins see everyone; other
+     * viewers only members whose profile they may open (ProfilePolicy::view,
+     * expressed as a query: guests none, site admins all, verified alumni the
+     * verified members, everyone else only themselves).
+     *
+     * @return LengthAwarePaginator<int, array<string, mixed>>
+     */
+    private function members(Community $community, ?User $viewer, bool $canManage): LengthAwarePaginator
+    {
+        return $community->members()
+            ->active()
+            ->with('user.alumniProfile')
+            ->when(! $canManage && ! $viewer?->isAdmin(), fn ($q) => match (true) {
+                $viewer === null => $q->whereRaw('1 = 0'),
+                $viewer->isVerifiedAlumni() => $q->where(fn ($q) => $q
+                    ->where('user_id', $viewer->id)
+                    ->orWhereHas('user.alumniProfile', fn ($q) => $q->where('status', AlumniStatus::Verified))),
+                default => $q->where('user_id', $viewer->id),
+            })
+            ->latest()
+            ->latest('id')
+            ->paginate(24, pageName: 'members_page')
+            ->withQueryString()
+            ->through(fn (CommunityMember $member) => [
+                'id' => $member->id,
+                'name' => $member->user->name,
+                'username' => $member->user->username,
+                'profile_photo_url' => $member->user->profilePhotoUrl(),
+                'can_view_profile' => Gate::allows('view', $member->user),
+            ]);
     }
 }
