@@ -1,6 +1,13 @@
 import { Link, router, useForm } from '@inertiajs/react';
-import { Search, ShieldCheck, UserCheck } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import {
+    Search,
+    ShieldCheck,
+    SlidersHorizontal,
+    UserCheck,
+    UserPlus,
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
     ProfileForm,
@@ -14,10 +21,11 @@ import { Field } from '@/components/site/field';
 import { Select } from '@/components/site/select';
 import { TextInput } from '@/components/site/text-input';
 import { show as alumniShow } from '@/routes/alumni';
+import { show as communityShow } from '@/routes/communities';
 import admins from '@/routes/communities/admins';
 import members from '@/routes/communities/members';
 import settings from '@/routes/communities/settings';
-import { formatDate } from '@/lib/utils';
+import { cn, formatDate } from '@/lib/utils';
 
 export type ManagePerson = {
     /** `community_members` row id. */
@@ -394,25 +402,146 @@ function AdminsManager({
     );
 }
 
-/** "Pengaturan" tab, shown only to admins of the community. */
+export type SettingsSection = 'general' | 'requests' | 'admins';
+
+const SECTIONS: {
+    value: SettingsSection;
+    title: string;
+    /** Label below `lg`, where the list scrolls sideways. */
+    short?: string;
+    icon: LucideIcon;
+}[] = [
+    { value: 'general', title: 'Umum', icon: SlidersHorizontal },
+    {
+        value: 'requests',
+        title: 'Permintaan bergabung',
+        short: 'Permintaan',
+        icon: UserPlus,
+    },
+    { value: 'admins', title: 'Admin', icon: ShieldCheck },
+];
+
+/**
+ * "Pengaturan" tab, shown only to admins of the community. Split into
+ * Umum / Permintaan bergabung / Admin: a vertical list beside the content
+ * from `lg`, scrolling tabs above it on smaller screens. The open part is
+ * kept in the URL (`?tab=settings&section=…`).
+ */
 export function SettingsPanel({
     slug,
     manage,
+    section,
 }: {
     slug: string;
     manage: ManageData;
+    section: SettingsSection;
 }) {
+    const [active, setActive] = useState<SettingsSection>(section);
+    const listRef = useRef<HTMLUListElement>(null);
+
+    // Keep the open part visible in the sideways-scrolling list on phones.
+    useEffect(() => {
+        const list = listRef.current;
+        const item = list?.querySelector<HTMLElement>('[aria-current="true"]');
+        if (list && item && list.scrollWidth > list.clientWidth) {
+            list.scrollLeft = item.offsetLeft - list.offsetLeft - 16;
+        }
+    }, [active]);
+    const counts: Partial<Record<SettingsSection, number>> = {
+        requests: manage.requests.length,
+        admins: manage.admins.length,
+    };
+
+    const open = (next: SettingsSection) => {
+        setActive(next);
+        router.get(
+            communityShow.url(slug),
+            next === 'general'
+                ? { tab: 'settings' }
+                : { tab: 'settings', section: next },
+            {
+                only: ['settingsSection'],
+                preserveState: true,
+                preserveScroll: true,
+                replace: true,
+            },
+        );
+    };
+
     return (
-        <div className="flex flex-col gap-6">
-            <ProfileForm
-                slug={slug}
-                profile={manage.profile}
-                socialNetworks={manage.social_networks}
-                wrapper={Section}
-            />
-            <JoinModeForm slug={slug} value={manage.join_mode} />
-            <RequestsList slug={slug} requests={manage.requests} />
-            <AdminsManager slug={slug} current={manage.admins} />
+        <div className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-8">
+            <nav aria-label="Bagian pengaturan" className="min-w-0">
+                <ul
+                    ref={listRef}
+                    className="-mx-4 flex overflow-x-auto overflow-y-hidden px-4 shadow-[inset_0_-1px_0_var(--color-border)] md:mx-0 md:px-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:shadow-none"
+                >
+                    {SECTIONS.map((item) => {
+                        const selected = item.value === active;
+                        const Icon = item.icon;
+                        const count = counts[item.value];
+
+                        return (
+                            <li key={item.value} className="shrink-0">
+                                <button
+                                    type="button"
+                                    aria-current={selected ? 'true' : undefined}
+                                    onClick={() => open(item.value)}
+                                    className={cn(
+                                        'flex min-h-11 w-full items-center gap-3 border-b-2 px-4 text-left font-semibold whitespace-nowrap transition-colors duration-150 lg:rounded-lg lg:border-b-0 lg:border-l-4 lg:px-3',
+                                        selected
+                                            ? 'border-primary text-ink lg:bg-surface'
+                                            : 'border-transparent text-body hover:text-ink lg:hover:bg-surface',
+                                    )}
+                                >
+                                    <Icon
+                                        className="hidden size-5 lg:block"
+                                        strokeWidth={1.75}
+                                        aria-hidden="true"
+                                    />
+                                    <span className="lg:flex-1">
+                                        {item.short ? (
+                                            <>
+                                                <span className="lg:hidden">
+                                                    {item.short}
+                                                </span>
+                                                <span className="hidden lg:inline">
+                                                    {item.title}
+                                                </span>
+                                            </>
+                                        ) : (
+                                            item.title
+                                        )}
+                                    </span>
+                                    {count !== undefined && (
+                                        <span className="text-sm font-normal text-body">
+                                            ({count.toLocaleString('id-ID')})
+                                        </span>
+                                    )}
+                                </button>
+                            </li>
+                        );
+                    })}
+                </ul>
+            </nav>
+            <div className="flex min-w-0 flex-col gap-6">
+                {active === 'general' && (
+                    <>
+                        <ProfileForm
+                            slug={slug}
+                            profile={manage.profile}
+                            socialNetworks={manage.social_networks}
+                            wrapper={Section}
+                        />
+                        <JoinModeForm slug={slug} value={manage.join_mode} />
+                    </>
+                )}
+                {active === 'requests' && (
+                    <RequestsList slug={slug} requests={manage.requests} />
+                )}
+                {active === 'admins' && (
+                    <AdminsManager slug={slug} current={manage.admins} />
+                )}
+            </div>
         </div>
     );
 }

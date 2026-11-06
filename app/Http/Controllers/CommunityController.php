@@ -26,6 +26,9 @@ class CommunityController extends Controller
     /** Tabs on the community page. */
     public const TABS = ['profile', 'news', 'events', 'members', 'settings'];
 
+    /** Parts of the settings tab. */
+    public const SETTINGS_SECTIONS = ['general', 'requests', 'admins'];
+
     public function index(Request $request): Response
     {
         $categories = CommunityCategory::query()->orderBy('name')->get(['id', 'name', 'slug']);
@@ -116,6 +119,8 @@ class CommunityController extends Controller
             'members' => fn () => $this->members($community, $request->user(), $canManage),
             // Settings tab data; always sent (null for non-admins).
             'manage' => fn () => $canManage ? $this->manageData($community) : null,
+            // Open part of the settings tab.
+            'settingsSection' => in_array($request->query('section'), self::SETTINGS_SECTIONS, true) ? $request->query('section') : 'general',
             // Tab badges count everything, regardless of the filters.
             'counts' => fn () => [
                 'news' => $community->news()->published()->count(),

@@ -94,3 +94,27 @@ it('saves contact details from their own tab and shows errors there', function (
 
     expect($community->refresh()->contact_email)->toBe('humas@pnl.ac.id');
 })->with([[360, 740], [1280, 800]]);
+
+it('splits the community settings tab into sections', function (int $width, int $height) {
+    $community = Community::factory()->create(['join_mode' => 'approval']);
+    $admin = CommunityMember::factory()->for($community)->for(User::factory()->verifiedAlumni()->state(['name' => 'Rahmat Hidayat']))->admin()->create()->user;
+    $applicant = CommunityMember::factory()->for($community)->for(User::factory()->verifiedAlumni()->state(['name' => 'Budi Pengaju']))->pending()->create();
+    $this->actingAs($admin);
+
+    visit("/communities/{$community->slug}?tab=settings")
+        ->resize($width, $height)
+        ->assertSee('Profil komunitas')
+        ->assertDontSee('Budi Pengaju')
+        ->click('nav[aria-label="Bagian pengaturan"] button >> nth=1')
+        ->assertQueryStringHas('section', 'requests')
+        ->assertSee('Budi Pengaju')
+        ->press('Setujui')
+        ->assertSee('Permintaan bergabung disetujui.')
+        ->click('nav[aria-label="Bagian pengaturan"] button >> nth=2')
+        ->assertQueryStringHas('section', 'admins')
+        ->assertSee('Rahmat Hidayat')
+        ->assertScript('document.documentElement.scrollWidth <= window.innerWidth')
+        ->assertNoJavaScriptErrors();
+
+    expect($applicant->refresh()->isActive())->toBeTrue();
+})->with([[360, 740], [1280, 800]]);

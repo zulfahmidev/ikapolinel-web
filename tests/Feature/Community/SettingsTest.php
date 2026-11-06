@@ -170,3 +170,13 @@ it('flags whether settings rows link to a viewable profile', function () {
     $this->actingAs($admin)->getJson(route('communities.members.search', [$c, 'q' => 'zulkifli']))
         ->assertJsonPath('0.id', $plain->id)->assertJsonPath('0.can_view_profile', false);
 });
+
+it('opens the requested settings section', function () {
+    [$c, $admin] = communityWithAdmin();
+    $this->actingAs($admin);
+
+    $this->get(route('communities.show', [$c, 'tab' => 'settings']))->assertInertia(fn ($p) => $p->where('settingsSection', 'general'));
+    $this->get(route('communities.show', [$c, 'tab' => 'settings', 'section' => 'requests']))->assertInertia(fn ($p) => $p->where('settingsSection', 'requests'));
+    $this->get(route('communities.show', [$c, 'tab' => 'settings', 'section' => 'admins']))->assertInertia(fn ($p) => $p->where('settingsSection', 'admins'));
+    $this->get(route('communities.show', [$c, 'tab' => 'settings', 'section' => 'x']))->assertInertia(fn ($p) => $p->where('settingsSection', 'general'));
+});

@@ -26,6 +26,7 @@ import {
 import {
     SettingsPanel,
     type ManageData,
+    type SettingsSection,
 } from '@/components/community/settings-panel';
 import { Avatar } from '@/components/site/avatar';
 import { Button } from '@/components/site/button';
@@ -106,6 +107,8 @@ type Props = {
     members: Paginated<MemberData>;
     /** Settings tab data; null unless the viewer administers this community. */
     manage: ManageData | null;
+    /** Open part of the settings tab. */
+    settingsSection: SettingsSection;
     /** Unfiltered totals for the tab badges. */
     counts: { news: number; events: number; members: number };
     filters: Filters;
@@ -122,6 +125,7 @@ export default function CommunityShow({
     events,
     members,
     manage,
+    settingsSection,
     counts,
     filters,
     newsCategories,
@@ -574,6 +578,7 @@ export default function CommunityShow({
                                           <SettingsPanel
                                               slug={community.slug}
                                               manage={manage}
+                                              section={settingsSection}
                                           />
                                       ),
                                   },
