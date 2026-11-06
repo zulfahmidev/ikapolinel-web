@@ -27,8 +27,9 @@ Website **Ikatan Alumni Politeknik Negeri Lhokseumawe (IKAPNL)**: berita, acara,
 
 ### Tampilan
 - **Tidak ada dark mode**: jangan menulis class `dark:` atau selector `.dark` (`npm run check:no-dark` menjaga ini).
-- **shadcn/ui hanya untuk admin panel** (`pages/admin`, `components/ui`, `components/admin`). Situs & halaman pengguna memakai `components/site`, `components/profile`, `components/alumni` — Radix hanya untuk perilaku/aksesibilitas, styling ditulis sendiri. Larangan import ditegakkan aturan oxlint `no-restricted-imports` di `vite.config.ts`.
+- **shadcn/ui hanya untuk admin panel** (`pages/admin`, `components/ui`, `components/admin`). Situs & halaman pengguna memakai `components/site`, `components/profile`, `components/alumni`, `components/community` — Radix hanya untuk perilaku/aksesibilitas, styling ditulis sendiri. Larangan import ditegakkan aturan oxlint `no-restricted-imports` di `vite.config.ts`.
 - **Warna hanya lewat token** (DESIGN.md 3.3), tidak ada hex di komponen. Kuning = aksen, satu tombol kuning per area, teks di atas kuning selalu `ink`.
+- **Satu editor rich text** untuk admin & situs: `components/rich-text-editor.tsx` (gaya situs, tanpa shadcn); endpoint unggah gambar lewat prop `uploadUrl` (admin: `admin.uploads.images.store`, admin komunitas: `communities.uploads.images`). Jangan membuat editor kedua.
 - **Responsif, mobile-first**: tanpa scroll horizontal mulai 360px, area sentuh ≥ 44px, modal layar penuh di ponsel. Admin panel juga responsif. Item grid berisi teks panjang butuh `min-w-0`.
 
 ### Gambar
@@ -87,5 +88,5 @@ Sebelum menyatakan perubahan selesai: `php artisan test && npm run lint && npm r
 - Jangan buat data test dengan teks acak yang dipakai untuk pencarian/filter (Faker bisa menghasilkan kecocokan tak terduga) — kunci nilainya.
 - Gambar sumber ada di `resources/images/` (tidak disajikan): `logo-ikapnl.png` → `public/images/logo-ikapnl-{256,512}.webp`, `public/favicon.ico`, `public/favicon-192.png`, `public/apple-touch-icon.png`; `campus-pnl.png` → `public/images/campus-pnl-{768,1280,1920}.webp` (hero beranda). Jika sumber diganti, buat ulang turunannya.
 - CLI shadcn: periksa hasilnya — ia memakai pnpm (ada `pnpm-workspace.yaml`), menulis `import { cn } from "cn"`, dan menambahkan kelas `dark:`. Perbaiki ke `@/lib/utils`, hapus `dark:`, hapus `pnpm-lock.yaml`.
-- Prop Inertia bersama yang kondisional harus selalu dikirim (bernilai `null` bila tidak berlaku), karena `Inertia::share` bisa terbawa antar-request.
+- Prop Inertia bersama yang kondisional harus selalu dikirim (bernilai `null` bila tidak berlaku), karena `Inertia::share` bisa terbawa antar-request. Prop bersama yang berubah tiap request (mis. `flash`) dibungkus `Inertia::always()`: partial reload (`only: [...]`) tidak memuat ulang prop lain, sehingga nilai lamanya tetap dipakai (dulu membuat toast muncul berulang).
 - `lang/` dikecualikan dari Pint; `docs/` & `CLAUDE.md` dikecualikan dari formatter.

@@ -118,10 +118,11 @@ function normalizeUrl(url: string): string {
 
 /** Toolbar toggle: 44px on phones and touch screens, compact on desktop. */
 const toolClasses =
-    'grid size-11 shrink-0 place-items-center rounded-lg text-ink transition-colors duration-150 hover:bg-surface disabled:pointer-events-none disabled:opacity-50 aria-pressed:bg-ink aria-pressed:text-background aria-pressed:hover:bg-body md:size-9 md:pointer-coarse:size-11';
+    'grid size-11 shrink-0 place-items-center rounded-lg text-ink transition-colors duration-150 hover:bg-surface disabled:pointer-events-none disabled:opacity-50 aria-pressed:bg-ink aria-pressed:text-background aria-pressed:hover:bg-body md:size-8 md:pointer-coarse:size-11';
 
 /**
- * TipTap rich text editor for site forms (e.g. community content). Output
+ * TipTap rich text editor shared by the admin panel and the site forms
+ * (news, events, job vacancies, community posts). Output
  * HTML is sanitized again on the server (App\Support\RichText); the toolbar
  * only offers what the sanitizer keeps: h2–h4, bold/italic/underline/strike,
  * lists, quote, rule, links, and images uploaded to `uploadUrl`.

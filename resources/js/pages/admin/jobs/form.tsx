@@ -3,7 +3,7 @@ import { ExternalLink, Save } from 'lucide-react';
 import type { FormEvent, ReactNode } from 'react';
 import { ImageUpload } from '@/components/admin/image-upload';
 import { PageHeader } from '@/components/admin/page-header';
-import { RichTextEditor } from '@/components/admin/rich-text-editor';
+import { RichTextEditor } from '@/components/rich-text-editor';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -275,6 +275,7 @@ export default function JobForm({
                                     error={errors.description}
                                 >
                                     <RichTextEditor
+                                        uploadUrl={admin.uploads.images.store.url()}
                                         id="description"
                                         value={form.data.description}
                                         onChange={(html) =>

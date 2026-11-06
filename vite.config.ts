@@ -61,6 +61,8 @@ export default defineConfig({
                     'resources/js/components/site/**',
                     'resources/js/components/profile/**',
                     'resources/js/components/alumni/**',
+                    'resources/js/components/community/**',
+                    'resources/js/components/rich-text-editor.tsx',
                     'resources/js/layouts/site-*.tsx',
                     'resources/js/layouts/settings-layout.tsx',
                     'resources/js/layouts/auth-layout.tsx',

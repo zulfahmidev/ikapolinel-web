@@ -5,7 +5,7 @@ import { DateTimePicker } from '@/components/admin/date-time-picker';
 import { ImageUpload } from '@/components/admin/image-upload';
 import { MultiSelectCombobox } from '@/components/admin/multi-select-combobox';
 import { PageHeader } from '@/components/admin/page-header';
-import { RichTextEditor } from '@/components/admin/rich-text-editor';
+import { RichTextEditor } from '@/components/rich-text-editor';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -239,6 +239,7 @@ export default function EventForm({
                                     error={errors.description}
                                 >
                                     <RichTextEditor
+                                        uploadUrl={admin.uploads.images.store.url()}
                                         id="description"
                                         value={form.data.description}
                                         onChange={(html) =>

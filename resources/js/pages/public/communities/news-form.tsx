@@ -2,7 +2,7 @@ import { useForm } from '@inertiajs/react';
 import { PostFormShell } from '@/components/community/post-form-shell';
 import { Field } from '@/components/site/field';
 import { ImagePicker } from '@/components/site/image-picker';
-import { RichTextEditor } from '@/components/site/rich-text-editor';
+import { RichTextEditor } from '@/components/rich-text-editor';
 import { Select } from '@/components/site/select';
 import { TextInput } from '@/components/site/text-input';
 import { Textarea } from '@/components/site/textarea';
