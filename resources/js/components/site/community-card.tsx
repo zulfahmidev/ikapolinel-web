@@ -54,7 +54,9 @@ export function CommunityCard({
                         {community.name}
                     </Link>
                 </h3>
-                <p className="line-clamp-2 text-body">{community.summary}</p>
+                <p className="line-clamp-2 text-body">
+                    {community.tagline ?? community.summary}
+                </p>
                 {community.category && (
                     <div className="mt-auto pt-2">
                         <Tag>{community.category.name}</Tag>

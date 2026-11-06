@@ -24,7 +24,7 @@ use Inertia\Response;
 class CommunityController extends Controller
 {
     /** Tabs on the community page. */
-    public const TABS = ['profile', 'news', 'events', 'members', 'settings'];
+    public const TABS = ['about', 'news', 'events', 'members', 'settings'];
 
     /** Parts of the settings tab. */
     public const SETTINGS_SECTIONS = ['general', 'requests', 'admins'];
@@ -54,11 +54,11 @@ class CommunityController extends Controller
     public function show(Request $request, Community $community): Response
     {
         $community->load('category:id,name,slug');
-        $tab = in_array($request->query('tab'), self::TABS, true) ? $request->query('tab') : 'profile';
+        $tab = in_array($request->query('tab'), self::TABS, true) ? $request->query('tab') : 'about';
         $membership = $community->membershipOf($request->user());
         $canManage = Gate::allows('manage', $community);
         if ($tab === 'settings' && ! $canManage) {
-            $tab = 'profile';
+            $tab = 'about';
         }
 
         // Each tab has its own prefixed filters so both lists can live on one page.
@@ -99,7 +99,6 @@ class CommunityController extends Controller
         return Inertia::render('public/communities/show', [
             'community' => [
                 ...$community->toCardArray(),
-                'content' => $community->content,
                 'cover_url' => $community->coverUrl(),
                 // Absolute share image for Open Graph.
                 'share_image_url' => ($image = $community->coverUrl() ?? $community->profilePhotoUrl()) ? url($image) : null,
@@ -195,8 +194,8 @@ class CommunityController extends Controller
             'requests' => $community->members()->pending()->with('user.alumniProfile')->oldest()->oldest('id')->get()->map($person),
             'admins' => $community->members()->admins()->with('user.alumniProfile')->oldest()->oldest('id')->get()->map($person),
             'profile' => [
+                'tagline' => $community->tagline,
                 'summary' => $community->summary,
-                'content' => $community->content,
                 'contact_email' => $community->contact_email,
                 'contact_phone' => $community->contact_phone,
                 'social_links' => (object) ($community->social_links ?? []),

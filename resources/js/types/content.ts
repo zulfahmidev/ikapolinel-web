@@ -14,6 +14,8 @@ export type CommunityCardData = {
     id: number;
     name: string;
     slug: string;
+    /** Short line under the name; cards fall back to the description. */
+    tagline: string | null;
     summary: string;
     profile_photo_url: string | null;
     cover_url: string | null;

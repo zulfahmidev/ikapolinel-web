@@ -2,7 +2,6 @@ import { Link, router, usePage } from '@inertiajs/react';
 import {
     CalendarDays,
     ExternalLink,
-    FileText,
     Mail,
     Newspaper,
     Phone,
@@ -38,7 +37,6 @@ import { EmptyState } from '@/components/site/empty-state';
 import { EventCard } from '@/components/site/event-card';
 import { NewsCard } from '@/components/site/news-card';
 import { Pagination } from '@/components/site/pagination';
-import { ProseContent } from '@/components/site/prose-content';
 import { SearchToolbar } from '@/components/site/search-toolbar';
 import { Select } from '@/components/site/select';
 import { SeoHead } from '@/components/site/seo-head';
@@ -59,7 +57,7 @@ import type {
 import { presetSize } from '@/lib/image';
 import { eventStatusLabels, socialNetworkLabels } from '@/lib/labels';
 
-type Tab = 'profile' | 'news' | 'events' | 'members' | 'settings';
+type Tab = 'about' | 'news' | 'events' | 'members' | 'settings';
 type EventStatus = '' | 'upcoming' | 'ongoing' | 'past';
 type Filters = {
     news: { search: string; category: string };
@@ -76,7 +74,7 @@ const EVENT_STATUSES: Exclude<EventStatus, ''>[] = [
 function buildQuery(tab: Tab, filters: Filters) {
     return Object.fromEntries(
         Object.entries({
-            tab: tab === 'profile' ? '' : tab,
+            tab: tab === 'about' ? '' : tab,
             news_search: filters.news.search,
             news_category: filters.news.category,
             events_search: filters.events.search,
@@ -88,7 +86,6 @@ function buildQuery(tab: Tab, filters: Filters) {
 
 type Props = {
     community: CommunityCardData & {
-        content: string;
         cover_url: string | null;
         share_image_url: string | null;
         contact_email: string | null;
@@ -171,16 +168,17 @@ export default function CommunityShow({
         );
     };
 
-    const profile = (
+    const about = (
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
-            {community.content ? (
-                <ProseContent html={community.content} />
-            ) : (
-                <EmptyState
-                    icon={FileText}
-                    title="Profil komunitas ini belum diisi."
-                />
-            )}
+            <section className="flex min-w-0 flex-col gap-3">
+                <h2 className="text-xl font-bold text-ink">
+                    Tentang komunitas
+                </h2>
+                {/* Plain text; line breaks typed by the admin are kept. */}
+                <p className="whitespace-pre-line text-body">
+                    {community.summary}
+                </p>
+            </section>
             {hasContact && (
                 <Card className="flex h-fit flex-col gap-4 p-5">
                     <h2 className="font-bold text-ink">Kontak</h2>
@@ -512,6 +510,11 @@ export default function CommunityShow({
                         <h1 className="text-3xl leading-tight font-extrabold tracking-tight text-ink md:text-4xl">
                             {community.name}
                         </h1>
+                        {community.tagline && (
+                            <p className="max-w-3xl text-lg text-ink">
+                                {community.tagline}
+                            </p>
+                        )}
                         {/* Meta line: category (links to the filtered list) · member count. */}
                         <p className="flex flex-wrap items-center gap-x-2 text-body">
                             {community.category && (
@@ -539,9 +542,6 @@ export default function CommunityShow({
                                 {counts.members.toLocaleString('id-ID')} anggota
                             </span>
                         </p>
-                        <p className="max-w-3xl text-body">
-                            {community.summary}
-                        </p>
                     </div>
                     <div>
                         <JoinButton
@@ -557,9 +557,9 @@ export default function CommunityShow({
                     onValueChange={changeTab}
                     items={[
                         {
-                            value: 'profile',
-                            label: 'Profil',
-                            content: profile,
+                            value: 'about',
+                            label: 'Tentang',
+                            content: about,
                         },
                         {
                             value: 'news',

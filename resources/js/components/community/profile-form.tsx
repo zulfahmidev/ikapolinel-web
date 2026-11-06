@@ -3,16 +3,14 @@ import type { ComponentType, ReactNode } from 'react';
 import { Button } from '@/components/site/button';
 import { Field } from '@/components/site/field';
 import { ImagePicker } from '@/components/site/image-picker';
-import { RichTextEditor } from '@/components/site/rich-text-editor';
 import { TextInput } from '@/components/site/text-input';
 import { Textarea } from '@/components/site/textarea';
 import settings from '@/routes/communities/settings';
-import uploads from '@/routes/communities/uploads';
 import { socialNetworkLabels } from '@/lib/labels';
 
 export type CommunityProfileData = {
+    tagline: string | null;
     summary: string;
-    content: string;
     contact_email: string | null;
     contact_phone: string | null;
     social_links: Record<string, string>;
@@ -21,8 +19,8 @@ export type CommunityProfileData = {
 };
 
 type FormData = {
+    tagline: string;
     summary: string;
-    content: string;
     contact_email: string;
     contact_phone: string;
     social_links: Record<string, string>;
@@ -51,8 +49,8 @@ export function ProfileForm({
     wrapper: Section,
 }: Props) {
     const form = useForm<FormData>({
+        tagline: profile.tagline ?? '',
         summary: profile.summary,
-        content: profile.content,
         contact_email: profile.contact_email ?? '',
         contact_phone: profile.contact_phone ?? '',
         social_links: Object.fromEntries(
@@ -141,30 +139,33 @@ export function ProfileForm({
                     />
                 </Field>
                 <Field
-                    id="community-summary"
-                    label="Deskripsi singkat"
-                    hint="Maksimal 300 karakter."
-                    error={errors.summary}
-                    required
+                    id="community-tagline"
+                    label="Tagline"
+                    hint="Kalimat singkat di bawah nama komunitas. Maksimal 120 karakter."
+                    error={errors.tagline}
                 >
-                    <Textarea
-                        rows={3}
-                        maxLength={300}
-                        value={form.data.summary}
+                    <TextInput
+                        maxLength={120}
+                        value={form.data.tagline}
                         onChange={(event) =>
-                            form.setData('summary', event.target.value)
+                            form.setData('tagline', event.target.value)
                         }
                     />
                 </Field>
                 <Field
-                    id="community-content"
-                    label="Konten profil"
-                    error={errors.content}
+                    id="community-summary"
+                    label="Deskripsi"
+                    hint={`Tampil di tab Tentang. ${form.data.summary.length.toLocaleString('id-ID')}/2.000 karakter.`}
+                    error={errors.summary}
+                    required
                 >
-                    <RichTextEditor
-                        value={form.data.content}
-                        onChange={(html) => form.setData('content', html)}
-                        uploadUrl={uploads.images.url(slug)}
+                    <Textarea
+                        rows={8}
+                        maxLength={2000}
+                        value={form.data.summary}
+                        onChange={(event) =>
+                            form.setData('summary', event.target.value)
+                        }
                     />
                 </Field>
                 <div className="grid gap-5 sm:grid-cols-2">

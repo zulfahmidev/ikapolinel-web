@@ -3,7 +3,6 @@
 namespace App\Http\Requests\Admin;
 
 use App\Models\Community;
-use App\Support\RichText;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -20,11 +19,9 @@ class CommunityRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $content = $this->input('content');
         $links = $this->input('social_links');
 
         $this->merge([
-            'content' => is_string($content) ? RichText::sanitize($content) : '',
             'slug' => $this->filled('slug') ? $this->input('slug') : null,
             'social_links' => is_array($links) ? array_filter($links, fn ($v) => is_string($v) && trim($v) !== '') : null,
         ]);
@@ -42,8 +39,8 @@ class CommunityRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['nullable', 'string', 'max:190', 'alpha_dash:ascii', Rule::unique('communities', 'slug')->ignore($community?->id)],
             'community_category_id' => ['required', 'integer', Rule::exists('community_categories', 'id')],
-            'summary' => ['required', 'string', 'max:300'],
-            'content' => ['present', 'string'],
+            'tagline' => ['nullable', 'string', 'max:120'],
+            'summary' => ['required', 'string', 'max:2000'],
             'contact_email' => ['nullable', 'email', 'max:255'],
             'contact_phone' => ['nullable', 'string', 'max:30'],
             'social_links' => ['nullable', 'array:'.implode(',', self::SOCIAL_NETWORKS)],
@@ -64,8 +61,8 @@ class CommunityRequest extends FormRequest
             'name' => 'Nama komunitas',
             'slug' => 'Slug',
             'community_category_id' => 'Kategori',
-            'summary' => 'Deskripsi singkat',
-            'content' => 'Konten profil',
+            'tagline' => 'Tagline',
+            'summary' => 'Deskripsi',
             'contact_email' => 'Email kontak',
             'contact_phone' => 'Telepon kontak',
             'social_links' => 'Media sosial',
@@ -88,8 +85,8 @@ class CommunityRequest extends FormRequest
             'name' => $this->validated('name'),
             'slug' => $this->validated('slug') ?? $community?->slug,
             'community_category_id' => (int) $this->validated('community_category_id'),
+            'tagline' => $this->validated('tagline'),
             'summary' => $this->validated('summary'),
-            'content' => RichText::isEmpty($this->validated('content')) ? '' : $this->validated('content'),
             'contact_email' => $this->validated('contact_email'),
             'contact_phone' => $this->validated('contact_phone'),
             'social_links' => $links ?: null,

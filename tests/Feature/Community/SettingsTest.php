@@ -28,7 +28,7 @@ it('shows the settings tab only to admins of that community', function () {
 
     foreach ([$member, $otherAdmin, User::factory()->admin()->create()] as $viewer) {
         $this->actingAs($viewer)->get(route('communities.show', [$c, 'tab' => 'settings']))
-            ->assertInertia(fn ($p) => $p->where('tab', 'profile')->where('manage', null));
+            ->assertInertia(fn ($p) => $p->where('tab', 'about')->where('manage', null));
     }
     auth()->logout();
     $this->get(route('communities.show', [$c, 'tab' => 'settings']))->assertInertia(fn ($p) => $p->where('manage', null));
@@ -42,26 +42,24 @@ it('updates profile fields and ignores name, slug and category', function () {
 
     $this->actingAs($admin)->put(route('communities.settings.profile', $c), [
         'name' => 'Diubah', 'slug' => 'diubah', 'community_category_id' => CommunityCategory::factory()->create()->id,
-        'summary' => 'Ringkasan baru', 'content' => '<p>Isi</p>', 'contact_email' => 'humas@pnl.ac.id', 'contact_phone' => '0812',
+        'tagline' => 'Tagline baru', 'summary' => 'Ringkasan baru', 'contact_email' => 'humas@pnl.ac.id', 'contact_phone' => '0812',
         'social_links' => ['instagram' => 'https://instagram.com/x'],
         'profile_photo' => UploadedFile::fake()->image('p.png', 600, 600),
     ])->assertRedirect()->assertSessionHasNoErrors();
 
     $c->refresh();
     expect($c->name)->toBe('Komunitas Asli')->and($c->slug)->toBe($slug)->and($c->community_category_id)->toBe($category->id)
-        ->and($c->summary)->toBe('Ringkasan baru')->and($c->contact_email)->toBe('humas@pnl.ac.id')
+        ->and($c->tagline)->toBe('Tagline baru')->and($c->summary)->toBe('Ringkasan baru')->and($c->contact_email)->toBe('humas@pnl.ac.id')
         ->and($c->social_links)->toBe(['instagram' => 'https://instagram.com/x']);
     Storage::disk('public')->assertExists($c->profile_photo_path);
 });
 
-it('sanitizes profile content', function () {
-    [$c, $admin] = communityWithAdmin();
+it('clears an emptied tagline', function () {
+    [$c, $admin] = communityWithAdmin(['tagline' => 'Lama']);
 
-    $this->actingAs($admin)->put(route('communities.settings.profile', $c), [
-        'summary' => 'Ringkas', 'content' => '<h2>Profil</h2><script>alert(1)</script>',
-    ])->assertSessionHasNoErrors();
+    $this->actingAs($admin)->put(route('communities.settings.profile', $c), ['tagline' => '', 'summary' => 'Ringkas'])->assertSessionHasNoErrors();
 
-    expect($c->refresh()->content)->toBe('<h2>Profil</h2>');
+    expect($c->refresh()->tagline)->toBeNull();
 });
 
 it('switches join mode and leaves pending rows pending', function () {

@@ -8,7 +8,6 @@ import {
 } from '@/components/admin/community-members-card';
 import { ImageUpload } from '@/components/admin/image-upload';
 import { PageHeader } from '@/components/admin/page-header';
-import { RichTextEditor } from '@/components/admin/rich-text-editor';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -33,8 +32,8 @@ type CommunityData = {
     name: string;
     slug: string;
     community_category_id: number | null;
+    tagline: string | null;
     summary: string;
-    content: string;
     contact_email: string | null;
     contact_phone: string | null;
     social_links: Record<string, string>;
@@ -67,8 +66,8 @@ type FormData = {
     name: string;
     slug: string;
     community_category_id: number | null;
+    tagline: string;
     summary: string;
-    content: string;
     contact_email: string;
     contact_phone: string;
     social_links: Record<string, string>;
@@ -78,10 +77,12 @@ type FormData = {
     remove_cover: boolean;
 };
 
-const SUMMARY_MAX = 300;
+const SUMMARY_MAX = 2000;
+const TAGLINE_MAX = 120;
 
 const textFieldLabels = {
     name: 'Nama komunitas',
+    tagline: 'Tagline',
     slug: 'Slug',
     contact_email: 'Email kontak',
     contact_phone: 'Telepon kontak',
@@ -125,8 +126,8 @@ export default function CommunityForm({
         name: community?.name ?? '',
         slug: community?.slug ?? '',
         community_category_id: community?.community_category_id ?? null,
+        tagline: community?.tagline ?? '',
         summary: community?.summary ?? '',
-        content: community?.content ?? '',
         contact_email: community?.contact_email ?? '',
         contact_phone: community?.contact_phone ?? '',
         social_links: Object.fromEntries(
@@ -186,6 +187,7 @@ export default function CommunityForm({
             help?: string;
             className?: string;
             inputMode?: 'email' | 'tel';
+            maxLength?: number;
         } = {},
     ) => (
         <div className="grid gap-2">
@@ -194,6 +196,7 @@ export default function CommunityForm({
                 id={key}
                 type={options.type ?? 'text'}
                 inputMode={options.inputMode}
+                maxLength={options.maxLength}
                 value={form.data[key]}
                 onChange={(event) => form.setData(key, event.target.value)}
                 className={options.className ?? 'h-11 md:h-9'}
@@ -226,6 +229,10 @@ export default function CommunityForm({
                     <CardContent className="flex flex-col gap-5 p-4 md:p-6">
                         {textField('name', {
                             className: 'h-11 text-base font-semibold md:h-10',
+                        })}
+                        {textField('tagline', {
+                            help: `Kalimat singkat di bawah nama komunitas. Maksimal ${TAGLINE_MAX} karakter.`,
+                            maxLength: TAGLINE_MAX,
                         })}
                         {textField('slug', {
                             help: 'Bagian URL komunitas. Kosongkan untuk dibuat otomatis dari nama.',
@@ -276,36 +283,25 @@ export default function CommunityForm({
                         </div>
                         <div className="grid gap-2">
                             <div className="flex items-center justify-between gap-2">
-                                <Label htmlFor="summary">
-                                    Deskripsi singkat
-                                </Label>
+                                <Label htmlFor="summary">Deskripsi</Label>
                                 <span className="text-xs text-muted-foreground tabular-nums">
-                                    {form.data.summary.length}/{SUMMARY_MAX}
+                                    {form.data.summary.length.toLocaleString(
+                                        'id-ID',
+                                    )}
+                                    /{SUMMARY_MAX.toLocaleString('id-ID')}
                                 </span>
                             </div>
                             <Textarea
                                 id="summary"
                                 value={form.data.summary}
                                 maxLength={SUMMARY_MAX}
-                                rows={3}
+                                rows={8}
                                 onChange={(event) =>
                                     form.setData('summary', event.target.value)
                                 }
                                 aria-invalid={!!errors.summary}
                             />
                             <InputError message={errors.summary} />
-                        </div>
-                        <div className="grid gap-2">
-                            <Label htmlFor="content">Konten profil</Label>
-                            <RichTextEditor
-                                id="content"
-                                value={form.data.content}
-                                onChange={(html) =>
-                                    form.setData('content', html)
-                                }
-                                invalid={!!errors.content}
-                            />
-                            <InputError message={errors.content} />
                         </div>
                     </CardContent>
                 </Card>

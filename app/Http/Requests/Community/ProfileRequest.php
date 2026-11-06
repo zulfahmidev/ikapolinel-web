@@ -4,7 +4,6 @@ namespace App\Http\Requests\Community;
 
 use App\Http\Requests\Admin\CommunityRequest;
 use App\Models\Community;
-use App\Support\RichText;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
@@ -50,8 +49,8 @@ class ProfileRequest extends CommunityRequest
         $links = $this->validated('social_links');
 
         return [
+            'tagline' => $this->validated('tagline'),
             'summary' => $this->validated('summary'),
-            'content' => RichText::isEmpty($this->validated('content')) ? '' : $this->validated('content'),
             'contact_email' => $this->validated('contact_email'),
             'contact_phone' => $this->validated('contact_phone'),
             'social_links' => $links ?: null,

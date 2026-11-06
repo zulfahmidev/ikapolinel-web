@@ -7,6 +7,7 @@ use App\Models\News;
 use App\Models\NewsCategory;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
 it('shows community with its news on the news tab', function () {
@@ -15,10 +16,24 @@ it('shows community with its news on the news tab', function () {
     $this->get(route('communities.show', [$c, 'tab' => 'news']))->assertInertia(fn ($p) => $p->component('public/communities/show')->has('news.data', 1));
 });
 
-it('defaults to the profile tab and ignores unknown tabs', function () {
-    $c = Community::factory()->create();
-    $this->get(route('communities.show', $c))->assertInertia(fn ($p) => $p->where('tab', 'profile')->where('community.content', $c->content));
-    $this->get(route('communities.show', [$c, 'tab' => 'x']))->assertInertia(fn ($p) => $p->where('tab', 'profile'));
+it('defaults to the about tab and ignores unknown tabs', function () {
+    $c = Community::factory()->create(['tagline' => 'Bersama lebih kuat', 'summary' => "Baris satu\nBaris dua"]);
+    $this->get(route('communities.show', $c))->assertInertia(fn ($p) => $p->where('tab', 'about')
+        ->where('community.tagline', 'Bersama lebih kuat')
+        ->where('community.summary', "Baris satu\nBaris dua")
+        ->missing('community.content'));
+    $this->get(route('communities.show', [$c, 'tab' => 'x']))->assertInertia(fn ($p) => $p->where('tab', 'about'));
+    $this->get(route('communities.show', [$c, 'tab' => 'profile']))->assertInertia(fn ($p) => $p->where('tab', 'about'));
+});
+
+it('puts the tagline on community cards', function () {
+    Community::factory()->create(['tagline' => 'Bersama lebih kuat']);
+    $this->get(route('communities.index'))->assertInertia(fn ($p) => $p->where('communities.data.0.tagline', 'Bersama lebih kuat'));
+});
+
+it('no longer has a profile content column', function () {
+    expect(Schema::hasColumn('communities', 'content'))->toBeFalse()
+        ->and(Schema::hasColumn('communities', 'tagline'))->toBeTrue();
 });
 
 it('sends the cover and profile photo on community cards', function () {
@@ -42,16 +57,16 @@ it('404s for a deleted community', function () {
     $this->get(route('communities.show', $c->slug))->assertNotFound();
 });
 
-it('creates a community with profile photo, cover and sanitized content', function () {
+it('creates a community with tagline, profile photo and cover', function () {
     Storage::fake('public');
     $category = CommunityCategory::factory()->create();
     $this->actingAs(User::factory()->admin()->create())->post(route('admin.communities.store'), [
-        'name' => 'Alumni Teknik Sipil', 'community_category_id' => $category->id, 'summary' => 'Ringkas', 'content' => '<h2>Profil</h2><script>x</script>',
+        'name' => 'Alumni Teknik Sipil', 'community_category_id' => $category->id, 'tagline' => 'Bersama lebih kuat', 'summary' => 'Ringkas', 'content' => '<h2>Diabaikan</h2>',
         'contact_email' => 'sipil@pnl.ac.id', 'social_links' => ['instagram' => 'https://instagram.com/sipil'],
         'profile_photo' => UploadedFile::fake()->image('p.png', 600, 600), 'cover' => UploadedFile::fake()->image('c.jpg', 1800, 600),
     ])->assertRedirect();
     $c = Community::first();
-    expect($c->slug)->toBe('alumni-teknik-sipil')->and($c->community_category_id)->toBe($category->id)->and($c->content)->toBe('<h2>Profil</h2>')
+    expect($c->slug)->toBe('alumni-teknik-sipil')->and($c->community_category_id)->toBe($category->id)->and($c->tagline)->toBe('Bersama lebih kuat')
         ->and($c->social_links)->toBe(['instagram' => 'https://instagram.com/sipil']);
     Storage::disk('public')->assertExists([$c->profile_photo_path, $c->cover_path]);
 });
@@ -59,7 +74,7 @@ it('creates a community with profile photo, cover and sanitized content', functi
 it('updates and deletes communities', function () {
     $c = Community::factory()->for(CommunityCategory::factory(), 'category')->create();
     $admin = User::factory()->admin()->create();
-    $this->actingAs($admin)->put(route('admin.communities.update', $c), [...$c->only('name', 'community_category_id', 'summary', 'content'), 'summary' => 'Baru'])->assertRedirect();
+    $this->actingAs($admin)->put(route('admin.communities.update', $c), [...$c->only('name', 'community_category_id', 'summary'), 'summary' => 'Baru'])->assertRedirect();
     expect($c->fresh()->summary)->toBe('Baru');
     $this->actingAs($admin)->delete(route('admin.communities.destroy', $c))->assertRedirect();
     expect(Community::count())->toBe(0);
@@ -109,4 +124,17 @@ it('filters the events tab by status, location type and search', function () {
     // Unknown values are ignored.
     $this->get(route('communities.show', [$c, 'tab' => 'events', 'events_status' => 'x', 'events_location' => 'x']))
         ->assertInertia(fn ($p) => $p->has('events.data', 3)->where('filters.events.status', '')->where('filters.events.location', ''));
+});
+
+it('limits the tagline to 120 and the description to 2000 characters', function () {
+    $category = CommunityCategory::factory()->create();
+    $admin = User::factory()->admin()->create();
+    $base = ['name' => 'Alumni Mesin', 'community_category_id' => $category->id];
+
+    $this->actingAs($admin)->post(route('admin.communities.store'), [...$base, 'tagline' => str_repeat('a', 121), 'summary' => str_repeat('b', 2001)])
+        ->assertSessionHasErrors(['tagline', 'summary']);
+    $this->actingAs($admin)->post(route('admin.communities.store'), [...$base, 'tagline' => str_repeat('a', 120), 'summary' => str_repeat('b', 2000)])
+        ->assertSessionHasNoErrors();
+
+    expect(Community::sole()->summary)->toHaveLength(2000);
 });

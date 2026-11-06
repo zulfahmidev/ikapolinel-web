@@ -21,12 +21,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  *
  * @property int $id
  * @property string $name
+ * @property string|null $tagline
  * @property string $slug
  * @property int|null $community_category_id
  * @property string|null $profile_photo_path
  * @property string|null $cover_path
  * @property string $summary
- * @property string $content
  * @property string|null $contact_email
  * @property string|null $contact_phone
  * @property array<string, string>|null $social_links
@@ -37,7 +37,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property CarbonImmutable|null $deleted_at
  * @property-read CommunityCategory|null $category
  */
-#[Fillable(['name', 'slug', 'community_category_id', 'profile_photo_path', 'cover_path', 'summary', 'content', 'contact_email', 'contact_phone', 'social_links', 'join_mode', 'created_by'])]
+#[Fillable(['name', 'tagline', 'slug', 'community_category_id', 'profile_photo_path', 'cover_path', 'summary', 'contact_email', 'contact_phone', 'social_links', 'join_mode', 'created_by'])]
 class Community extends Model
 {
     /** @use HasFactory<CommunityFactory> */
@@ -136,6 +136,7 @@ class Community extends Model
             'id' => $this->id,
             'name' => $this->name,
             'slug' => $this->slug,
+            'tagline' => $this->tagline,
             'summary' => $this->summary,
             'profile_photo_url' => $this->profilePhotoUrl(),
             'cover_url' => $this->coverUrl(),

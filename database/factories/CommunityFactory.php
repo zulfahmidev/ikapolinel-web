@@ -15,8 +15,8 @@ class CommunityFactory extends Factory
     {
         return [
             'name' => 'Komunitas '.ucfirst(fake()->unique()->word()).' '.fake()->word(),
-            'summary' => fake()->sentence(),
-            'content' => '<p>'.fake()->paragraph().'</p>',
+            'tagline' => fake()->sentence(4),
+            'summary' => fake()->paragraph(),
             'created_by' => User::factory(),
         ];
     }
