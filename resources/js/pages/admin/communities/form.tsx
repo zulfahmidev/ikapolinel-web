@@ -1,5 +1,6 @@
-import { Head, useForm } from '@inertiajs/react';
+import { Head, router, useForm } from '@inertiajs/react';
 import { ExternalLink, Save } from 'lucide-react';
+import { useState } from 'react';
 import type { FormEvent } from 'react';
 import {
     CommunityMembersCard,
@@ -20,6 +21,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import admin from '@/routes/admin';
 import { show as communityShow } from '@/routes/communities';
@@ -49,6 +51,8 @@ type Props = {
     membersSearch?: string;
     membersTotal?: number;
     membersLimit?: number;
+    /** Edit only: open tab, from `?tab=`. */
+    tab?: 'profile' | 'members';
 };
 
 type FormData = {
@@ -88,7 +92,26 @@ export default function CommunityForm({
     membersSearch,
     membersTotal,
     membersLimit,
+    tab = 'profile',
 }: Props) {
+    const [activeTab, setActiveTab] = useState(tab);
+    // Keep the tab in the URL so reloads and the member search stay on it.
+    const changeTab = (value: string) => {
+        const next = value === 'members' ? 'members' : 'profile';
+        setActiveTab(next);
+        if (community) {
+            router.get(
+                admin.communities.edit.url(community.id),
+                next === 'members' ? { tab: next } : {},
+                {
+                    only: ['tab'],
+                    preserveState: true,
+                    preserveScroll: true,
+                    replace: true,
+                },
+            );
+        }
+    };
     const form = useForm<FormData>({
         name: community?.name ?? '',
         slug: community?.slug ?? '',
@@ -161,10 +184,228 @@ export default function CommunityForm({
         </div>
     );
 
+    const formElement = (
+        <form
+            id="community-form"
+            onSubmit={submit}
+            className="flex flex-col gap-6"
+            noValidate
+        >
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+                <Card className="min-w-0 py-0">
+                    <CardContent className="flex flex-col gap-5 p-4 md:p-6">
+                        {textField('name', {
+                            className: 'h-11 text-base font-semibold md:h-10',
+                        })}
+                        {textField('slug', {
+                            help: 'Bagian URL komunitas. Kosongkan untuk dibuat otomatis dari nama.',
+                            className: 'h-11 font-mono text-sm md:h-9',
+                        })}
+                        <div className="grid gap-2">
+                            <Label htmlFor="community_category_id">
+                                Kategori
+                            </Label>
+                            <Select
+                                value={
+                                    form.data.community_category_id
+                                        ? String(
+                                              form.data.community_category_id,
+                                          )
+                                        : ''
+                                }
+                                onValueChange={(value) =>
+                                    form.setData(
+                                        'community_category_id',
+                                        Number(value),
+                                    )
+                                }
+                            >
+                                <SelectTrigger
+                                    id="community_category_id"
+                                    className="h-11 w-full md:h-9"
+                                    aria-invalid={
+                                        !!errors.community_category_id
+                                    }
+                                >
+                                    <SelectValue placeholder="Pilih kategori" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {categories.map((category) => (
+                                        <SelectItem
+                                            key={category.value}
+                                            value={String(category.value)}
+                                        >
+                                            {category.label}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                            <InputError
+                                message={errors.community_category_id}
+                            />
+                        </div>
+                        <div className="grid gap-2">
+                            <div className="flex items-center justify-between gap-2">
+                                <Label htmlFor="summary">
+                                    Deskripsi singkat
+                                </Label>
+                                <span className="text-xs text-muted-foreground tabular-nums">
+                                    {form.data.summary.length}/{SUMMARY_MAX}
+                                </span>
+                            </div>
+                            <Textarea
+                                id="summary"
+                                value={form.data.summary}
+                                maxLength={SUMMARY_MAX}
+                                rows={3}
+                                onChange={(event) =>
+                                    form.setData('summary', event.target.value)
+                                }
+                                aria-invalid={!!errors.summary}
+                            />
+                            <InputError message={errors.summary} />
+                        </div>
+                        <div className="grid gap-2">
+                            <Label htmlFor="content">Konten profil</Label>
+                            <RichTextEditor
+                                id="content"
+                                value={form.data.content}
+                                onChange={(html) =>
+                                    form.setData('content', html)
+                                }
+                                invalid={!!errors.content}
+                            />
+                            <InputError message={errors.content} />
+                        </div>
+                    </CardContent>
+                </Card>
+
+                <div className="flex min-w-0 flex-col gap-6">
+                    <Card className="gap-4 py-5">
+                        <CardHeader className="px-5">
+                            <CardTitle>Foto & sampul</CardTitle>
+                        </CardHeader>
+                        <CardContent className="flex flex-col gap-5 px-5">
+                            <div className="grid gap-2">
+                                <Label htmlFor="profile_photo">
+                                    Foto profil
+                                </Label>
+                                <div className="w-40">
+                                    <ImageUpload
+                                        id="profile_photo"
+                                        preset="community_photo"
+                                        value={
+                                            form.data.remove_profile_photo
+                                                ? null
+                                                : (community?.profile_photo_url ??
+                                                  null)
+                                        }
+                                        onChange={(file) =>
+                                            form.setData((data) => ({
+                                                ...data,
+                                                profile_photo: file,
+                                                remove_profile_photo:
+                                                    file === null,
+                                            }))
+                                        }
+                                    />
+                                </div>
+                                <p className="text-xs text-muted-foreground">
+                                    Rasio 1:1, JPG/PNG/WebP, maksimal 2 MB.
+                                </p>
+                                <InputError message={errors.profile_photo} />
+                            </div>
+                            <div className="grid gap-2">
+                                <Label htmlFor="cover">Gambar sampul</Label>
+                                <ImageUpload
+                                    id="cover"
+                                    preset="community_cover"
+                                    value={
+                                        form.data.remove_cover
+                                            ? null
+                                            : (community?.cover_url ?? null)
+                                    }
+                                    onChange={(file) =>
+                                        form.setData((data) => ({
+                                            ...data,
+                                            cover: file,
+                                            remove_cover: file === null,
+                                        }))
+                                    }
+                                />
+                                <InputError message={errors.cover} />
+                            </div>
+                        </CardContent>
+                    </Card>
+
+                    <Card className="gap-4 py-5">
+                        <CardHeader className="px-5">
+                            <CardTitle>Kontak & media sosial</CardTitle>
+                        </CardHeader>
+                        <CardContent className="flex flex-col gap-4 px-5">
+                            {textField('contact_email', {
+                                type: 'email',
+                                inputMode: 'email',
+                            })}
+                            {textField('contact_phone', {
+                                type: 'tel',
+                                inputMode: 'tel',
+                            })}
+                            {socialNetworks.map((network) => (
+                                <div key={network} className="grid gap-2">
+                                    <Label htmlFor={`social-${network}`}>
+                                        {socialLabels[network]}
+                                    </Label>
+                                    <Input
+                                        id={`social-${network}`}
+                                        type="url"
+                                        inputMode="url"
+                                        placeholder="https://"
+                                        value={
+                                            form.data.social_links[network] ??
+                                            ''
+                                        }
+                                        onChange={(event) =>
+                                            form.setData('social_links', {
+                                                ...form.data.social_links,
+                                                [network]: event.target.value,
+                                            })
+                                        }
+                                        className="h-11 md:h-9"
+                                        aria-invalid={
+                                            !!errors[`social_links.${network}`]
+                                        }
+                                    />
+                                    <InputError
+                                        message={
+                                            errors[`social_links.${network}`]
+                                        }
+                                    />
+                                </div>
+                            ))}
+                            <InputError message={errors.social_links} />
+                        </CardContent>
+                    </Card>
+                </div>
+            </div>
+
+            <div className="flex justify-end lg:hidden">
+                <Button
+                    type="submit"
+                    className="h-11 w-full sm:w-auto"
+                    disabled={form.processing}
+                >
+                    <Save />
+                    Simpan
+                </Button>
+            </div>
+        </form>
+    );
+
     return (
         <>
             <Head title={title} />
-            <form onSubmit={submit} className="flex flex-col gap-6" noValidate>
+            <div className="flex flex-col gap-6">
                 <PageHeader
                     title={title}
                     actions={
@@ -185,251 +426,52 @@ export default function CommunityForm({
                                     </a>
                                 </Button>
                             )}
-                            <Button
-                                type="submit"
-                                className="h-11 md:h-9"
-                                disabled={form.processing}
-                            >
-                                <Save />
-                                Simpan
-                            </Button>
+                            {activeTab === 'profile' && (
+                                <Button
+                                    type="submit"
+                                    form="community-form"
+                                    className="h-11 md:h-9"
+                                    disabled={form.processing}
+                                >
+                                    <Save />
+                                    Simpan
+                                </Button>
+                            )}
                         </>
                     }
                 />
-
-                <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-                    <Card className="min-w-0 py-0">
-                        <CardContent className="flex flex-col gap-5 p-4 md:p-6">
-                            {textField('name', {
-                                className:
-                                    'h-11 text-base font-semibold md:h-10',
-                            })}
-                            {textField('slug', {
-                                help: 'Bagian URL komunitas. Kosongkan untuk dibuat otomatis dari nama.',
-                                className: 'h-11 font-mono text-sm md:h-9',
-                            })}
-                            <div className="grid gap-2">
-                                <Label htmlFor="community_category_id">
-                                    Kategori
-                                </Label>
-                                <Select
-                                    value={
-                                        form.data.community_category_id
-                                            ? String(
-                                                  form.data
-                                                      .community_category_id,
-                                              )
-                                            : ''
-                                    }
-                                    onValueChange={(value) =>
-                                        form.setData(
-                                            'community_category_id',
-                                            Number(value),
-                                        )
-                                    }
-                                >
-                                    <SelectTrigger
-                                        id="community_category_id"
-                                        className="h-11 w-full md:h-9"
-                                        aria-invalid={
-                                            !!errors.community_category_id
-                                        }
-                                    >
-                                        <SelectValue placeholder="Pilih kategori" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {categories.map((category) => (
-                                            <SelectItem
-                                                key={category.value}
-                                                value={String(category.value)}
-                                            >
-                                                {category.label}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                                <InputError
-                                    message={errors.community_category_id}
+                {community && members ? (
+                    <Tabs value={activeTab} onValueChange={changeTab}>
+                        <TabsList>
+                            <TabsTrigger value="profile">Profil</TabsTrigger>
+                            <TabsTrigger value="members">
+                                Anggota
+                                <span className="text-muted-foreground">
+                                    (
+                                    {(
+                                        membersTotal ?? members.length
+                                    ).toLocaleString('id-ID')}
+                                    )
+                                </span>
+                            </TabsTrigger>
+                        </TabsList>
+                        <TabsContent value="profile">{formElement}</TabsContent>
+                        <TabsContent value="members">
+                            <div className="max-w-2xl">
+                                <CommunityMembersCard
+                                    communityId={community.id}
+                                    members={members}
+                                    search={membersSearch ?? ''}
+                                    total={membersTotal ?? members.length}
+                                    limit={membersLimit ?? members.length}
                                 />
                             </div>
-                            <div className="grid gap-2">
-                                <div className="flex items-center justify-between gap-2">
-                                    <Label htmlFor="summary">
-                                        Deskripsi singkat
-                                    </Label>
-                                    <span className="text-xs text-muted-foreground tabular-nums">
-                                        {form.data.summary.length}/{SUMMARY_MAX}
-                                    </span>
-                                </div>
-                                <Textarea
-                                    id="summary"
-                                    value={form.data.summary}
-                                    maxLength={SUMMARY_MAX}
-                                    rows={3}
-                                    onChange={(event) =>
-                                        form.setData(
-                                            'summary',
-                                            event.target.value,
-                                        )
-                                    }
-                                    aria-invalid={!!errors.summary}
-                                />
-                                <InputError message={errors.summary} />
-                            </div>
-                            <div className="grid gap-2">
-                                <Label htmlFor="content">Konten profil</Label>
-                                <RichTextEditor
-                                    id="content"
-                                    value={form.data.content}
-                                    onChange={(html) =>
-                                        form.setData('content', html)
-                                    }
-                                    invalid={!!errors.content}
-                                />
-                                <InputError message={errors.content} />
-                            </div>
-                        </CardContent>
-                    </Card>
-
-                    <div className="flex min-w-0 flex-col gap-6">
-                        <Card className="gap-4 py-5">
-                            <CardHeader className="px-5">
-                                <CardTitle>Foto & sampul</CardTitle>
-                            </CardHeader>
-                            <CardContent className="flex flex-col gap-5 px-5">
-                                <div className="grid gap-2">
-                                    <Label htmlFor="profile_photo">
-                                        Foto profil
-                                    </Label>
-                                    <div className="w-40">
-                                        <ImageUpload
-                                            id="profile_photo"
-                                            preset="community_photo"
-                                            value={
-                                                form.data.remove_profile_photo
-                                                    ? null
-                                                    : (community?.profile_photo_url ??
-                                                      null)
-                                            }
-                                            onChange={(file) =>
-                                                form.setData((data) => ({
-                                                    ...data,
-                                                    profile_photo: file,
-                                                    remove_profile_photo:
-                                                        file === null,
-                                                }))
-                                            }
-                                        />
-                                    </div>
-                                    <p className="text-xs text-muted-foreground">
-                                        Rasio 1:1, JPG/PNG/WebP, maksimal 2 MB.
-                                    </p>
-                                    <InputError
-                                        message={errors.profile_photo}
-                                    />
-                                </div>
-                                <div className="grid gap-2">
-                                    <Label htmlFor="cover">Gambar sampul</Label>
-                                    <ImageUpload
-                                        id="cover"
-                                        preset="community_cover"
-                                        value={
-                                            form.data.remove_cover
-                                                ? null
-                                                : (community?.cover_url ?? null)
-                                        }
-                                        onChange={(file) =>
-                                            form.setData((data) => ({
-                                                ...data,
-                                                cover: file,
-                                                remove_cover: file === null,
-                                            }))
-                                        }
-                                    />
-                                    <InputError message={errors.cover} />
-                                </div>
-                            </CardContent>
-                        </Card>
-
-                        <Card className="gap-4 py-5">
-                            <CardHeader className="px-5">
-                                <CardTitle>Kontak & media sosial</CardTitle>
-                            </CardHeader>
-                            <CardContent className="flex flex-col gap-4 px-5">
-                                {textField('contact_email', {
-                                    type: 'email',
-                                    inputMode: 'email',
-                                })}
-                                {textField('contact_phone', {
-                                    type: 'tel',
-                                    inputMode: 'tel',
-                                })}
-                                {socialNetworks.map((network) => (
-                                    <div key={network} className="grid gap-2">
-                                        <Label htmlFor={`social-${network}`}>
-                                            {socialLabels[network]}
-                                        </Label>
-                                        <Input
-                                            id={`social-${network}`}
-                                            type="url"
-                                            inputMode="url"
-                                            placeholder="https://"
-                                            value={
-                                                form.data.social_links[
-                                                    network
-                                                ] ?? ''
-                                            }
-                                            onChange={(event) =>
-                                                form.setData('social_links', {
-                                                    ...form.data.social_links,
-                                                    [network]:
-                                                        event.target.value,
-                                                })
-                                            }
-                                            className="h-11 md:h-9"
-                                            aria-invalid={
-                                                !!errors[
-                                                    `social_links.${network}`
-                                                ]
-                                            }
-                                        />
-                                        <InputError
-                                            message={
-                                                errors[
-                                                    `social_links.${network}`
-                                                ]
-                                            }
-                                        />
-                                    </div>
-                                ))}
-                                <InputError message={errors.social_links} />
-                            </CardContent>
-                        </Card>
-                    </div>
-                </div>
-
-                <div className="flex justify-end lg:hidden">
-                    <Button
-                        type="submit"
-                        className="h-11 w-full sm:w-auto"
-                        disabled={form.processing}
-                    >
-                        <Save />
-                        Simpan
-                    </Button>
-                </div>
-            </form>
-            {community && members && (
-                <div className="mt-6 max-w-2xl">
-                    <CommunityMembersCard
-                        communityId={community.id}
-                        members={members}
-                        search={membersSearch ?? ''}
-                        total={membersTotal ?? members.length}
-                        limit={membersLimit ?? members.length}
-                    />
-                </div>
-            )}
+                        </TabsContent>
+                    </Tabs>
+                ) : (
+                    formElement
+                )}
+            </div>
         </>
     );
 }

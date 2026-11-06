@@ -54,3 +54,21 @@ it('has no horizontal scroll on community admin pages', function (int $width, in
         visit("/communities/{$community->slug}{$suffix}")->resize($width, $height)->assertScript('document.documentElement.scrollWidth <= window.innerWidth')->assertNoJavaScriptErrors();
     }
 })->with([[360, 740], [768, 1024], [1024, 768], [1280, 800]]);
+
+it('lets a site admin appoint a community admin from the members tab', function (int $width, int $height) {
+    $community = Community::factory()->create();
+    $member = CommunityMember::factory()->for($community)->for(User::factory()->state(['name' => 'Citra Lestari']))->create();
+    $this->actingAs(User::factory()->admin()->create());
+
+    visit("/admin/communities/{$community->id}/edit")
+        ->resize($width, $height)
+        ->click('[role="tab"] >> nth=1')
+        ->assertSee('Citra Lestari')
+        ->assertQueryStringHas('tab', 'members')
+        ->press('Jadikan admin')
+        ->assertSee('Peran anggota berhasil diperbarui.')
+        ->assertScript('document.documentElement.scrollWidth <= window.innerWidth')
+        ->assertNoJavaScriptErrors();
+
+    expect($community->isAdminedBy($member->user))->toBeTrue();
+})->with([[360, 740], [1280, 800]]);

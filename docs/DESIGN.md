@@ -464,7 +464,7 @@ Hanya untuk admin & superadmin. Layout: sidebar (Dashboard; **Konten**: Berita, 
 | Berita | Filter status & kategori; status Terbit/Draf/Terjadwal |
 | Kategori Berita | Nama & slug; menghapus kategori membuat beritanya tanpa kategori |
 | Acara | Filter waktu (akan datang/sudah lewat) & status |
-| Komunitas | Foto, nama, kategori, jumlah berita; filter kategori. Form: dropdown kategori wajib. Saat mengubah: kartu **Anggota** berisi anggota aktif (admin di atas, maks. 200 dengan keterangan "Menampilkan 200 dari N anggota" bila lebih, pencarian nama) dengan tombol **Jadikan admin** / **Cabut admin** |
+| Komunitas | Foto, nama, kategori, jumlah berita; filter kategori. Form: dropdown kategori wajib. Saat mengubah, halaman dibagi dua tab (tersimpan di URL `?tab=members`): **Profil** (form komunitas; tombol Simpan hanya tampil di tab ini) dan **Anggota** (dengan jumlah anggota aktif) berisi anggota aktif (admin di atas, maks. 200 dengan keterangan "Menampilkan 200 dari N anggota" bila lebih, pencarian nama) dengan tombol **Jadikan admin** / **Cabut admin** |
 | Kategori Komunitas | Nama & slug, jumlah komunitas; menghapus kategori membuat komunitasnya tanpa kategori |
 | Lowongan | Filter status (Draf/Terbit/Ditutup); penanda "Kedaluwarsa" bila lewat batas waktu |
 | Pengajuan | Pengajuan `pending` (terlama di atas): pemohon, prodi & angkatan, progres rekomendasi, tanggal pengajuan. Klik baris → panel detail: data Pendidikan di PNL, NIM + penanda NIM duplikat, perekomendasi beserta statusnya, tombol Verifikasi / Tolak |

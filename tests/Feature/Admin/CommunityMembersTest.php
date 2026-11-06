@@ -78,3 +78,12 @@ it('sends the total active member count with the capped list', function () {
     $this->actingAs(User::factory()->admin()->create())->get(route('admin.communities.edit', $c))
         ->assertInertia(fn ($p) => $p->where('membersTotal', 2)->where('membersLimit', 200));
 });
+
+it('opens the requested tab on the community edit page', function () {
+    $c = Community::factory()->create();
+    $siteAdmin = User::factory()->admin()->create();
+
+    $this->actingAs($siteAdmin)->get(route('admin.communities.edit', $c))->assertInertia(fn ($p) => $p->where('tab', 'profile'));
+    $this->actingAs($siteAdmin)->get(route('admin.communities.edit', [$c, 'tab' => 'members']))->assertInertia(fn ($p) => $p->where('tab', 'members'));
+    $this->actingAs($siteAdmin)->get(route('admin.communities.edit', [$c, 'tab' => 'x']))->assertInertia(fn ($p) => $p->where('tab', 'profile'));
+});

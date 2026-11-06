@@ -39,7 +39,9 @@ export function CommunityMembersCard({
     const find = (value: string) =>
         router.get(
             admin.communities.edit.url(communityId),
-            value.trim() === '' ? {} : { members_search: value.trim() },
+            value.trim() === ''
+                ? { tab: 'members' }
+                : { tab: 'members', members_search: value.trim() },
             {
                 only: ['members', 'membersSearch'],
                 preserveState: true,
