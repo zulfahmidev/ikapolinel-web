@@ -483,8 +483,8 @@ export default function CommunityShow({
                 description={community.summary}
                 image={community.share_image_url}
             />
-            <Container className="px-0 md:px-6 lg:px-8">
-                <div className="aspect-[3/1] overflow-hidden bg-ink md:rounded-b-xl">
+            <Container className="px-0 md:px-6 md:pt-6 lg:px-8">
+                <div className="aspect-[3/1] overflow-hidden bg-ink md:rounded-xl">
                     {community.cover_url && (
                         <img
                             src={community.cover_url}
@@ -543,14 +543,13 @@ export default function CommunityShow({
                             </span>
                         </p>
                     </div>
-                    <div>
-                        <JoinButton
-                            slug={community.slug}
-                            joinMode={community.join_mode}
-                            membership={membership}
-                            canJoin={can.join}
-                        />
-                    </div>
+                    {/* Renders nothing when the viewer cannot join, so no empty gap. */}
+                    <JoinButton
+                        slug={community.slug}
+                        joinMode={community.join_mode}
+                        membership={membership}
+                        canJoin={can.join}
+                    />
                 </div>
                 <Tabs
                     value={activeTab}

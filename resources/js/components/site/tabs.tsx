@@ -23,7 +23,7 @@ type TabsProps = {
 /**
  * Scrolls a sideways-scrolling list so its active item (matched by
  * `selector`) is fully visible, e.g. when a page opens on the last tab of a
- * list wider than a phone screen.
+ * list wider than a phone screen, and again whenever the list is resized.
  */
 export function useKeepActiveVisible(
     listRef: RefObject<HTMLElement | null>,
@@ -32,18 +32,31 @@ export function useKeepActiveVisible(
 ) {
     useEffect(() => {
         const list = listRef.current;
-        const item = list?.querySelector<HTMLElement>(selector);
-        if (!list || !item || list.scrollWidth <= list.clientWidth) {
+        if (!list) {
             return;
         }
-        const gutter = 16;
-        const box = list.getBoundingClientRect();
-        const itemBox = item.getBoundingClientRect();
-        if (itemBox.right > box.right) {
-            list.scrollLeft += itemBox.right - box.right + gutter;
-        } else if (itemBox.left < box.left) {
-            list.scrollLeft -= box.left - itemBox.left + gutter;
-        }
+
+        const reveal = () => {
+            const item = list.querySelector<HTMLElement>(selector);
+            if (!item || list.scrollWidth <= list.clientWidth) {
+                return;
+            }
+            const gutter = 16;
+            const box = list.getBoundingClientRect();
+            const itemBox = item.getBoundingClientRect();
+            if (itemBox.right > box.right) {
+                list.scrollLeft += itemBox.right - box.right + gutter;
+            } else if (itemBox.left < box.left) {
+                list.scrollLeft -= box.left - itemBox.left + gutter;
+            }
+        };
+
+        reveal();
+        // Again when the list changes size (window resized, phone rotated).
+        const observer = new ResizeObserver(reveal);
+        observer.observe(list);
+
+        return () => observer.disconnect();
     }, [listRef, selector, active]);
 }
 

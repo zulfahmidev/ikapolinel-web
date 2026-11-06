@@ -157,7 +157,7 @@ Kombinasi yang dilarang karena kontras rendah: teks putih di atas kuning (±1,6:
 - Area sentuh minimal 44×44px.
 - Hover bukan satu-satunya cara mengakses informasi (mis. kartu pratinjau chip email juga muncul saat diketuk).
 - Form satu kolom di ponsel.
-- Deretan tab (`Tabs`) dan pill yang lebih lebar dari layar bisa digeser ke samping; tab/pill yang aktif otomatis digeser agar terlihat penuh.
+- Deretan tab (`Tabs`) dan pill yang lebih lebar dari layar bisa digeser ke samping; tab/pill yang aktif otomatis digeser agar terlihat penuh, termasuk setelah ukuran layar berubah.
 
 | Bagian | Ponsel | Tablet (`md`) | Desktop (`lg`+) |
 |---|---|---|---|
@@ -223,7 +223,7 @@ Website hanya bertampilan terang, tidak mengikuti mode gelap sistem operasi, dan
 - Tidak ada status draft: komunitas langsung tampil setelah disimpan.
 - Kategori dikelola admin (bawaan: Jurusan, Regional, Profesional). Komunitas tanpa kategori (dibuat sebelum ada kategori, atau kategorinya dihapus) tetap tampil.
 - Daftar: satu baris berisi pencarian nama komunitas dan dropdown **Kategori** ("Semua kategori" lalu setiap kategori urut abjad; di ponsel bertumpuk). Filter tersimpan di URL (`?category=regional&search=…`); slug yang tidak dikenal diabaikan. Tombol "Hapus filter" muncul bila ada filter aktif; tanpa hasil menampilkan `EmptyState` "Tidak ada komunitas yang cocok". Di bawahnya kartu komunitas (grid 1/2/3 kolom): sampul 3:1 (hitam arang bila kosong), foto profil bulat menumpuk di tepi bawah sampul, nama, tagline (atau deskripsi bila tagline kosong; maks. 2 baris), lalu label kategori. Kartu yang sama dipakai di beranda.
-- Detail: sampul (3:1 di semua ukuran layar; di ponsel selebar layar, di tablet/desktop selebar konten dengan sudut bawah membulat di atas latar putih), foto profil bulat menumpuk di tepi bawah sampul (mulai tablet bergeser 32px ke dalam dari tepi kiri sampul), lalu di bawah foto tersusun ke bawah dan rata kiri dengan foto: nama, tagline (bila ada), baris info (ikon + nama kategori sebagai tautan ke daftar yang tersaring kategori itu, titik pemisah, ikon + jumlah anggota aktif, mis. "Jurusan · 24 anggota"; tanpa kategori hanya jumlah anggota), dan tombol keanggotaan; setelah itu `Tabs`:
+- Detail: sampul (3:1 di semua ukuran layar; di ponsel selebar layar dan menempel ke navbar, di tablet/desktop selebar konten, berjarak 24px dari navbar, dengan keempat sudut membulat), foto profil bulat menumpuk di tepi bawah sampul (mulai tablet bergeser 32px ke dalam dari tepi kiri sampul), lalu di bawah foto tersusun ke bawah dan rata kiri dengan foto: nama, tagline (bila ada), baris info (ikon + nama kategori sebagai tautan ke daftar yang tersaring kategori itu, titik pemisah, ikon + jumlah anggota aktif, mis. "Jurusan · 24 anggota"; tanpa kategori hanya jumlah anggota), dan tombol keanggotaan; setelah itu `Tabs`:
   - **Tentang** (default) — judul "Tentang komunitas" dan deskripsi, ditambah kartu kontak & media sosial.
   - **Berita** (dengan jumlah seluruh berita) — pencarian judul dan dropdown kategori (seperti halaman Berita), lalu berita terkait, terbaru di atas.
   - **Acara** (dengan jumlah seluruh acara) — pencarian judul, dropdown status (bawaan "Semua status": acara akan datang di atas, lalu yang sudah lewat; atau Akan datang / Sedang berlangsung / Sudah lewat) dan tipe lokasi, lalu kartu acara (grid 1/2/3 kolom).

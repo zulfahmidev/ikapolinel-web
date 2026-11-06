@@ -156,3 +156,45 @@ it('shows a flash toast once, not again on later tab clicks', function () {
         ->assertScript("[...document.querySelectorAll('[aria-live=\"polite\"] *')].filter((el) => el.childElementCount === 0 && el.textContent.includes('Profil komunitas berhasil diperbarui.')).length", 1)
         ->assertNoJavaScriptErrors();
 });
+
+it('spaces the community header evenly', function () {
+    $community = Community::factory()->for(CommunityCategory::factory(), 'category')->create();
+    $this->actingAs(User::factory()->create()); // cannot join: no membership button
+
+    $page = visit("/communities/{$community->slug}")->resize(1024, 768);
+
+    // Cover sits below the navbar with all corners rounded, not flush against it.
+    $page->assertScript(<<<'JS'
+        (() => {
+            const cover = document.querySelector('main .aspect-\\[3\\/1\\]');
+            const nav = document.querySelector('header');
+            return cover.getBoundingClientRect().top - nav.getBoundingClientRect().bottom >= 16
+                && getComputedStyle(cover).borderTopLeftRadius !== '0px';
+        })()
+        JS);
+
+    // Without a membership button the tabs follow the meta line closely.
+    $page->assertScript(<<<'JS'
+        (() => {
+            const meta = [...document.querySelectorAll('main p')].find((p) => p.textContent.includes('anggota'));
+            const tabs = document.querySelector('[role="tablist"]');
+            return tabs.getBoundingClientRect().top - meta.getBoundingClientRect().bottom <= 40;
+        })()
+        JS);
+});
+
+it('keeps the active tab visible after the window narrows', function () {
+    $community = Community::factory()->create();
+
+    visit("/communities/{$community->slug}?tab=members")
+        ->resize(360, 740)
+        ->wait(0.3)
+        ->assertScript(<<<'JS'
+            (() => {
+                const tab = document.querySelector('[role="tab"][data-state="active"]');
+                const list = tab.closest('[role="tablist"]').getBoundingClientRect();
+                const box = tab.getBoundingClientRect();
+                return box.left >= list.left - 1 && box.right <= list.right + 1;
+            })()
+            JS);
+});
