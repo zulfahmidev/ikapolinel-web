@@ -211,3 +211,33 @@ it('hides site-origin drafts from the community admin', function () {
     $this->actingAs(communityAdminOf($c))->get(route('communities.show', [$c, 'tab' => 'news']))
         ->assertInertia(fn ($p) => $p->has('news.data', 0)->has('events.data', 0));
 });
+
+it('404s non-admins even when the payload is invalid', function () {
+    $c = Community::factory()->create();
+    $own = News::factory()->published()->create();
+    $own->linkToCommunity($c, CommunityPostOrigin::Community);
+    $event = Event::factory()->published()->create();
+    $event->linkToCommunity($c, CommunityPostOrigin::Community);
+    $this->actingAs(CommunityMember::factory()->for($c)->create()->user);
+
+    $this->post(route('communities.news.store', $c), [])->assertNotFound();
+    $this->put(route('communities.news.update', [$c, $own]), [])->assertNotFound();
+    $this->post(route('communities.events.store', $c), [])->assertNotFound();
+    $this->put(route('communities.events.update', [$c, $event]), [])->assertNotFound();
+    $this->put(route('communities.settings.profile', $c), [])->assertNotFound();
+});
+
+it('marks scheduled news separately from drafts for the community admin', function () {
+    $c = Community::factory()->create();
+    $draft = News::factory()->create(['status' => 'draft']);
+    $scheduled = News::factory()->create(['status' => 'published', 'published_at' => now()->addDay()]);
+    foreach ([$draft, $scheduled] as $n) {
+        $n->linkToCommunity($c, CommunityPostOrigin::Community);
+    }
+
+    $this->actingAs(communityAdminOf($c))->get(route('communities.show', [$c, 'tab' => 'news']))
+        ->assertInertia(fn ($p) => $p->where('news.data', fn ($rows) => collect($rows)->firstWhere('id', $draft->id)['is_draft'] === true
+            && collect($rows)->firstWhere('id', $draft->id)['is_scheduled'] === false
+            && collect($rows)->firstWhere('id', $scheduled->id)['is_draft'] === false
+            && collect($rows)->firstWhere('id', $scheduled->id)['is_scheduled'] === true));
+});

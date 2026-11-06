@@ -35,8 +35,9 @@ trait HasCommunities
     }
 
     /**
-     * Link the post to one community with the given origin (kept when the
-     * link already exists).
+     * Link the post to one community with the given origin. An existing
+     * link to that community gets its origin overwritten, so only call this
+     * for links the caller owns (e.g. a post just made in the community).
      */
     public function linkToCommunity(Community $community, CommunityPostOrigin $origin): void
     {

@@ -9,6 +9,7 @@ import { Pagination } from '@/components/site/pagination';
 import { show as alumniShow } from '@/routes/alumni';
 import { destroy as removeMember } from '@/routes/communities/members';
 import type { Paginated } from '@/types';
+import { formatDate } from '@/lib/utils';
 
 export type MemberData = {
     /** `community_members` row id. */
@@ -17,6 +18,8 @@ export type MemberData = {
     username: string;
     profile_photo_url: string | null;
     can_view_profile: boolean;
+    /** Only sent to the community's admins. */
+    joined_at?: string | null;
 };
 
 type Props = {
@@ -70,8 +73,15 @@ export function MemberList({
                                 name={member.name}
                                 size="md"
                             />
-                            <span className="min-w-0 truncate font-semibold text-ink">
-                                {member.name}
+                            <span className="flex min-w-0 flex-col">
+                                <span className="truncate font-semibold text-ink">
+                                    {member.name}
+                                </span>
+                                {member.joined_at && (
+                                    <span className="text-sm text-body">
+                                        Bergabung {formatDate(member.joined_at)}
+                                    </span>
+                                )}
                             </span>
                         </>
                     );

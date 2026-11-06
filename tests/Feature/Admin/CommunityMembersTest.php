@@ -68,3 +68,13 @@ it('filters members on the edit page by name', function () {
     $this->actingAs(User::factory()->admin()->create())->get(route('admin.communities.edit', [$c, 'members_search' => 'citra']))
         ->assertInertia(fn ($p) => $p->has('members', 1)->where('members.0.name', 'Citra Lestari')->where('membersSearch', 'citra'));
 });
+
+it('sends the total active member count with the capped list', function () {
+    $c = Community::factory()->create();
+    CommunityMember::factory()->for($c)->create();
+    CommunityMember::factory()->for($c)->create();
+    CommunityMember::factory()->for($c)->pending()->create();
+
+    $this->actingAs(User::factory()->admin()->create())->get(route('admin.communities.edit', $c))
+        ->assertInertia(fn ($p) => $p->where('membersTotal', 2)->where('membersLimit', 200));
+});

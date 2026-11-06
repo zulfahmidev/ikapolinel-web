@@ -16,6 +16,8 @@ import communityNews from '@/routes/communities/news';
 /** Flags the community page adds to news and event cards. */
 export type PostFlags = {
     is_draft: boolean;
+    /** Published news whose publish date is still ahead. */
+    is_scheduled: boolean;
     can_edit: boolean;
     can_unlink: boolean;
 };
@@ -54,13 +56,14 @@ export function PostActions({
     slug,
     title,
     is_draft,
+    is_scheduled,
     can_edit,
     can_unlink,
 }: Props) {
     const [confirm, setConfirm] = useState<'delete' | 'unlink' | null>(null);
     const [processing, setProcessing] = useState(false);
 
-    if (!can_edit && !can_unlink && !is_draft) {
+    if (!can_edit && !can_unlink && !is_draft && !is_scheduled) {
         return null;
     }
 
@@ -83,7 +86,13 @@ export function PostActions({
 
     return (
         <div className="flex min-h-11 items-center justify-between gap-2">
-            {is_draft ? <Badge variant="warning">Draf</Badge> : <span />}
+            {is_draft ? (
+                <Badge variant="warning">Draf</Badge>
+            ) : is_scheduled ? (
+                <Badge variant="warning">Terjadwal</Badge>
+            ) : (
+                <span />
+            )}
             {(can_edit || can_unlink) && (
                 <Dropdown>
                     <DropdownTrigger asChild>

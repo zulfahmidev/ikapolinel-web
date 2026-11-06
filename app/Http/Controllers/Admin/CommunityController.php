@@ -17,6 +17,9 @@ use Inertia\Response;
 
 class CommunityController extends Controller
 {
+    /** Members listed on the edit page; the name search reaches the rest. */
+    private const MEMBERS_LIMIT = 200;
+
     public function __construct(private ImageUploadService $images) {}
 
     public function index(Request $request): Response
@@ -112,7 +115,7 @@ class CommunityController extends Controller
                 ->when($membersSearch !== '', fn ($q) => $q->where('users.name', 'like', '%'.addcslashes($membersSearch, '%_\\').'%'))
                 ->orderByRaw("community_members.role = 'admin' desc")
                 ->orderBy('users.name')
-                ->limit(200)
+                ->limit(self::MEMBERS_LIMIT)
                 ->get(['community_members.*', 'users.name', 'users.username'])
                 ->map(fn (CommunityMember $m) => [
                     'id' => $m->id,
@@ -121,6 +124,8 @@ class CommunityController extends Controller
                     'role' => $m->role->value,
                 ]),
             'membersSearch' => $membersSearch,
+            'membersTotal' => $community->members()->active()->count(),
+            'membersLimit' => self::MEMBERS_LIMIT,
         ]);
     }
 

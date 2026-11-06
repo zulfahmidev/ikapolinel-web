@@ -124,6 +124,8 @@ function JoinModeForm({ slug, value }: { slug: string; value: string }) {
                     event.preventDefault();
                     form.put(settings.joinMode.url(slug), {
                         preserveScroll: true,
+                        // The saved value becomes the new baseline.
+                        onSuccess: () => form.setDefaults(),
                     });
                 }}
             >
@@ -231,24 +233,45 @@ function AdminsManager({
 }) {
     const [query, setQuery] = useState('');
     const [results, setResults] = useState<SearchResult[]>([]);
+    const [searching, setSearching] = useState(false);
+    const [searchFailed, setSearchFailed] = useState(false);
     const [busy, setBusy] = useState<number | null>(null);
     const [revoking, setRevoking] = useState<ManagePerson | null>(null);
 
     useEffect(() => {
         const term = query.trim();
+        setSearchFailed(false);
         if (term === '') {
             setResults([]);
+            setSearching(false);
             return;
         }
+        setSearching(true);
         const controller = new AbortController();
         const timer = window.setTimeout(() => {
             fetch(members.search.url(slug, { query: { q: term } }), {
                 headers: { Accept: 'application/json' },
                 signal: controller.signal,
             })
-                .then((response) => (response.ok ? response.json() : []))
-                .then(setResults)
-                .catch(() => undefined);
+                .then((response) => {
+                    if (!response.ok) {
+                        throw new Error(String(response.status));
+                    }
+                    return response.json();
+                })
+                .then((data: SearchResult[]) => {
+                    setResults(data);
+                    setSearching(false);
+                })
+                .catch((error: unknown) => {
+                    if (controller.signal.aborted) {
+                        return;
+                    }
+                    console.error(error);
+                    setResults([]);
+                    setSearchFailed(true);
+                    setSearching(false);
+                });
         }, 250);
 
         return () => {
@@ -318,7 +341,15 @@ function AdminsManager({
                     className="divide-y divide-border"
                     aria-label="Hasil pencarian anggota"
                 >
-                    {results.length === 0 ? (
+                    {searching ? (
+                        <li className="py-3 text-body" aria-live="polite">
+                            Mencari…
+                        </li>
+                    ) : searchFailed ? (
+                        <li className="py-3 text-destructive" role="alert">
+                            Pencarian gagal. Coba lagi.
+                        </li>
+                    ) : results.length === 0 ? (
                         <li className="py-3 text-body">
                             Tidak ada anggota yang cocok.
                         </li>

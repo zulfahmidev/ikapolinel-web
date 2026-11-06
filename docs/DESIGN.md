@@ -226,7 +226,7 @@ Website hanya bertampilan terang, tidak mengikuti mode gelap sistem operasi, dan
   - **Profil** (default) — konten profil + kartu kontak & media sosial.
   - **Berita** (dengan jumlah seluruh berita) — pencarian judul dan dropdown kategori (seperti halaman Berita), lalu berita terkait, terbaru di atas.
   - **Acara** (dengan jumlah seluruh acara) — pencarian judul, dropdown status (bawaan "Semua status": acara akan datang di atas, lalu yang sudah lewat; atau Akan datang / Sedang berlangsung / Sudah lewat) dan tipe lokasi, lalu kartu acara (grid 1/2/3 kolom).
-  - **Anggota** (dengan jumlah anggota aktif) — satu daftar anggota aktif (grid 1/2/3 kolom: foto, nama; tautan ke profil bila boleh dilihat), terbaru bergabung di atas, tanpa pembedaan admin. Daftar mengikuti hak lihat profil (5.4): tamu hanya melihat jumlah anggota dan ajakan masuk, alumni terverifikasi melihat anggota yang terverifikasi, admin situs melihat semua. Jumlah di tab selalu menghitung semua anggota aktif.
+  - **Anggota** (dengan jumlah anggota aktif) — satu daftar anggota aktif (grid 1/2/3 kolom: foto, nama; tautan ke profil bila boleh dilihat), terbaru bergabung di atas, tanpa pembedaan admin. Daftar mengikuti hak lihat profil (5.4): tamu hanya melihat jumlah anggota dan ajakan masuk, pengguna login yang belum terverifikasi hanya melihat dirinya sendiri (atau jumlah anggota bila ia bukan anggota), alumni terverifikasi melihat anggota yang terverifikasi, admin situs melihat semua. Jumlah di tab selalu menghitung semua anggota aktif.
   - **Pengaturan** — hanya tampil untuk admin komunitas itu (lihat di bawah).
   - Filter tiap tab tersimpan di URL dengan awalan (`news_search`, `news_category`, `events_search`, `events_status`, `events_location`) dan tetap berlaku saat berpindah tab; tombol "Hapus filter" muncul bila ada filter aktif, dan hasil kosong menampilkan `EmptyState` "Tidak ada berita/acara yang cocok…".
   - Tab kosong menampilkan `EmptyState`.
@@ -243,17 +243,17 @@ Website hanya bertampilan terang, tidak mengikuti mode gelap sistem operasi, dan
 
 Admin komunitas mengelola komunitasnya langsung di halaman komunitas; tombol dan menu kelola hanya terlihat olehnya, dan aksi kelola oleh orang lain menghasilkan 404. Admin boleh mencabut perannya sendiri atau keluar, termasuk admin terakhir.
 
-- **Tab Anggota**: setiap anggota punya tombol **Keluarkan** (dengan konfirmasi). Admin melihat semua anggota aktif tanpa memperhatikan privasi profil (hanya nama & foto).
-- **Tab Berita / Acara**: tombol **Buat berita** / **Buat acara** di atas daftar. Di bawah tiap kartu: penanda **Draf** untuk konten yang belum tampil ke publik (draf atau terjadwal) dan menu "⋯":
+- **Tab Anggota**: setiap anggota punya tombol **Keluarkan** (dengan konfirmasi). Admin melihat semua anggota aktif tanpa memperhatikan privasi profil (hanya nama, foto, dan tanggal bergabung).
+- **Tab Berita / Acara**: tombol **Buat berita** / **Buat acara** di atas daftar. Di bawah tiap kartu: penanda **Draf** (status draf) atau **Terjadwal** (berita terbit dengan tanggal terbit yang belum tiba) dan menu "⋯":
   - konten yang dibuat di komunitas ini: **Sunting** dan **Hapus** (menghapus kontennya);
   - konten situs yang dikaitkan ke komunitas: **Lepas kaitan** saja (konten tetap ada dan tetap tampil di komunitas lain).
-  Draf hanya terlihat oleh admin komunitas itu, dan hanya untuk konten yang dibuat di komunitasnya. Kartu draf membuka form sunting. Jumlah di tab hanya menghitung konten yang tampil ke publik.
+  Draf dan konten terjadwal hanya terlihat oleh admin komunitas itu, dan hanya untuk konten yang dibuat di komunitasnya. Kartunya membuka form sunting. Jumlah di tab hanya menghitung konten yang tampil ke publik.
 - **Form berita/acara** (halaman sendiri, `/communities/{slug}/news/create`, `…/news/{news}/edit`, dan padanannya untuk `events`): field sama dengan form admin panel kecuali slug (dibuat otomatis) dan komunitas terkait (selalu komunitas ini saja). Berita: judul, ringkasan, konten, status (Terbit/Draf), tanggal terbit (opsional), kategori, sampul. Acara: judul, deskripsi, mulai & selesai, tipe lokasi, nama tempat & alamat (luring/hibrida), tautan daring (daring/hibrida), tautan pendaftaran, status, sampul. Konten langsung terbit tanpa persetujuan admin situs dan tampil di daftar berita/acara umum seperti konten lain.
 - **Tab Pengaturan**, berisi empat kartu:
   - **Profil komunitas** — deskripsi singkat, konten profil (editor rich text), foto profil, gambar sampul, email & telepon kontak, tautan media sosial. Nama, slug, dan kategori hanya dapat diubah admin situs.
   - **Cara bergabung** — langsung atau dengan persetujuan admin.
-  - **Permintaan bergabung** — daftar pengaju (terlama di atas) dengan tanggal pengajuan, tombol **Setujui** dan **Tolak**.
-  - **Admin** — daftar admin dengan tombol **Cabut admin** (dengan konfirmasi; ia tetap menjadi anggota), dan pencarian nama anggota aktif untuk **Jadikan admin**.
+  - **Permintaan bergabung** — daftar pengaju (terlama di atas) dengan tanggal pengajuan, tombol **Setujui** dan **Tolak**. Nama menjadi tautan ke profil hanya bila profil itu boleh dibuka.
+  - **Admin** — daftar admin dengan tombol **Cabut admin** (dengan konfirmasi; ia tetap menjadi anggota), dan pencarian nama anggota aktif untuk **Jadikan admin** (menampilkan "Mencari…" selama pencarian dan pesan bila pencarian gagal).
 - Admin situs tetap dapat menyunting dan menghapus semua berita & acara lewat admin panel; menyimpan form admin panel tidak mengubah asal kaitan yang sudah ada.
 
 ### 4.5 Lowongan Kerja (`/jobs`, `/jobs/{slug}`)
@@ -464,7 +464,7 @@ Hanya untuk admin & superadmin. Layout: sidebar (Dashboard; **Konten**: Berita, 
 | Berita | Filter status & kategori; status Terbit/Draf/Terjadwal |
 | Kategori Berita | Nama & slug; menghapus kategori membuat beritanya tanpa kategori |
 | Acara | Filter waktu (akan datang/sudah lewat) & status |
-| Komunitas | Foto, nama, kategori, jumlah berita; filter kategori. Form: dropdown kategori wajib. Saat mengubah: kartu **Anggota** berisi anggota aktif (admin di atas, maks. 200, pencarian nama) dengan tombol **Jadikan admin** / **Cabut admin** |
+| Komunitas | Foto, nama, kategori, jumlah berita; filter kategori. Form: dropdown kategori wajib. Saat mengubah: kartu **Anggota** berisi anggota aktif (admin di atas, maks. 200 dengan keterangan "Menampilkan 200 dari N anggota" bila lebih, pencarian nama) dengan tombol **Jadikan admin** / **Cabut admin** |
 | Kategori Komunitas | Nama & slug, jumlah komunitas; menghapus kategori membuat komunitasnya tanpa kategori |
 | Lowongan | Filter status (Draf/Terbit/Ditutup); penanda "Kedaluwarsa" bila lewat batas waktu |
 | Pengajuan | Pengajuan `pending` (terlama di atas): pemohon, prodi & angkatan, progres rekomendasi, tanggal pengajuan. Klik baris → panel detail: data Pendidikan di PNL, NIM + penanda NIM duplikat, perekomendasi beserta statusnya, tombol Verifikasi / Tolak |

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\AlumniStatus;
 use App\Enums\CommunityPostOrigin;
 use App\Enums\LocationType;
+use App\Enums\PublishStatus;
 use App\Http\Requests\Admin\CommunityRequest;
 use App\Models\Community;
 use App\Models\CommunityCategory;
@@ -76,7 +77,7 @@ class CommunityController extends Controller
             ->latest('news.id')
             ->paginate(12, pageName: 'news_page')
             ->withQueryString()
-            ->through(fn (News $news) => [...$news->toCardArray(), ...$this->postFlags($news, ! $news->isPublished(), $canManage)]);
+            ->through(fn (News $news) => [...$news->toCardArray(), ...$this->postFlags($news, $canManage)]);
 
         $events = fn () => $community->events()
             // Admins also see the community's own drafts and scheduled posts.
@@ -90,7 +91,7 @@ class CommunityController extends Controller
             ->when($eventsSearch !== '', fn ($q) => $q->where('title', 'like', '%'.addcslashes($eventsSearch, '%_\\').'%'))
             ->paginate(12, pageName: 'events_page')
             ->withQueryString()
-            ->through(fn (Event $event) => [...$event->toCardArray(), ...$this->postFlags($event, ! $event->isPublished(), $canManage)]);
+            ->through(fn (Event $event) => [...$event->toCardArray(), ...$this->postFlags($event, $canManage)]);
 
         return Inertia::render('public/communities/show', [
             'community' => [
@@ -138,7 +139,7 @@ class CommunityController extends Controller
      * expressed as a query: guests none, site admins all, verified alumni the
      * verified members, everyone else only themselves).
      *
-     * @return LengthAwarePaginator<int, array{id: int, name: string, username: string, profile_photo_url: string|null, can_view_profile: bool}>
+     * @return LengthAwarePaginator<int, array{id: int, name: string, username: string, profile_photo_url: string|null, can_view_profile: bool, joined_at?: string|null}>
      */
     private function members(Community $community, ?User $viewer, bool $canManage): LengthAwarePaginator
     {
@@ -162,6 +163,8 @@ class CommunityController extends Controller
                 'username' => $member->user->username,
                 'profile_photo_url' => $member->user->profilePhotoUrl(),
                 'can_view_profile' => Gate::allows('view', $member->user),
+                // Join date only for the community's admins.
+                ...($canManage ? ['joined_at' => $member->created_at?->toIso8601String()] : []),
             ]);
     }
 
@@ -204,15 +207,17 @@ class CommunityController extends Controller
      * and scheduled posts; they may edit posts made in the community and
      * unlink posts linked from the site.
      *
-     * @return array{is_draft: bool, can_edit: bool, can_unlink: bool}
+     * @return array{is_draft: bool, is_scheduled: bool, can_edit: bool, can_unlink: bool}
      */
-    private function postFlags(News|Event $post, bool $hidden, bool $canManage): array
+    private function postFlags(News|Event $post, bool $canManage): array
     {
         /** @var string|null $origin */
         $origin = $post->getRelationValue('pivot')?->getAttribute('origin');
 
         return [
-            'is_draft' => $hidden,
+            'is_draft' => $post->status === PublishStatus::Draft,
+            // Published news whose publish date is still ahead.
+            'is_scheduled' => $post->status === PublishStatus::Published && ! $post->isPublished(),
             'can_edit' => $canManage && $origin === CommunityPostOrigin::Community->value,
             'can_unlink' => $canManage && $origin === CommunityPostOrigin::Site->value,
         ];

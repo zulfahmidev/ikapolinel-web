@@ -23,10 +23,15 @@ export function CommunityMembersCard({
     communityId,
     members,
     search,
+    total,
+    limit,
 }: {
     communityId: number;
     members: CommunityMemberRow[];
     search: string;
+    /** All active members, beyond the listed ones. */
+    total: number;
+    limit: number;
 }) {
     const [query, setQuery] = useState(search);
     const [busy, setBusy] = useState<number | null>(null);
@@ -81,6 +86,13 @@ export function CommunityMembersCard({
                         onChange={(event) => setQuery(event.target.value)}
                     />
                 </form>
+                {!search && total > limit && (
+                    <p className="text-sm text-muted-foreground">
+                        Menampilkan {limit.toLocaleString('id-ID')} dari{' '}
+                        {total.toLocaleString('id-ID')} anggota. Gunakan
+                        pencarian untuk menemukan anggota lain.
+                    </p>
+                )}
                 {members.length === 0 ? (
                     <p className="text-sm text-muted-foreground">
                         {search

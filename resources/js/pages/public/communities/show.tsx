@@ -303,7 +303,8 @@ export default function CommunityShow({
                                 <NewsCard
                                     news={item}
                                     href={
-                                        item.is_draft && item.can_edit
+                                        (item.is_draft || item.is_scheduled) &&
+                                        item.can_edit
                                             ? postEditUrl(
                                                   'news',
                                                   community.slug,
@@ -319,6 +320,7 @@ export default function CommunityShow({
                                     slug={item.slug}
                                     title={item.title}
                                     is_draft={item.is_draft}
+                                    is_scheduled={item.is_scheduled}
                                     can_edit={item.can_edit}
                                     can_unlink={item.can_unlink}
                                 />
@@ -432,7 +434,8 @@ export default function CommunityShow({
                                 <EventCard
                                     event={item}
                                     href={
-                                        item.is_draft && item.can_edit
+                                        (item.is_draft || item.is_scheduled) &&
+                                        item.can_edit
                                             ? postEditUrl(
                                                   'event',
                                                   community.slug,
@@ -448,6 +451,7 @@ export default function CommunityShow({
                                     slug={item.slug}
                                     title={item.title}
                                     is_draft={item.is_draft}
+                                    is_scheduled={item.is_scheduled}
                                     can_edit={item.can_edit}
                                     can_unlink={item.can_unlink}
                                 />

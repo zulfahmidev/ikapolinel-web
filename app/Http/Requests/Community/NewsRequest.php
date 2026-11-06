@@ -3,8 +3,10 @@
 namespace App\Http\Requests\Community;
 
 use App\Http\Requests\Admin\NewsRequest as AdminNewsRequest;
+use App\Models\Community;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * News written by a community admin: the slug is generated and the post is
@@ -12,6 +14,26 @@ use Illuminate\Support\Arr;
  */
 class NewsRequest extends AdminNewsRequest
 {
+    /**
+     * Only admins of the community (and, when editing, of a post made in it)
+     * get past this; everyone else gets 404 before validation runs.
+     */
+    public function authorize(): bool
+    {
+        /** @var Community $community */
+        $community = $this->route('community');
+        $post = $this->route('news');
+
+        return $post === null
+            ? Gate::allows('manage', $community)
+            : Gate::allows('managePost', [$community, $post]);
+    }
+
+    protected function failedAuthorization(): void
+    {
+        abort(404);
+    }
+
     /**
      * @return array<string, ValidationRule|array<mixed>|string>
      */

@@ -47,6 +47,8 @@ type Props = {
     /** Edit only: active members (admins first) and the member name filter. */
     members?: CommunityMemberRow[];
     membersSearch?: string;
+    membersTotal?: number;
+    membersLimit?: number;
 };
 
 type FormData = {
@@ -84,6 +86,8 @@ export default function CommunityForm({
     socialNetworks,
     members,
     membersSearch,
+    membersTotal,
+    membersLimit,
 }: Props) {
     const form = useForm<FormData>({
         name: community?.name ?? '',
@@ -421,6 +425,8 @@ export default function CommunityForm({
                         communityId={community.id}
                         members={members}
                         search={membersSearch ?? ''}
+                        total={membersTotal ?? members.length}
+                        limit={membersLimit ?? members.length}
                     />
                 </div>
             )}

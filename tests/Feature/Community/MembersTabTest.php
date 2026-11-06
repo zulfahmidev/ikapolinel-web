@@ -125,3 +125,14 @@ it('skips posts, members and settings data on a tab-only partial reload', functi
         ->and($sql)->not->toContain('from `events`')
         ->and($sql)->not->toContain('`community_members`.`status` = ? order by');
 });
+
+it('sends join dates only to the community admin', function () {
+    $c = Community::factory()->create();
+    $admin = CommunityMember::factory()->for($c)->for(User::factory()->verifiedAlumni())->admin()->create();
+
+    $this->actingAs($admin->user)->get(route('communities.show', [$c, 'tab' => 'members']))
+        ->assertInertia(fn ($p) => $p->where('members.data.0.joined_at', $admin->created_at->toIso8601String()));
+
+    $this->actingAs(User::factory()->verifiedAlumni()->create())->get(route('communities.show', [$c, 'tab' => 'members']))
+        ->assertInertia(fn ($p) => $p->missing('members.data.0.joined_at'));
+});

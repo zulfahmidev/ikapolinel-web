@@ -3,9 +3,11 @@
 namespace App\Http\Requests\Community;
 
 use App\Http\Requests\Admin\CommunityRequest;
+use App\Models\Community;
 use App\Support\RichText;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Community profile edited by a community admin (docs/DESIGN.md 4.4). Name,
@@ -13,6 +15,23 @@ use Illuminate\Support\Arr;
  */
 class ProfileRequest extends CommunityRequest
 {
+    /**
+     * Only admins of the community get past this; everyone else gets 404
+     * before validation runs.
+     */
+    public function authorize(): bool
+    {
+        /** @var Community $community */
+        $community = $this->route('community');
+
+        return Gate::allows('manage', $community);
+    }
+
+    protected function failedAuthorization(): void
+    {
+        abort(404);
+    }
+
     /**
      * @return array<string, ValidationRule|array<mixed>|string>
      */
