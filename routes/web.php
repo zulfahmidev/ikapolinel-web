@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\StudyProgramController;
 use App\Http\Controllers\Community\EventController as CommunityEventController;
 use App\Http\Controllers\Community\NewsController as CommunityNewsController;
 use App\Http\Controllers\Community\SettingsController as CommunitySettingsController;
+use App\Http\Controllers\Community\StructureController as CommunityStructureController;
 use App\Http\Controllers\CommunityController;
 use App\Http\Controllers\CommunityMembershipController;
 use App\Http\Controllers\EventController;
@@ -77,6 +78,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('admins', 'storeAdmin')->name('admins.store');
             Route::delete('admins/{member}', 'destroyAdmin')->name('admins.destroy');
             Route::post('uploads/images', 'storeImage')->name('uploads.images');
+        });
+
+    // "Struktur" tab management: community admins only, 404 for everyone else.
+    Route::prefix('communities/{community:slug}')->name('communities.')->scopeBindings()
+        ->controller(CommunityStructureController::class)->group(function () {
+            Route::get('positions/member-search', 'searchMembers')->name('positions.member-search');
+            Route::post('positions', 'store')->name('positions.store');
+            Route::put('positions/{position}', 'update')->name('positions.update');
+            Route::delete('positions/{position}', 'destroy')->name('positions.destroy');
+            Route::post('positions/{position}/move', 'move')->name('positions.move');
+            Route::post('positions/{position}/holders', 'storeHolder')->name('positions.holders.store');
+            Route::delete('positions/{position}/holders/{holder}', 'destroyHolder')->name('positions.holders.destroy');
         });
 
     // News and events written by community admins (404 for everyone else).

@@ -10,7 +10,7 @@ import {
     Users,
     X,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import {
     JoinButton,
     type Membership,
@@ -29,6 +29,10 @@ import {
     type ManageData,
     type SettingsSection,
 } from '@/components/community/settings-panel';
+import {
+    StructurePanel,
+    type PositionData,
+} from '@/components/community/structure-panel';
 import { Avatar } from '@/components/site/avatar';
 import { Button } from '@/components/site/button';
 import { Card } from '@/components/site/card';
@@ -54,10 +58,11 @@ import type {
     Option,
     Paginated,
 } from '@/types';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { presetSize } from '@/lib/image';
 import { eventStatusLabels, socialNetworkLabels } from '@/lib/labels';
 
-type Tab = 'about' | 'news' | 'events' | 'members' | 'settings';
+type Tab = 'about' | 'structure' | 'news' | 'events' | 'members' | 'settings';
 type EventStatus = '' | 'upcoming' | 'ongoing' | 'past';
 type Filters = {
     news: { search: string; category: string };
@@ -103,6 +108,8 @@ type Props = {
     events: Paginated<EventCardData & PostFlags>;
     /** Active members this viewer may see (community admins see everyone). */
     members: Paginated<MemberData>;
+    /** Board positions as a tree; empty positions are hidden from non-admins. */
+    structure: PositionData[];
     /** Settings tab data; null unless the viewer administers this community. */
     manage: ManageData | null;
     /** Open part of the settings tab. */
@@ -122,6 +129,7 @@ export default function CommunityShow({
     news,
     events,
     members,
+    structure,
     manage,
     settingsSection,
     counts,
@@ -130,7 +138,12 @@ export default function CommunityShow({
     locationTypes,
 }: Props) {
     const { auth } = usePage().props;
+    // From `lg` the about part sits in the left column instead of a tab.
+    const isDesktop = !useIsMobile();
     const [activeTab, setActiveTab] = useState<Tab>(tab);
+    const shownTab =
+        isDesktop && activeTab === 'about' ? 'structure' : activeTab;
+    const aside = useStickyAside();
     const [newsSearch, setNewsSearch] = useState(filters.news.search);
     const [eventsSearch, setEventsSearch] = useState(filters.events.search);
     const newsFiltered = Object.values(filters.news).some((v) => v !== '');
@@ -169,7 +182,7 @@ export default function CommunityShow({
     };
 
     const about = (
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="flex flex-col gap-8">
             <section className="flex min-w-0 flex-col gap-3">
                 <h2 className="text-xl font-bold text-ink">
                     Tentang komunitas
@@ -259,6 +272,8 @@ export default function CommunityShow({
                 }
                 placeholder="Cari judul berita"
                 submitLabel="Cari"
+                // Narrow right column from `lg`: filters stay below the search.
+                className="lg:flex-col lg:items-stretch"
                 filtersClassName="lg:w-72"
             >
                 <Select
@@ -297,7 +312,7 @@ export default function CommunityShow({
             )}
             {news.data.length > 0 ? (
                 <div className="flex flex-col gap-8">
-                    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    <div className="grid gap-6 sm:grid-cols-2">
                         {news.data.map((item) => (
                             <div
                                 key={item.id}
@@ -368,7 +383,8 @@ export default function CommunityShow({
                 }
                 placeholder="Cari judul acara"
                 submitLabel="Cari"
-                filtersClassName="grid gap-3 sm:grid-cols-2 lg:w-120"
+                className="lg:flex-col lg:items-stretch"
+                filtersClassName="grid gap-3 sm:grid-cols-2"
             >
                 <Select
                     aria-label="Status acara"
@@ -428,7 +444,7 @@ export default function CommunityShow({
             )}
             {events.data.length > 0 ? (
                 <div className="flex flex-col gap-8">
-                    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    <div className="grid gap-4 md:grid-cols-2">
                         {events.data.map((item) => (
                             <div
                                 key={item.id}
@@ -483,127 +499,192 @@ export default function CommunityShow({
                 description={community.summary}
                 image={community.share_image_url}
             />
-            <Container className="px-0 md:px-6 md:pt-6 lg:px-8">
-                <div className="aspect-[3/1] overflow-hidden bg-ink md:rounded-xl">
-                    {community.cover_url && (
-                        <img
-                            src={community.cover_url}
-                            alt=""
-                            {...presetSize('community_cover')}
-                            fetchPriority="high"
-                            decoding="async"
-                            className="size-full object-cover"
-                        />
-                    )}
-                </div>
-            </Container>
-            <Container className="flex flex-col gap-8 pb-12 md:pb-16">
-                {/* Photo inset from the cover edge, details stacked below it. */}
-                <div className="flex flex-col items-start gap-4 md:px-8">
-                    <Avatar
-                        src={community.profile_photo_url}
-                        name={community.name}
-                        size="xl"
-                        className="-mt-12 ring-4 ring-background md:-mt-16 md:size-32 md:text-4xl"
-                    />
-                    <div className="flex min-w-0 flex-col items-start gap-2">
-                        <h1 className="text-3xl leading-tight font-extrabold tracking-tight text-ink md:text-4xl">
-                            {community.name}
-                        </h1>
-                        {community.tagline && (
-                            <p className="max-w-3xl text-lg text-ink">
-                                {community.tagline}
-                            </p>
+            <Container className="px-0 pb-12 md:px-6 md:pt-6 md:pb-16 lg:grid lg:grid-cols-[380px_minmax(0,1fr)] lg:items-start lg:gap-10 lg:px-8">
+                {/* Left column from `lg`: sticks below the navbar while the tabs scroll. */}
+                <aside
+                    ref={aside.ref}
+                    style={isDesktop ? { top: aside.top } : undefined}
+                    className="flex flex-col gap-8 lg:sticky"
+                >
+                    <div className="aspect-[3/1] overflow-hidden bg-ink md:rounded-xl">
+                        {community.cover_url && (
+                            <img
+                                src={community.cover_url}
+                                alt=""
+                                {...presetSize('community_cover')}
+                                fetchPriority="high"
+                                decoding="async"
+                                className="size-full object-cover"
+                            />
                         )}
-                        {/* Meta line: category (links to the filtered list) · member count. */}
-                        <p className="flex flex-wrap items-center gap-x-2 text-body">
-                            {community.category && (
-                                <>
-                                    <Link
-                                        href={communitiesIndex({
-                                            query: {
-                                                category:
-                                                    community.category.slug,
-                                            },
-                                        })}
-                                        className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-ink hover:underline"
-                                    >
-                                        <Tags
-                                            className="size-4"
-                                            aria-hidden="true"
-                                        />
-                                        {community.category.name}
-                                    </Link>
-                                    <span aria-hidden="true">·</span>
-                                </>
-                            )}
-                            <span className="inline-flex min-h-11 items-center gap-1.5">
-                                <Users className="size-4" aria-hidden="true" />
-                                {counts.members.toLocaleString('id-ID')} anggota
-                            </span>
-                        </p>
                     </div>
-                    {/* Renders nothing when the viewer cannot join, so no empty gap. */}
-                    <JoinButton
-                        slug={community.slug}
-                        joinMode={community.join_mode}
-                        membership={membership}
-                        canJoin={can.join}
+                    {/* Photo inset from the cover edge, details stacked below it. */}
+                    <div className="-mt-8 flex flex-col items-start gap-4 px-4 md:px-8 lg:px-6">
+                        <Avatar
+                            src={community.profile_photo_url}
+                            name={community.name}
+                            size="xl"
+                            className="-mt-12 ring-4 ring-background md:-mt-16 md:size-32 md:text-4xl lg:-mt-12 lg:size-24 lg:text-3xl"
+                        />
+                        <div className="flex min-w-0 flex-col items-start gap-2">
+                            <h1 className="text-3xl leading-tight font-extrabold tracking-tight break-words text-ink md:text-4xl lg:text-3xl">
+                                {community.name}
+                            </h1>
+                            {community.tagline && (
+                                <p className="max-w-3xl text-lg text-ink">
+                                    {community.tagline}
+                                </p>
+                            )}
+                            {/* Meta line: category (links to the filtered list) · member count. */}
+                            <p className="flex flex-wrap items-center gap-x-2 text-body">
+                                {community.category && (
+                                    <>
+                                        <Link
+                                            href={communitiesIndex({
+                                                query: {
+                                                    category:
+                                                        community.category.slug,
+                                                },
+                                            })}
+                                            className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-ink hover:underline"
+                                        >
+                                            <Tags
+                                                className="size-4"
+                                                aria-hidden="true"
+                                            />
+                                            {community.category.name}
+                                        </Link>
+                                        <span aria-hidden="true">·</span>
+                                    </>
+                                )}
+                                <span className="inline-flex min-h-11 items-center gap-1.5">
+                                    <Users
+                                        className="size-4"
+                                        aria-hidden="true"
+                                    />
+                                    {counts.members.toLocaleString('id-ID')}{' '}
+                                    anggota
+                                </span>
+                            </p>
+                        </div>
+                        {/* Renders nothing when the viewer cannot join, so no empty gap. */}
+                        <JoinButton
+                            slug={community.slug}
+                            joinMode={community.join_mode}
+                            membership={membership}
+                            canJoin={can.join}
+                        />
+                    </div>
+                    {isDesktop && about}
+                </aside>
+                <div className="mt-8 min-w-0 px-4 md:px-0 lg:mt-0">
+                    <Tabs
+                        value={shownTab}
+                        onValueChange={changeTab}
+                        items={[
+                            ...(isDesktop
+                                ? []
+                                : [
+                                      {
+                                          value: 'about',
+                                          label: 'Tentang',
+                                          content: about,
+                                      },
+                                  ]),
+                            {
+                                value: 'structure',
+                                label: 'Struktur',
+                                content: (
+                                    <StructurePanel
+                                        slug={community.slug}
+                                        structure={structure}
+                                        canManage={can.manage}
+                                    />
+                                ),
+                            },
+                            {
+                                value: 'news',
+                                label: 'Berita',
+                                count: counts.news,
+                                content: newsPanel,
+                            },
+                            {
+                                value: 'events',
+                                label: 'Acara',
+                                count: counts.events,
+                                content: eventsPanel,
+                            },
+                            {
+                                value: 'members',
+                                label: 'Anggota',
+                                count: counts.members,
+                                content: (
+                                    <MemberList
+                                        slug={community.slug}
+                                        members={members}
+                                        total={counts.members}
+                                        canManage={can.manage}
+                                        isGuest={auth.user === null}
+                                    />
+                                ),
+                            },
+                            ...(manage
+                                ? [
+                                      {
+                                          value: 'settings',
+                                          label: 'Pengaturan',
+                                          content: (
+                                              <SettingsPanel
+                                                  slug={community.slug}
+                                                  manage={manage}
+                                                  section={settingsSection}
+                                              />
+                                          ),
+                                      },
+                                  ]
+                                : []),
+                        ]}
                     />
                 </div>
-                <Tabs
-                    value={activeTab}
-                    onValueChange={changeTab}
-                    items={[
-                        {
-                            value: 'about',
-                            label: 'Tentang',
-                            content: about,
-                        },
-                        {
-                            value: 'news',
-                            label: 'Berita',
-                            count: counts.news,
-                            content: newsPanel,
-                        },
-                        {
-                            value: 'events',
-                            label: 'Acara',
-                            count: counts.events,
-                            content: eventsPanel,
-                        },
-                        {
-                            value: 'members',
-                            label: 'Anggota',
-                            count: counts.members,
-                            content: (
-                                <MemberList
-                                    slug={community.slug}
-                                    members={members}
-                                    total={counts.members}
-                                    canManage={can.manage}
-                                    isGuest={auth.user === null}
-                                />
-                            ),
-                        },
-                        ...(manage
-                            ? [
-                                  {
-                                      value: 'settings',
-                                      label: 'Pengaturan',
-                                      content: (
-                                          <SettingsPanel
-                                              slug={community.slug}
-                                              manage={manage}
-                                              section={settingsSection}
-                                          />
-                                      ),
-                                  },
-                              ]
-                            : []),
-                    ]}
-                />
             </Container>
         </>
     );
+}
+
+/** Navbar height (64px) plus the 24px gap above the columns. */
+const ASIDE_OFFSET = 88;
+
+/**
+ * Sticky offset for the left column: below the navbar when it fits the
+ * screen; otherwise it scrolls with the page until its bottom is in view
+ * and sticks there, so nothing in it is ever out of reach.
+ */
+function useStickyAside() {
+    const ref = useRef<HTMLElement>(null);
+    const [top, setTop] = useState(ASIDE_OFFSET);
+
+    useLayoutEffect(() => {
+        const element = ref.current;
+        if (!element) {
+            return;
+        }
+        const update = () =>
+            setTop(
+                Math.min(
+                    ASIDE_OFFSET,
+                    window.innerHeight - element.offsetHeight - 24,
+                ),
+            );
+        update();
+        const observer = new ResizeObserver(update);
+        observer.observe(element);
+        window.addEventListener('resize', update);
+
+        return () => {
+            observer.disconnect();
+            window.removeEventListener('resize', update);
+        };
+    }, []);
+
+    return { ref, top };
 }

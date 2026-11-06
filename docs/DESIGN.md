@@ -223,12 +223,18 @@ Website hanya bertampilan terang, tidak mengikuti mode gelap sistem operasi, dan
 - Tidak ada status draft: komunitas langsung tampil setelah disimpan.
 - Kategori dikelola admin (bawaan: Jurusan, Regional, Profesional). Komunitas tanpa kategori (dibuat sebelum ada kategori, atau kategorinya dihapus) tetap tampil.
 - Daftar: satu baris berisi pencarian nama komunitas dan dropdown **Kategori** ("Semua kategori" lalu setiap kategori urut abjad; di ponsel bertumpuk). Filter tersimpan di URL (`?category=regional&search=…`); slug yang tidak dikenal diabaikan. Tombol "Hapus filter" muncul bila ada filter aktif; tanpa hasil menampilkan `EmptyState` "Tidak ada komunitas yang cocok". Di bawahnya kartu komunitas (grid 1/2/3 kolom): sampul 3:1 (hitam arang bila kosong), foto profil bulat menumpuk di tepi bawah sampul, nama, tagline (atau deskripsi bila tagline kosong; maks. 2 baris), lalu label kategori. Kartu yang sama dipakai di beranda.
-- Detail: sampul (3:1 di semua ukuran layar; di ponsel selebar layar dan menempel ke navbar, di tablet/desktop selebar konten, berjarak 24px dari navbar, dengan keempat sudut membulat), foto profil bulat menumpuk di tepi bawah sampul (mulai tablet bergeser 32px ke dalam dari tepi kiri sampul), lalu di bawah foto tersusun ke bawah dan rata kiri dengan foto: nama, tagline (bila ada), baris info (ikon + nama kategori sebagai tautan ke daftar yang tersaring kategori itu, titik pemisah, ikon + jumlah anggota aktif, mis. "Jurusan · 24 anggota"; tanpa kategori hanya jumlah anggota), dan tombol keanggotaan; setelah itu `Tabs`:
-  - **Tentang** (default) — judul "Tentang komunitas" dan deskripsi, ditambah kartu kontak & media sosial.
-  - **Berita** (dengan jumlah seluruh berita) — pencarian judul dan dropdown kategori (seperti halaman Berita), lalu berita terkait, terbaru di atas.
-  - **Acara** (dengan jumlah seluruh acara) — pencarian judul, dropdown status (bawaan "Semua status": acara akan datang di atas, lalu yang sudah lewat; atau Akan datang / Sedang berlangsung / Sudah lewat) dan tipe lokasi, lalu kartu acara (grid 1/2/3 kolom).
-  - **Anggota** (dengan jumlah anggota aktif) — satu daftar anggota aktif (grid 1/2/3 kolom: foto, nama; tautan ke profil bila boleh dilihat), terbaru bergabung di atas, tanpa pembedaan admin. Daftar mengikuti hak lihat profil (5.4): tamu hanya melihat jumlah anggota dan ajakan masuk, pengguna login yang belum terverifikasi hanya melihat dirinya sendiri (atau jumlah anggota bila ia bukan anggota), alumni terverifikasi melihat anggota yang terverifikasi, admin situs melihat semua. Jumlah di tab selalu menghitung semua anggota aktif.
+- Detail, di bawah 1024px (ponsel & tablet): sampul (3:1; di ponsel selebar layar dan menempel ke navbar, di tablet selebar konten, berjarak 24px dari navbar, dengan keempat sudut membulat), foto profil bulat menumpuk di tepi bawah sampul (di tablet bergeser 32px ke dalam dari tepi kiri sampul), lalu di bawah foto tersusun ke bawah dan rata kiri dengan foto: nama, tagline (bila ada), baris info (ikon + nama kategori sebagai tautan ke daftar yang tersaring kategori itu, titik pemisah, ikon + jumlah anggota aktif, mis. "Jurusan · 24 anggota"; tanpa kategori hanya jumlah anggota), dan tombol keanggotaan; setelah itu `Tabs`.
+- Detail, mulai 1024px (laptop & PC): dua kolom, berjarak 24px dari navbar.
+  - **Kolom kiri** (380px): sampul 3:1 selebar kolom dengan sudut membulat, foto profil (96px) menumpuk di tepi bawah sampul, nama, tagline, baris info, tombol keanggotaan, lalu bagian **Tentang** (judul "Tentang komunitas", deskripsi, dan kartu kontak & media sosial). Kolom ini sticky di bawah navbar saat kolom kanan lebih panjang; bila kolom kiri lebih tinggi dari layar, ia ikut tergulir sampai bagian bawahnya terlihat lalu menempel di sana.
+  - **Kolom kanan**: `Tabs` tanpa tab Tentang; tab bawaan Struktur. Grid kartu di kolom ini maksimal 2 kolom, dan dropdown filter Berita/Acara berada di bawah kotak pencarian.
+- Tab (urutan di ponsel & tablet: Tentang, Struktur, Berita, Acara, Anggota, Pengaturan):
+  - **Tentang** (default, hanya di bawah 1024px) — judul "Tentang komunitas" dan deskripsi, lalu kartu kontak & media sosial di bawahnya.
+  - **Struktur** — susunan pengurus, terlihat oleh semua orang termasuk tamu. Satu baris per pengurus: foto, nama (tautan ke profil bila boleh dilihat), dan nama struktural di bawahnya. Pengurus dari struktural bawahan tampil menjorok di bawah atasannya dengan garis kiri. Urutan mengikuti urutan struktural yang diatur admin komunitas; pemegang satu struktural yang sama urut sesuai waktu ditambahkan. Struktural tanpa pengurus tidak ditampilkan (bawahannya naik satu tingkat). Bila belum ada pengurus: `EmptyState` "Struktur pengurus belum diisi".
+  - **Berita** (dengan jumlah seluruh berita) — pencarian judul dan dropdown kategori (seperti halaman Berita), lalu berita terkait (grid 1/2 kolom), terbaru di atas.
+  - **Acara** (dengan jumlah seluruh acara) — pencarian judul, dropdown status (bawaan "Semua status": acara akan datang di atas, lalu yang sudah lewat; atau Akan datang / Sedang berlangsung / Sudah lewat) dan tipe lokasi, lalu kartu acara (grid 1/2 kolom).
+  - **Anggota** (dengan jumlah anggota aktif) — satu daftar anggota aktif (grid 1/2 kolom: foto, nama; tautan ke profil bila boleh dilihat), terbaru bergabung di atas, tanpa pembedaan admin. Daftar mengikuti hak lihat profil (5.4): tamu hanya melihat jumlah anggota dan ajakan masuk, pengguna login yang belum terverifikasi hanya melihat dirinya sendiri (atau jumlah anggota bila ia bukan anggota), alumni terverifikasi melihat anggota yang terverifikasi, admin situs melihat semua. Jumlah di tab selalu menghitung semua anggota aktif.
   - **Pengaturan** — hanya tampil untuk admin komunitas itu (lihat di bawah).
+  - Tab yang terbuka tersimpan di URL (`?tab=structure`, `news`, `events`, `members`, `settings`; tanpa parameter = Tentang di ponsel & tablet, Struktur mulai 1024px).
   - Filter tiap tab tersimpan di URL dengan awalan (`news_search`, `news_category`, `events_search`, `events_status`, `events_location`) dan tetap berlaku saat berpindah tab; tombol "Hapus filter" muncul bila ada filter aktif, dan hasil kosong menampilkan `EmptyState` "Tidak ada berita/acara yang cocok…".
   - Tab kosong menampilkan `EmptyState`.
 - Komunitas yang dihapus disembunyikan; berita & acaranya tetap ada, hanya kaitannya tidak ditampilkan.
@@ -244,6 +250,12 @@ Website hanya bertampilan terang, tidak mengikuti mode gelap sistem operasi, dan
 
 Admin komunitas mengelola komunitasnya langsung di halaman komunitas; tombol dan menu kelola hanya terlihat olehnya, dan aksi kelola oleh orang lain menghasilkan 404. Admin boleh mencabut perannya sendiri atau keluar, termasuk admin terakhir.
 
+- **Tab Struktur**: struktur pengurus disusun bebas per komunitas dari **struktural** (nama bebas maks. 100 karakter, mis. "Ketua Umum", "Kabid Pemrograman", "Anggota Bidang Pemrograman") yang boleh punya satu **atasan** (struktural lain di komunitas yang sama), maksimal 3 tingkat. Tiap struktural diisi nol atau lebih **pengurus**, dipilih dari anggota aktif komunitas (termasuk admin); satu orang boleh memegang beberapa struktural, tetapi tidak dua kali di struktural yang sama.
+  - Tombol **Tambah struktural** di atas daftar membuka modal: **Nama struktural** (wajib) dan **Atasan** (dropdown "Tanpa atasan" lalu struktural yang masih muat dalam 3 tingkat, menjorok sesuai tingkatnya).
+  - Setiap struktural tampil sebagai kartu (bawahan menjorok di bawah atasannya dengan garis kiri) berisi nama struktural, daftar pengurusnya (foto, nama, tombol **Lepas** dengan konfirmasi; atau teks "Belum diisi"), dan tombol **Tambah pengurus**. Struktural kosong tetap terlihat oleh admin komunitas.
+  - **Tambah pengurus** membuka modal pencarian nama anggota aktif (menampilkan "Mencari…", pesan bila gagal, dan "Tidak ada anggota yang cocok"); tiap hasil punya tombol **Pilih**, atau teks "Sudah menjabat" bila orang itu sudah memegang struktural tersebut.
+  - Menu "⋯" tiap struktural: **Ubah** (modal yang sama, berisi nama & atasan; struktural yang dipindah ke atasan lain masuk di urutan terakhir bersama seluruh bawahannya), **Tambah bawahan** (modal tambah dengan atasan terisi; tidak ada di tingkat ke-3), **Naikkan** / **Turunkan** (di antara struktural yang atasannya sama), dan **Hapus** (konfirmasi; pengurusnya ikut dilepas). Struktural yang masih punya bawahan tidak dapat dihapus — muncul pesan "Struktural ini masih punya bawahan. Pindahkan atau hapus bawahannya terlebih dahulu."
+  - Pengurus yang keluar atau dikeluarkan dari komunitas otomatis lepas dari semua strukturalnya.
 - **Tab Anggota**: setiap anggota punya tombol **Keluarkan** (dengan konfirmasi). Admin melihat semua anggota aktif tanpa memperhatikan privasi profil (hanya nama, foto, dan tanggal bergabung).
 - **Tab Berita / Acara**: tombol **Buat berita** / **Buat acara** di atas daftar. Di bawah tiap kartu: penanda **Draf** (status draf) atau **Terjadwal** (berita terbit dengan tanggal terbit yang belum tiba) dan menu "⋯":
   - konten yang dibuat di komunitas ini: **Sunting** dan **Hapus** (menghapus kontennya);
@@ -492,6 +504,8 @@ news *──1 news_categories
 news, events *──* communities            (community_posts)
 communities *──1 community_categories
 communities *──* users                   (community_members)
+communities 1──* community_positions ──* community_members   (community_position_holders)
+community_positions *──1 community_positions                 (atasan)
 settings
 ```
 
@@ -511,6 +525,8 @@ settings
 | `community_categories` | name, slug |
 | `communities` | name, tagline (120, opsional), slug, community_category_id, profile_photo_path, cover_path, summary (deskripsi, teks maks. 2.000), contact_email, contact_phone, social_links, join_mode (`open` bawaan, `approval`), created_by, soft delete |
 | `community_members` | community_id, user_id, role (`member`, `admin`), status (`pending`, `active`), created_at; unik per (komunitas, pengguna) |
+| `community_positions` | community_id, parent_id (atasan, opsional), name (100), sort_order (urutan di antara struktural dengan atasan yang sama) |
+| `community_position_holders` | community_position_id, community_member_id, created_at; unik per (struktural, anggota) |
 | `community_posts` | community_id, post_type (`news`, `event`), post_id, origin (`community`: dibuat di komunitas itu; `site`: dikaitkan dari situs, bawaan); unik per (komunitas, jenis, postingan) |
 | `events` | title, slug, description, cover_path, starts_at, ends_at, location_type, location_name, location_address, online_url, registration_url, status, created_by, soft delete |
 | `job_vacancies` | title, slug, company_name, company_logo_path, location, employment_type, work_arrangement, salary_min, salary_max, description, apply_url, apply_email, deadline, status, created_by, soft delete |
@@ -541,7 +557,7 @@ settings
 | `/` · `/about` | Beranda · Tentang | Publik |
 | `/news` · `/news/{slug}` | Berita | Publik |
 | `/events` · `/events/{slug}` | Acara | Publik |
-| `/communities` · `/communities/{slug}` | Komunitas | Publik (tab Pengaturan hanya admin komunitas) |
+| `/communities` · `/communities/{slug}` | Komunitas | Publik (kelola struktur dan tab Pengaturan hanya admin komunitas) |
 | `/communities/{slug}/news/create` · `/news/{news}/edit` · `/events/create` · `/events/{event}/edit` | Form berita/acara komunitas | Admin komunitas |
 | `/jobs` · `/jobs/{slug}` | Lowongan | Publik |
 | `/login` · `/register` · `/forgot-password` | Autentikasi | Tamu |
@@ -571,6 +587,10 @@ Endpoint aksi:
 | `POST /communities/{slug}/members/{member}/approve` · `DELETE …/reject` | Setujui / tolak permintaan bergabung |
 | `GET /communities/{slug}/members/search?q=` | Cari anggota aktif non-admin |
 | `POST /communities/{slug}/admins` · `DELETE /communities/{slug}/admins/{member}` | Jadikan / cabut admin komunitas |
+| `POST /communities/{slug}/positions` · `PUT/DELETE /communities/{slug}/positions/{position}` | Tambah · ubah (nama, atasan) · hapus struktural |
+| `POST /communities/{slug}/positions/{position}/move` | Naikkan / turunkan struktural (`direction`: `up`, `down`) |
+| `POST /communities/{slug}/positions/{position}/holders` · `DELETE …/holders/{holder}` | Tambah · lepas pengurus |
+| `GET /communities/{slug}/positions/member-search?q=` | Cari anggota aktif (termasuk admin) untuk pengurus |
 | `PUT /communities/{slug}/settings/profile` · `/settings/join-mode` | Simpan profil · cara bergabung |
 | `POST /communities/{slug}/uploads/images` | Unggah gambar dari editor (admin komunitas) |
 | `POST/PUT/DELETE /communities/{slug}/news[/{news}]` · `DELETE …/news/{news}/link` | Berita komunitas · lepas kaitan (sama untuk `events`) |
@@ -583,7 +603,7 @@ Endpoint aksi:
 
 - HTML rich text dibersihkan di server sebelum disimpan.
 - Unggahan gambar hanya JPG/PNG/WebP dengan batas ukuran (lihat 9).
-- Data profil disaring di server sesuai hak akses pengunjung (lihat 5.4); data privat tidak pernah dikirim lalu disembunyikan di browser. Daftar anggota komunitas hanya mengirim nama, username, dan foto.
+- Data profil disaring di server sesuai hak akses pengunjung (lihat 5.4); data privat tidak pernah dikirim lalu disembunyikan di browser. Daftar anggota dan struktur pengurus komunitas hanya mengirim nama, username, dan foto.
 - Pratinjau cek email perekomendasi hanya berisi foto, nama, email, jurusan, prodi, dan angkatan.
 - Pemohon tidak pernah tahu apakah perekomendasi memilih "Lewati" atau sekadar kedaluwarsa.
 - Direktori & profil alumni tidak diindeks mesin pencari.

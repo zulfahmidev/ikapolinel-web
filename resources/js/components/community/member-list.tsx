@@ -64,7 +64,7 @@ export function MemberList({
 
     return (
         <div className="flex flex-col gap-8">
-            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid gap-3 sm:grid-cols-2">
                 {members.data.map((member) => {
                     const identity = (
                         <>

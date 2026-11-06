@@ -155,7 +155,7 @@ export function ProfileForm({
                 <Field
                     id="community-summary"
                     label="Deskripsi"
-                    hint={`Tampil di tab Tentang. ${form.data.summary.length.toLocaleString('id-ID')}/2.000 karakter.`}
+                    hint={`Tampil di bagian Tentang komunitas. ${form.data.summary.length.toLocaleString('id-ID')}/2.000 karakter.`}
                     error={errors.summary}
                     required
                 >

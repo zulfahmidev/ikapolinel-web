@@ -14,6 +14,7 @@ type SearchToolbarProps = {
     /** Filter dropdowns: right of the search on desktop, stacked below on phones. */
     children?: ReactNode;
     filtersClassName?: string;
+    className?: string;
 };
 
 /** Wide search box + "Cari" button, with optional filters beside it. */
@@ -25,6 +26,7 @@ export function SearchToolbar({
     submitLabel,
     children,
     filtersClassName,
+    className,
 }: SearchToolbarProps) {
     const submit = (event: FormEvent) => {
         event.preventDefault();
@@ -32,7 +34,12 @@ export function SearchToolbar({
     };
 
     return (
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+        <div
+            className={cn(
+                'flex flex-col gap-3 lg:flex-row lg:items-center',
+                className,
+            )}
+        >
             <form role="search" onSubmit={submit} className="flex flex-1 gap-2">
                 <div className="relative flex-1">
                     <Search

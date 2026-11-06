@@ -10,6 +10,8 @@ use App\Http\Requests\Admin\CommunityRequest;
 use App\Models\Community;
 use App\Models\CommunityCategory;
 use App\Models\CommunityMember;
+use App\Models\CommunityPosition;
+use App\Models\CommunityPositionHolder;
 use App\Models\Event;
 use App\Models\News;
 use App\Models\NewsCategory;
@@ -24,7 +26,7 @@ use Inertia\Response;
 class CommunityController extends Controller
 {
     /** Tabs on the community page. */
-    public const TABS = ['about', 'news', 'events', 'members', 'settings'];
+    public const TABS = ['about', 'structure', 'news', 'events', 'members', 'settings'];
 
     /** Parts of the settings tab. */
     public const SETTINGS_SECTIONS = ['general', 'requests', 'admins'];
@@ -116,6 +118,7 @@ class CommunityController extends Controller
             'news' => $news,
             'events' => $events,
             'members' => fn () => $this->members($community, $request->user(), $canManage),
+            'structure' => fn () => $this->structure($community),
             // Settings tab data; always sent (null for non-admins).
             'manage' => fn () => $canManage ? $this->manageData($community) : null,
             // Open part of the settings tab.
@@ -170,6 +173,43 @@ class CommunityController extends Controller
                 // Join date only for the community's admins.
                 ...($canManage ? ['joined_at' => $member->created_at?->toIso8601String()] : []),
             ]);
+    }
+
+    /**
+     * Board positions as a tree, siblings in their set order, holders in the
+     * order they were added. Holders are public; the profile link follows
+     * ProfilePolicy. Empty positions are sent too (the page hides them from
+     * non-admins).
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function structure(Community $community): array
+    {
+        $positions = $community->positions()
+            ->with('holders.member.user.alumniProfile')
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->groupBy(fn (CommunityPosition $p) => $p->parent_id ?? 0);
+
+        $build = function (int $parentId) use (&$build, $positions): array {
+            return $positions->get($parentId, collect())->map(fn (CommunityPosition $p) => [
+                'id' => $p->id,
+                'name' => $p->name,
+                'parent_id' => $p->parent_id,
+                'holders' => $p->holders->map(fn (CommunityPositionHolder $h) => [
+                    'id' => $h->id,
+                    'member_id' => $h->community_member_id,
+                    'name' => $h->member->user->name,
+                    'username' => $h->member->user->username,
+                    'profile_photo_url' => $h->member->user->profilePhotoUrl(),
+                    'can_view_profile' => Gate::allows('view', $h->member->user),
+                ])->values()->all(),
+                'children' => $build($p->id),
+            ])->values()->all();
+        };
+
+        return $build(0);
     }
 
     /**

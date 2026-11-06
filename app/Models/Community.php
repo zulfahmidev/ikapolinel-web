@@ -86,6 +86,16 @@ class Community extends Model
         return $this->hasMany(CommunityMember::class);
     }
 
+    /**
+     * Board positions, all levels (docs/DESIGN.md 4.4).
+     *
+     * @return HasMany<CommunityPosition, $this>
+     */
+    public function positions(): HasMany
+    {
+        return $this->hasMany(CommunityPosition::class);
+    }
+
     public function membershipOf(?User $user): ?CommunityMember
     {
         return $user === null ? null : $this->members()->where('user_id', $user->id)->first();
