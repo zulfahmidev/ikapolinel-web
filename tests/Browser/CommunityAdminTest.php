@@ -2,6 +2,7 @@
 
 use App\Enums\CommunityPostOrigin;
 use App\Models\Community;
+use App\Models\CommunityCategory;
 use App\Models\CommunityMember;
 use App\Models\News;
 use App\Models\User;
@@ -62,7 +63,7 @@ it('lets a site admin appoint a community admin from the members tab', function 
 
     visit("/admin/communities/{$community->id}/edit")
         ->resize($width, $height)
-        ->click('[role="tab"] >> nth=1')
+        ->click('[role="tab"] >> nth=2')
         ->assertSee('Citra Lestari')
         ->assertQueryStringHas('tab', 'members')
         ->press('Jadikan admin')
@@ -71,4 +72,25 @@ it('lets a site admin appoint a community admin from the members tab', function 
         ->assertNoJavaScriptErrors();
 
     expect($community->isAdminedBy($member->user))->toBeTrue();
+})->with([[360, 740], [1280, 800]]);
+
+it('saves contact details from their own tab and shows errors there', function (int $width, int $height) {
+    $community = Community::factory()->for(CommunityCategory::factory(), 'category')->create();
+    $this->actingAs(User::factory()->admin()->create());
+
+    visit("/admin/communities/{$community->id}/edit?tab=contact")
+        ->resize($width, $height)
+        ->fill('#contact_email', 'bukan-email')
+        ->click('[role="tab"] >> nth=0')
+        ->assertMissing('#contact_email')
+        ->press('Simpan')
+        ->assertVisible('#contact_email')
+        ->assertAttribute('#contact_email', 'aria-invalid', 'true')
+        ->fill('#contact_email', 'humas@pnl.ac.id')
+        ->press('Simpan')
+        ->assertSee('Komunitas berhasil diperbarui.')
+        ->assertScript('document.documentElement.scrollWidth <= window.innerWidth')
+        ->assertNoJavaScriptErrors();
+
+    expect($community->refresh()->contact_email)->toBe('humas@pnl.ac.id');
 })->with([[360, 740], [1280, 800]]);

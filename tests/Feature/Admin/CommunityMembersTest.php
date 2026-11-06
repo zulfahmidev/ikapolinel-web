@@ -86,4 +86,5 @@ it('opens the requested tab on the community edit page', function () {
     $this->actingAs($siteAdmin)->get(route('admin.communities.edit', $c))->assertInertia(fn ($p) => $p->where('tab', 'profile'));
     $this->actingAs($siteAdmin)->get(route('admin.communities.edit', [$c, 'tab' => 'members']))->assertInertia(fn ($p) => $p->where('tab', 'members'));
     $this->actingAs($siteAdmin)->get(route('admin.communities.edit', [$c, 'tab' => 'x']))->assertInertia(fn ($p) => $p->where('tab', 'profile'));
+    $this->actingAs($siteAdmin)->get(route('admin.communities.edit', [$c, 'tab' => 'contact']))->assertInertia(fn ($p) => $p->where('tab', 'contact'));
 });

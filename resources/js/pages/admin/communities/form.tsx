@@ -51,9 +51,17 @@ type Props = {
     membersSearch?: string;
     membersTotal?: number;
     membersLimit?: number;
-    /** Edit only: open tab, from `?tab=`. */
-    tab?: 'profile' | 'members';
+    /** Open tab, from `?tab=` (members only when editing). */
+    tab?: Tab;
 };
+
+type Tab = 'profile' | 'contact' | 'members';
+
+/** Fields on the "Kontak & media sosial" tab, for error routing. */
+const isContactField = (key: string) =>
+    key === 'contact_email' ||
+    key === 'contact_phone' ||
+    key.startsWith('social_links');
 
 type FormData = {
     name: string;
@@ -94,15 +102,16 @@ export default function CommunityForm({
     membersLimit,
     tab = 'profile',
 }: Props) {
-    const [activeTab, setActiveTab] = useState(tab);
+    const [activeTab, setActiveTab] = useState<Tab>(tab);
     // Keep the tab in the URL so reloads and the member search stay on it.
     const changeTab = (value: string) => {
-        const next = value === 'members' ? 'members' : 'profile';
+        const next: Tab =
+            value === 'members' || value === 'contact' ? value : 'profile';
         setActiveTab(next);
         if (community) {
             router.get(
                 admin.communities.edit.url(community.id),
-                next === 'members' ? { tab: next } : {},
+                next === 'profile' ? {} : { tab: next },
                 {
                     only: ['tab'],
                     preserveState: true,
@@ -134,8 +143,12 @@ export default function CommunityForm({
     const errors = form.errors as Record<string, string | undefined>;
     const title = community ? 'Ubah Komunitas' : 'Tambah Komunitas';
 
-    const submit = (event: FormEvent) => {
-        event.preventDefault();
+    const errorKeys = Object.keys(form.errors);
+    const contactHasErrors = errorKeys.some(isContactField);
+    const profileHasErrors = errorKeys.some((key) => !isContactField(key));
+
+    const submit = (event?: FormEvent) => {
+        event?.preventDefault();
         const url = community
             ? admin.communities.update.url(community.id)
             : admin.communities.store.url();
@@ -146,6 +159,15 @@ export default function CommunityForm({
         );
         form.post(url, {
             preserveScroll: true,
+            // Show the tab holding the first invalid field.
+            onError: (formErrors) => {
+                const keys = Object.keys(formErrors);
+                if (keys.length > 0 && keys.every(isContactField)) {
+                    setActiveTab('contact');
+                } else if (keys.length > 0) {
+                    setActiveTab('profile');
+                }
+            },
             onSuccess: () =>
                 form.setData((data) => ({
                     ...data,
@@ -184,13 +206,21 @@ export default function CommunityForm({
         </div>
     );
 
-    const formElement = (
-        <form
-            id="community-form"
-            onSubmit={submit}
-            className="flex flex-col gap-6"
-            noValidate
-        >
+    const mobileSave = (
+        <div className="flex justify-end lg:hidden">
+            <Button
+                type="submit"
+                className="h-11 w-full sm:w-auto"
+                disabled={form.processing}
+            >
+                <Save />
+                Simpan
+            </Button>
+        </div>
+    );
+
+    const profileForm = (
+        <form onSubmit={submit} className="flex flex-col gap-6" noValidate>
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
                 <Card className="min-w-0 py-0">
                     <CardContent className="flex flex-col gap-5 p-4 md:p-6">
@@ -337,69 +367,71 @@ export default function CommunityForm({
                             </div>
                         </CardContent>
                     </Card>
-
-                    <Card className="gap-4 py-5">
-                        <CardHeader className="px-5">
-                            <CardTitle>Kontak & media sosial</CardTitle>
-                        </CardHeader>
-                        <CardContent className="flex flex-col gap-4 px-5">
-                            {textField('contact_email', {
-                                type: 'email',
-                                inputMode: 'email',
-                            })}
-                            {textField('contact_phone', {
-                                type: 'tel',
-                                inputMode: 'tel',
-                            })}
-                            {socialNetworks.map((network) => (
-                                <div key={network} className="grid gap-2">
-                                    <Label htmlFor={`social-${network}`}>
-                                        {socialLabels[network]}
-                                    </Label>
-                                    <Input
-                                        id={`social-${network}`}
-                                        type="url"
-                                        inputMode="url"
-                                        placeholder="https://"
-                                        value={
-                                            form.data.social_links[network] ??
-                                            ''
-                                        }
-                                        onChange={(event) =>
-                                            form.setData('social_links', {
-                                                ...form.data.social_links,
-                                                [network]: event.target.value,
-                                            })
-                                        }
-                                        className="h-11 md:h-9"
-                                        aria-invalid={
-                                            !!errors[`social_links.${network}`]
-                                        }
-                                    />
-                                    <InputError
-                                        message={
-                                            errors[`social_links.${network}`]
-                                        }
-                                    />
-                                </div>
-                            ))}
-                            <InputError message={errors.social_links} />
-                        </CardContent>
-                    </Card>
                 </div>
             </div>
 
-            <div className="flex justify-end lg:hidden">
-                <Button
-                    type="submit"
-                    className="h-11 w-full sm:w-auto"
-                    disabled={form.processing}
-                >
-                    <Save />
-                    Simpan
-                </Button>
-            </div>
+            {mobileSave}
         </form>
+    );
+
+    const contactForm = (
+        <form
+            onSubmit={submit}
+            className="flex max-w-2xl flex-col gap-6"
+            noValidate
+        >
+            <Card className="gap-4 py-5">
+                <CardHeader className="px-5">
+                    <CardTitle>Kontak & media sosial</CardTitle>
+                </CardHeader>
+                <CardContent className="flex flex-col gap-4 px-5">
+                    {textField('contact_email', {
+                        type: 'email',
+                        inputMode: 'email',
+                    })}
+                    {textField('contact_phone', {
+                        type: 'tel',
+                        inputMode: 'tel',
+                    })}
+                    {socialNetworks.map((network) => (
+                        <div key={network} className="grid gap-2">
+                            <Label htmlFor={`social-${network}`}>
+                                {socialLabels[network]}
+                            </Label>
+                            <Input
+                                id={`social-${network}`}
+                                type="url"
+                                inputMode="url"
+                                placeholder="https://"
+                                value={form.data.social_links[network] ?? ''}
+                                onChange={(event) =>
+                                    form.setData('social_links', {
+                                        ...form.data.social_links,
+                                        [network]: event.target.value,
+                                    })
+                                }
+                                className="h-11 md:h-9"
+                                aria-invalid={
+                                    !!errors[`social_links.${network}`]
+                                }
+                            />
+                            <InputError
+                                message={errors[`social_links.${network}`]}
+                            />
+                        </div>
+                    ))}
+                    <InputError message={errors.social_links} />
+                </CardContent>
+            </Card>
+            {mobileSave}
+        </form>
+    );
+
+    const errorDot = (
+        <span
+            className="size-2 rounded-full bg-destructive"
+            aria-label="Ada isian yang perlu diperbaiki"
+        />
     );
 
     return (
@@ -426,10 +458,10 @@ export default function CommunityForm({
                                     </a>
                                 </Button>
                             )}
-                            {activeTab === 'profile' && (
+                            {activeTab !== 'members' && (
                                 <Button
-                                    type="submit"
-                                    form="community-form"
+                                    type="button"
+                                    onClick={() => submit()}
                                     className="h-11 md:h-9"
                                     disabled={form.processing}
                                 >
@@ -440,10 +472,17 @@ export default function CommunityForm({
                         </>
                     }
                 />
-                {community && members ? (
-                    <Tabs value={activeTab} onValueChange={changeTab}>
-                        <TabsList>
-                            <TabsTrigger value="profile">Profil</TabsTrigger>
+                <Tabs value={activeTab} onValueChange={changeTab}>
+                    <TabsList>
+                        <TabsTrigger value="profile">
+                            Profil
+                            {profileHasErrors && errorDot}
+                        </TabsTrigger>
+                        <TabsTrigger value="contact">
+                            Kontak & media sosial
+                            {contactHasErrors && errorDot}
+                        </TabsTrigger>
+                        {community && members && (
                             <TabsTrigger value="members">
                                 Anggota
                                 <span className="text-muted-foreground">
@@ -454,8 +493,11 @@ export default function CommunityForm({
                                     )
                                 </span>
                             </TabsTrigger>
-                        </TabsList>
-                        <TabsContent value="profile">{formElement}</TabsContent>
+                        )}
+                    </TabsList>
+                    <TabsContent value="profile">{profileForm}</TabsContent>
+                    <TabsContent value="contact">{contactForm}</TabsContent>
+                    {community && members && (
                         <TabsContent value="members">
                             <div className="max-w-2xl">
                                 <CommunityMembersCard
@@ -467,10 +509,8 @@ export default function CommunityForm({
                                 />
                             </div>
                         </TabsContent>
-                    </Tabs>
-                ) : (
-                    formElement
-                )}
+                    )}
+                </Tabs>
             </div>
         </>
     );

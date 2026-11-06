@@ -126,7 +126,7 @@ class CommunityController extends Controller
             'membersSearch' => $membersSearch,
             'membersTotal' => $community->members()->active()->count(),
             'membersLimit' => self::MEMBERS_LIMIT,
-            'tab' => $request->query('tab') === 'members' ? 'members' : 'profile',
+            'tab' => in_array($request->query('tab'), ['contact', 'members'], true) ? $request->query('tab') : 'profile',
         ]);
     }
 
