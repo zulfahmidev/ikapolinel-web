@@ -7,6 +7,8 @@ import {
     Newspaper,
     Phone,
     Plus,
+    Tags,
+    Users,
     X,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -41,7 +43,6 @@ import { SearchToolbar } from '@/components/site/search-toolbar';
 import { Select } from '@/components/site/select';
 import { SeoHead } from '@/components/site/seo-head';
 import { Tabs } from '@/components/site/tabs';
-import { Tag } from '@/components/site/tag';
 import {
     index as communitiesIndex,
     show as communityShow,
@@ -508,20 +509,36 @@ export default function CommunityShow({
                         className="-mt-12 ring-4 ring-background md:-mt-16 md:size-32 md:text-4xl"
                     />
                     <div className="flex min-w-0 flex-col items-start gap-2">
-                        {community.category && (
-                            <Tag
-                                href={communitiesIndex({
-                                    query: {
-                                        category: community.category.slug,
-                                    },
-                                })}
-                            >
-                                {community.category.name}
-                            </Tag>
-                        )}
                         <h1 className="text-3xl leading-tight font-extrabold tracking-tight text-ink md:text-4xl">
                             {community.name}
                         </h1>
+                        {/* Meta line: category (links to the filtered list) · member count. */}
+                        <p className="flex flex-wrap items-center gap-x-2 text-body">
+                            {community.category && (
+                                <>
+                                    <Link
+                                        href={communitiesIndex({
+                                            query: {
+                                                category:
+                                                    community.category.slug,
+                                            },
+                                        })}
+                                        className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-ink hover:underline"
+                                    >
+                                        <Tags
+                                            className="size-4"
+                                            aria-hidden="true"
+                                        />
+                                        {community.category.name}
+                                    </Link>
+                                    <span aria-hidden="true">·</span>
+                                </>
+                            )}
+                            <span className="inline-flex min-h-11 items-center gap-1.5">
+                                <Users className="size-4" aria-hidden="true" />
+                                {counts.members.toLocaleString('id-ID')} anggota
+                            </span>
+                        </p>
                         <p className="max-w-3xl text-body">
                             {community.summary}
                         </p>
