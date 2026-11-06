@@ -223,7 +223,7 @@ Website hanya bertampilan terang, tidak mengikuti mode gelap sistem operasi, dan
 - Tidak ada status draft: komunitas langsung tampil setelah disimpan.
 - Kategori dikelola admin (bawaan: Jurusan, Regional, Profesional). Komunitas tanpa kategori (dibuat sebelum ada kategori, atau kategorinya dihapus) tetap tampil.
 - Daftar: satu baris berisi pencarian nama komunitas dan dropdown **Kategori** ("Semua kategori" lalu setiap kategori urut abjad; di ponsel bertumpuk). Filter tersimpan di URL (`?category=regional&search=…`); slug yang tidak dikenal diabaikan. Tombol "Hapus filter" muncul bila ada filter aktif; tanpa hasil menampilkan `EmptyState` "Tidak ada komunitas yang cocok". Di bawahnya kartu komunitas (grid 1/2/3 kolom): sampul 3:1 (hitam arang bila kosong), foto profil bulat menumpuk di tepi bawah sampul, nama, deskripsi singkat (maks. 2 baris), lalu label kategori. Kartu yang sama dipakai di beranda.
-- Detail: sampul (3:1 di semua ukuran layar; di ponsel selebar layar, di tablet/desktop selebar konten dengan sudut bawah membulat di atas latar putih), foto profil bulat menumpuk di tepi sampul, label kategori (tautan ke daftar yang tersaring kategori itu), nama, deskripsi singkat, lalu `Tabs`:
+- Detail: sampul (3:1 di semua ukuran layar; di ponsel selebar layar, di tablet/desktop selebar konten dengan sudut bawah membulat di atas latar putih), foto profil bulat menumpuk di tepi bawah sampul (mulai tablet bergeser 32px ke dalam dari tepi kiri sampul), lalu di bawah foto tersusun ke bawah dan rata kiri dengan foto: label kategori (tautan ke daftar yang tersaring kategori itu), nama, deskripsi singkat, dan tombol keanggotaan; setelah itu `Tabs`:
   - **Profil** (default) — konten profil + kartu kontak & media sosial.
   - **Berita** (dengan jumlah seluruh berita) — pencarian judul dan dropdown kategori (seperti halaman Berita), lalu berita terkait, terbaru di atas.
   - **Acara** (dengan jumlah seluruh acara) — pencarian judul, dropdown status (bawaan "Semua status": acara akan datang di atas, lalu yang sudah lewat; atau Akan datang / Sedang berlangsung / Sudah lewat) dan tipe lokasi, lalu kartu acara (grid 1/2/3 kolom).
@@ -235,7 +235,7 @@ Website hanya bertampilan terang, tidak mengikuti mode gelap sistem operasi, dan
 
 #### Keanggotaan
 
-- Di kepala halaman (sebelah nama) alumni terverifikasi yang belum menjadi anggota melihat tombol **Gabung** (mode langsung) atau **Ajukan gabung** (mode persetujuan). Anggota melihat **Keluar**; pengaju melihat "Menunggu persetujuan" dan **Batalkan permintaan**. Keluar dan membatalkan memakai konfirmasi. Tamu dan pengguna yang belum terverifikasi tidak melihat tombol.
+- Di bawah deskripsi singkat, alumni terverifikasi yang belum menjadi anggota melihat tombol **Gabung** (mode langsung) atau **Ajukan gabung** (mode persetujuan). Anggota melihat **Keluar**; pengaju melihat "Menunggu persetujuan" dan **Batalkan permintaan**. Keluar dan membatalkan memakai konfirmasi. Tamu dan pengguna yang belum terverifikasi tidak melihat tombol.
 - **Cara bergabung** diatur per komunitas: langsung jadi anggota (bawaan) atau dengan persetujuan admin komunitas. Mengganti cara bergabung tidak mengubah permintaan yang masih menunggu.
 - Anggota hanya bergabung sendiri; admin tidak bisa menambah anggota. Keluar, ditolak, atau dikeluarkan menghapus keanggotaan, dan orang tersebut boleh bergabung lagi.
 - Keanggotaan tetap berlaku walau status alumni seseorang kemudian berubah; status alumni hanya diperiksa saat bergabung.

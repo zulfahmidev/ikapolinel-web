@@ -499,14 +499,15 @@ export default function CommunityShow({
                 </div>
             </Container>
             <Container className="flex flex-col gap-8 pb-12 md:pb-16">
-                <div className="flex flex-col gap-4 md:flex-row md:items-start md:gap-6">
+                {/* Photo inset from the cover edge, details stacked below it. */}
+                <div className="flex flex-col items-start gap-4 md:px-8">
                     <Avatar
                         src={community.profile_photo_url}
                         name={community.name}
                         size="xl"
                         className="-mt-12 ring-4 ring-background md:-mt-16 md:size-32 md:text-4xl"
                     />
-                    <div className="flex min-w-0 flex-1 flex-col items-start gap-2 md:pt-4">
+                    <div className="flex min-w-0 flex-col items-start gap-2">
                         {community.category && (
                             <Tag
                                 href={communitiesIndex({
@@ -525,7 +526,7 @@ export default function CommunityShow({
                             {community.summary}
                         </p>
                     </div>
-                    <div className="md:shrink-0 md:pt-4">
+                    <div>
                         <JoinButton
                             slug={community.slug}
                             joinMode={community.join_mode}
