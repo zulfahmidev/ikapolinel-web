@@ -136,3 +136,17 @@ it('sends join dates only to the community admin', function () {
     $this->actingAs(User::factory()->verifiedAlumni()->create())->get(route('communities.show', [$c, 'tab' => 'members']))
         ->assertInertia(fn ($p) => $p->missing('members.data.0.joined_at'));
 });
+
+it('always sends a fresh flash, even on partial reloads', function () {
+    $c = Community::factory()->create();
+    $version = app(HandleInertiaRequests::class)->version(request());
+
+    $this->withHeaders([
+        'X-Inertia' => 'true',
+        'X-Inertia-Version' => (string) $version,
+        'X-Inertia-Partial-Component' => 'public/communities/show',
+        'X-Inertia-Partial-Data' => 'tab',
+    ])->get(route('communities.show', [$c, 'tab' => 'news']))
+        ->assertOk()
+        ->assertJsonPath('props.flash', ['success' => null, 'error' => null]);
+});

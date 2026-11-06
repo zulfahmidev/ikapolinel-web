@@ -9,6 +9,7 @@ use App\Models\RecommendationRequest;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -47,10 +48,12 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $this->authUser($request->user()),
             ],
-            'flash' => [
+            // Always sent, also on partial reloads: otherwise the client keeps
+            // the previous flash and shows the same toast again.
+            'flash' => Inertia::always([
                 'success' => $request->session()->get('success'),
                 'error' => $request->session()->get('error'),
-            ],
+            ]),
             // Admin pages only: badge on the "Pengajuan" menu. Always present
             // (null elsewhere) so a value shared once never sticks around.
             'admin' => fn () => $request->routeIs('admin.*') && $request->user()?->isAdmin()

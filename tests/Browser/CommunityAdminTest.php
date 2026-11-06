@@ -140,3 +140,19 @@ it('keeps the active community tab visible on phones', function () {
         ->assertScript($fullyVisible)
         ->assertNoJavaScriptErrors();
 });
+
+it('shows a flash toast once, not again on later tab clicks', function () {
+    $community = Community::factory()->create();
+    $admin = CommunityMember::factory()->for($community)->for(User::factory()->verifiedAlumni())->admin()->create()->user;
+    $this->actingAs($admin);
+
+    visit("/communities/{$community->slug}?tab=settings")
+        ->resize(1280, 800)
+        ->press('Simpan profil')
+        ->assertSee('Profil komunitas berhasil diperbarui.')
+        ->click('[role="tab"] >> nth=1')
+        ->click('[role="tab"] >> nth=2')
+        ->click('[role="tab"] >> nth=0')
+        ->assertScript("[...document.querySelectorAll('[aria-live=\"polite\"] *')].filter((el) => el.childElementCount === 0 && el.textContent.includes('Profil komunitas berhasil diperbarui.')).length", 1)
+        ->assertNoJavaScriptErrors();
+});
