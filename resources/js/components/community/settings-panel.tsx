@@ -407,7 +407,7 @@ export type SettingsSection = 'general' | 'requests' | 'admins';
 const SECTIONS: {
     value: SettingsSection;
     title: string;
-    /** Label below `lg`, where the list scrolls sideways. */
+    /** Label on phones, where the pills scroll sideways. */
     short?: string;
     icon: LucideIcon;
 }[] = [
@@ -423,9 +423,9 @@ const SECTIONS: {
 
 /**
  * "Pengaturan" tab, shown only to admins of the community. Split into
- * Umum / Permintaan bergabung / Admin: a vertical list beside the content
- * from `lg`, scrolling tabs above it on smaller screens. The open part is
- * kept in the URL (`?tab=settings&section=…`).
+ * Umum / Permintaan bergabung / Admin, picked with a row of pills above the
+ * content (scrolling sideways on phones). The open part is kept in the URL
+ * (`?tab=settings&section=…`).
  */
 export function SettingsPanel({
     slug,
@@ -469,11 +469,11 @@ export function SettingsPanel({
     };
 
     return (
-        <div className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-8">
+        <div className="flex flex-col gap-6">
             <nav aria-label="Bagian pengaturan" className="min-w-0">
                 <ul
                     ref={listRef}
-                    className="-mx-4 flex overflow-x-auto overflow-y-hidden px-4 shadow-[inset_0_-1px_0_var(--color-border)] md:mx-0 md:px-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:shadow-none"
+                    className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0"
                 >
                     {SECTIONS.map((item) => {
                         const selected = item.value === active;
@@ -487,33 +487,38 @@ export function SettingsPanel({
                                     aria-current={selected ? 'true' : undefined}
                                     onClick={() => open(item.value)}
                                     className={cn(
-                                        'flex min-h-11 w-full items-center gap-3 border-b-2 px-4 text-left font-semibold whitespace-nowrap transition-colors duration-150 lg:rounded-lg lg:border-b-0 lg:border-l-4 lg:px-3',
+                                        'flex min-h-11 items-center gap-2 rounded-full px-4 font-semibold whitespace-nowrap transition-colors duration-150',
                                         selected
-                                            ? 'border-primary text-ink lg:bg-surface'
-                                            : 'border-transparent text-body hover:text-ink lg:hover:bg-surface',
+                                            ? 'bg-ink text-background'
+                                            : 'bg-surface text-ink hover:bg-border',
                                     )}
                                 >
                                     <Icon
-                                        className="hidden size-5 lg:block"
+                                        className="hidden size-5 sm:block"
                                         strokeWidth={1.75}
                                         aria-hidden="true"
                                     />
-                                    <span className="lg:flex-1">
-                                        {item.short ? (
-                                            <>
-                                                <span className="lg:hidden">
-                                                    {item.short}
-                                                </span>
-                                                <span className="hidden lg:inline">
-                                                    {item.title}
-                                                </span>
-                                            </>
-                                        ) : (
-                                            item.title
-                                        )}
-                                    </span>
+                                    {item.short ? (
+                                        <>
+                                            <span className="sm:hidden">
+                                                {item.short}
+                                            </span>
+                                            <span className="hidden sm:inline">
+                                                {item.title}
+                                            </span>
+                                        </>
+                                    ) : (
+                                        item.title
+                                    )}
                                     {count !== undefined && (
-                                        <span className="text-sm font-normal text-body">
+                                        <span
+                                            className={cn(
+                                                'text-sm font-normal',
+                                                selected
+                                                    ? 'text-background/80'
+                                                    : 'text-body',
+                                            )}
+                                        >
                                             ({count.toLocaleString('id-ID')})
                                         </span>
                                     )}
