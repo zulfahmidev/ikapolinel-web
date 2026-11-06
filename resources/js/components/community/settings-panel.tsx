@@ -19,6 +19,7 @@ import { Card } from '@/components/site/card';
 import { ConfirmModal } from '@/components/site/confirm-modal';
 import { Field } from '@/components/site/field';
 import { Select } from '@/components/site/select';
+import { useKeepActiveVisible } from '@/components/site/tabs';
 import { TextInput } from '@/components/site/text-input';
 import { show as alumniShow } from '@/routes/alumni';
 import { show as communityShow } from '@/routes/communities';
@@ -439,14 +440,7 @@ export function SettingsPanel({
     const [active, setActive] = useState<SettingsSection>(section);
     const listRef = useRef<HTMLUListElement>(null);
 
-    // Keep the open part visible in the sideways-scrolling list on phones.
-    useEffect(() => {
-        const list = listRef.current;
-        const item = list?.querySelector<HTMLElement>('[aria-current="true"]');
-        if (list && item && list.scrollWidth > list.clientWidth) {
-            list.scrollLeft = item.offsetLeft - list.offsetLeft - 16;
-        }
-    }, [active]);
+    useKeepActiveVisible(listRef, '[aria-current="true"]', active);
     const counts: Partial<Record<SettingsSection, number>> = {
         requests: manage.requests.length,
         admins: manage.admins.length,

@@ -118,3 +118,25 @@ it('splits the community settings tab into sections', function (int $width, int 
 
     expect($applicant->refresh()->isActive())->toBeTrue();
 })->with([[360, 740], [1280, 800]]);
+
+it('keeps the active community tab visible on phones', function () {
+    $community = Community::factory()->create();
+    $admin = CommunityMember::factory()->for($community)->for(User::factory()->verifiedAlumni())->admin()->create()->user;
+    $this->actingAs($admin);
+
+    $fullyVisible = <<<'JS'
+        (() => {
+            const tab = document.querySelector('[role="tab"][data-state="active"]');
+            const list = tab.closest('[role="tablist"]').getBoundingClientRect();
+            const box = tab.getBoundingClientRect();
+            return box.left >= list.left - 1 && box.right <= list.right + 1;
+        })()
+        JS;
+
+    visit("/communities/{$community->slug}?tab=settings")
+        ->resize(360, 740)
+        ->assertScript($fullyVisible)
+        ->click('[role="tab"] >> nth=0')
+        ->assertScript($fullyVisible)
+        ->assertNoJavaScriptErrors();
+});

@@ -157,6 +157,7 @@ Kombinasi yang dilarang karena kontras rendah: teks putih di atas kuning (±1,6:
 - Area sentuh minimal 44×44px.
 - Hover bukan satu-satunya cara mengakses informasi (mis. kartu pratinjau chip email juga muncul saat diketuk).
 - Form satu kolom di ponsel.
+- Deretan tab (`Tabs`) dan pill yang lebih lebar dari layar bisa digeser ke samping; tab/pill yang aktif otomatis digeser agar terlihat penuh.
 
 | Bagian | Ponsel | Tablet (`md`) | Desktop (`lg`+) |
 |---|---|---|---|

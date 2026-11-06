@@ -1,5 +1,6 @@
 import * as TabsPrimitive from '@radix-ui/react-tabs';
-import type { ReactNode } from 'react';
+import { useEffect, useRef } from 'react';
+import type { ReactNode, RefObject } from 'react';
 import { cn } from '@/lib/utils';
 
 export type TabItem = {
@@ -19,7 +20,37 @@ type TabsProps = {
     listClassName?: string;
 };
 
-/** Underlined tabs (yellow bar on the active tab); the list scrolls horizontally on phones. */
+/**
+ * Scrolls a sideways-scrolling list so its active item (matched by
+ * `selector`) is fully visible, e.g. when a page opens on the last tab of a
+ * list wider than a phone screen.
+ */
+export function useKeepActiveVisible(
+    listRef: RefObject<HTMLElement | null>,
+    selector: string,
+    active: unknown,
+) {
+    useEffect(() => {
+        const list = listRef.current;
+        const item = list?.querySelector<HTMLElement>(selector);
+        if (!list || !item || list.scrollWidth <= list.clientWidth) {
+            return;
+        }
+        const gutter = 16;
+        const box = list.getBoundingClientRect();
+        const itemBox = item.getBoundingClientRect();
+        if (itemBox.right > box.right) {
+            list.scrollLeft += itemBox.right - box.right + gutter;
+        } else if (itemBox.left < box.left) {
+            list.scrollLeft -= box.left - itemBox.left + gutter;
+        }
+    }, [listRef, selector, active]);
+}
+
+/**
+ * Underlined tabs (yellow bar on the active tab); the list scrolls
+ * horizontally on phones and keeps the active tab in view.
+ */
 export function Tabs({
     items,
     value,
@@ -27,6 +58,9 @@ export function Tabs({
     className,
     listClassName,
 }: TabsProps) {
+    const listRef = useRef<HTMLDivElement>(null);
+    useKeepActiveVisible(listRef, '[data-state="active"]', value);
+
     return (
         <TabsPrimitive.Root
             value={value}
@@ -34,6 +68,7 @@ export function Tabs({
             className={className}
         >
             <TabsPrimitive.List
+                ref={listRef}
                 className={cn(
                     '-mx-4 flex overflow-x-auto overflow-y-hidden px-4 shadow-[inset_0_-1px_0_var(--color-border)] md:mx-0 md:px-0',
                     listClassName,
