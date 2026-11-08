@@ -75,6 +75,7 @@ Sebelum menyatakan perubahan selesai: `php artisan test && npm run lint && npm r
 
 ## Deploy
 
+- Produksi di **Dokploy (Docker Compose)**: `Dockerfile`, `docker-compose.yml`, `docker/`, `.env.production.example`; langkah lengkap di `docs/DEPLOY.md`. Container `app` menjalankan migration & seeder awal, `queue` dan `scheduler` memakai image yang sama.
 - **Queue worker wajib berjalan** (`php artisan queue:work`) — evaluasi ulang pengajuan saat ambang batas rekomendasi diubah.
 - **Scheduler wajib berjalan** (cron `* * * * * php artisan schedule:run`) — `recommendations:expire` (per jam), `jobs:close-expired` (00:05).
 - `php artisan storage:link`; isi `MAIL_FROM_ADDRESS` dengan alamat kontak asli (dipakai tombol "Hubungi Admin").

@@ -1,0 +1,6 @@
+# Local testing only: publishes the web service on http://localhost:8088.
+# Not used by Dokploy (the domain goes through Traefik there).
+services:
+    app:
+        ports:
+            - '8088:8080'
